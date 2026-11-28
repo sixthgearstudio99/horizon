@@ -322,7 +322,12 @@
     </span>
   </button>
 
-  {% if additional_checkout_buttons and settings.show_accelerated_checkout_buttons %}
+  {%- comment -%}
+    SixthGear: express buttons (Shop Pay, Apple Pay, PayPal, Google Pay) in the cart drawer and on the
+    cart page only when Theme settings > SixthGear: express checkout > "Show express buttons in cart"
+    is on (default off). Shopify's own checkout page keeps its express options either way.
+  {%- endcomment -%}
+  {% if additional_checkout_buttons and settings.show_accelerated_checkout_buttons and settings.sgs_cart_express %}
     <div
       class="
         additional-checkout-buttons

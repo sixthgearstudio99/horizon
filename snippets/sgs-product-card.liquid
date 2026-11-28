@@ -250,11 +250,12 @@
     line-height: 1;
   }
 
-  /* A real sale only: the accent, with near-black type */
+  /* A real sale only: a cream outline on the charcoal tag (red is kept for the current offer only) */
   .sgs-card__badge--sale {
+    border: 1px solid var(--sgs-text, #f2efea);
     border-radius: var(--sgs-radius, 4px);
-    background: var(--sgs-accent, #ec6238);
-    color: #0e0e0e;
+    background: var(--sgs-bg, #0e0e0e);
+    color: var(--sgs-text, #f2efea);
     font-weight: 600;
     letter-spacing: 0.15em;
     text-transform: uppercase;

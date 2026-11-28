@@ -326,7 +326,7 @@ product-price s,
   display: none;
   width: 6px;
   height: 6px;
-  background: var(--sgs-red);
+  background: var(--sgs-text-2);
 }
 
 /* Size tiles: square, mono, hairline */
@@ -1108,14 +1108,14 @@ html body :is(.sgs-card__title, .product-card a.user-select-text .text-block) {
   font-weight: 600;
 }
 
-/* Understated: small red text, no badge */
+/* Understated: small cream text, no badge (red is kept for the current offer only) */
 .sgs-sale__save {
   display: inline-flex;
   align-items: center;
   padding: 0;
   border-radius: 0;
   background: none;
-  color: var(--sgs-red);
+  color: var(--sgs-text);
   font-family: var(--sgs-font-body);
   font-size: 12px !important;
   font-weight: 500;
@@ -1237,16 +1237,17 @@ media-gallery,
   color: #ffffff;
 }
 
+/* Secondary button: cream outline, never filled, so it doesn't compete with a primary button */
 .sgs-band-section .sgs-band .sgs-band__button,
 .sgs-band-section .sgs-band .sgs-band__button:hover {
-  --button-color: #0e0e0e;
-  --button-background-color: #f2efea;
+  --button-color: #f2efea;
+  --button-background-color: transparent;
   --button-border-color: #f2efea;
 }
 
 .sgs-band-section .sgs-band .sgs-band__button:is(:hover, :focus-visible) {
-  --button-color: #ffffff;
-  --button-background-color: transparent;
+  --button-color: #f2efea;
+  --button-background-color: rgb(242 239 234 / 0.08);
 }
 
 /* Page header without a photo: dark text on the light page */

@@ -524,7 +524,7 @@ button[ref='addToCartButton'] {
   font-size: 13px !important;
   font-weight: 500;
   letter-spacing: 0;
-  color: var(--sgs-red, #d7261e);
+  color: var(--sgs-text, #f2efea);
 }
 
 /* One full price display: size and finish cards and the sticky bar show the current price only */

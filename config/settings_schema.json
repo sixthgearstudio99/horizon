@@ -2689,6 +2689,13 @@
         "label": "Show express checkout buttons on product page",
         "default": true,
         "info": "Off hides \"Buy with Apple Pay\" / \"More payment options\" under Add to cart on product pages. The cart and checkout keep their express buttons."
+      },
+      {
+        "type": "checkbox",
+        "id": "sgs_cart_express",
+        "label": "Show express buttons in cart",
+        "default": false,
+        "info": "Shop Pay, Apple Pay, PayPal and Google Pay under Check out in the cart drawer and cart page. Off leaves only Check out; Shopify's checkout page still offers them."
       }
     ]
   },

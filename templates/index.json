@@ -357,7 +357,7 @@
           "type": "row",
           "settings": {
             "label": "Paper",
-            "value": "Premium semi-gloss paper, rich colour and deep blacks"
+            "value": "Premium Semi Glossy paper, rich colour and deep blacks"
           }
         },
         "row_3": {
@@ -510,7 +510,7 @@
         "question_2": "Is it framed?",
         "answer_2": "Supplied unframed, ready for standard frames in every size we sell (12×18, 16×24, 24×36 in and their cm equivalents).",
         "question_3": "What paper is it printed on?",
-        "answer_3": "Premium semi-gloss paper with rich colour and deep blacks.",
+        "answer_3": "Premium Semi Glossy paper with rich colour and deep blacks.",
         "question_4": "Can I return it?",
         "answer_4": "Yes, you can return standard prints within 14 days of delivery. Faulty or damaged prints replaced free. Custom posters can't be returned unless faulty.",
         "question_5": "",
@@ -641,8 +641,8 @@
           "type": "item",
           "settings": {
             "icon": "print",
-            "title": "Semi-gloss paper",
-            "text": "Fade-resistant inks on semi-gloss paper, fine art on selected sizes."
+            "title": "Semi Glossy paper",
+            "text": "Fade-resistant inks on Semi Glossy paper, fine art on selected sizes."
           }
         },
         "item_4": {

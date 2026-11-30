@@ -22,7 +22,8 @@
     {%- endif -%}
   </div>
 
-  {%- if faq_markers.size > 1 -%}
+  {%- comment -%} One FAQPage per page: only a FAQ with "Add FAQ structured data" on outputs it {%- endcomment -%}
+  {%- if faq_markers.size > 1 and block.settings.schema != false -%}
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -72,6 +73,13 @@
   "name": "Product FAQ",
   "tag": null,
   "settings": [
+    {
+      "type": "checkbox",
+      "id": "schema",
+      "label": "Add FAQ structured data",
+      "default": true,
+      "info": "FAQPage data for search engines, from the questions shown. Keep it on for one FAQ per page only."
+    },
     {
       "type": "text",
       "id": "heading",

@@ -541,3 +541,19 @@
     letter-spacing: 0 !important;
   }
 }
+
+/* Never both: a widget with reviews hides any "Be the first to write a review" text (marked by
+   assets/sgs-reviews-empty.js); a widget with none hides its stars */
+.sgs-first-review-hidden {
+  display: none !important;
+}
+
+:is([data-number-of-reviews='0'], .sgs-reviews-empty) :is(
+    .jdgm-star,
+    .jdgm-prev-badge__stars,
+    [class*='star-rating'],
+    [class*='StarRating'],
+    [class*='rating-stars']
+  ) {
+  display: none !important;
+}

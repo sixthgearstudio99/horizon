@@ -16,9 +16,21 @@
     return /be the first to (write|leave)|no reviews yet|(^|[^0-9])0 reviews/.test(text);
   };
 
+  // Never both: with reviews, any "Be the first to write a review" text is hidden; with none,
+  // the stars are (assets/sgs-judgeme.css hides stars inside .sgs-reviews-empty)
+  const FIRST = /be the first to (write|leave)/i;
+  const hideFirstPrompt = (widget) => {
+    widget.querySelectorAll('*').forEach((el) => {
+      const own = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ');
+      if (FIRST.test(own)) el.classList.add('sgs-first-review-hidden');
+    });
+  };
+
   const check = () => {
     document.querySelectorAll(WIDGETS).forEach((widget) => {
-      widget.classList.toggle('sgs-reviews-empty', isEmpty(widget));
+      const empty = isEmpty(widget);
+      widget.classList.toggle('sgs-reviews-empty', empty);
+      if (!empty) hideFirstPrompt(widget);
     });
   };
 

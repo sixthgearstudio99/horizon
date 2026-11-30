@@ -1,0 +1,200 @@
+{%- liquid
+  # SixthGear: a compact comparison, "SixthGear" against a typical cheap poster, one row per point.
+  # Our column is always a tick. The other column is a tick, a cross, or "Varies": a cross is only
+  # for something that is true of cheap posters in general, so unknowns read "Varies". A row can be
+  # set to unframed prints only (e.g. "Shipped in a protective tube": framed prints aren't).
+  assign bs = block.settings
+  assign product_resource = closest.product
+  capture is_framed
+    render 'sgs-framed-tag', product_resource: product_resource
+  endcapture
+  assign row_count = 0
+  for i in (1..6)
+    assign key = 'row_' | append: i
+    if bs[key] != blank
+      assign row_count = row_count | plus: 1
+    endif
+  endfor
+-%}
+
+{%- if row_count > 0 and product_resource.gift_card? != true -%}
+  {%- capture tick -%}<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>{%- endcapture -%}
+  {%- capture cross -%}<svg aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>{%- endcapture -%}
+  <div class="sgs-compare" {{ block.shopify_attributes }}>
+    {%- if bs.heading != blank -%}
+      <h2 class="sgs-compare__heading sgs-label">{{ bs.heading | escape }}</h2>
+    {%- endif -%}
+    <table class="sgs-compare__table">
+      <thead>
+        <tr>
+          <th scope="col"><span class="visually-hidden">Feature</span></th>
+          <th scope="col" class="sgs-compare__us">{{ bs.us_label | escape }}</th>
+          <th scope="col" class="sgs-compare__them">{{ bs.them_label | escape }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {%- for i in (1..6) -%}
+          {%- liquid
+            assign key = 'row_' | append: i
+            assign them_key = 'row_' | append: i | append: '_them'
+            assign only_key = 'row_' | append: i | append: '_unframed_only'
+            if bs[key] == blank
+              continue
+            endif
+            if bs[only_key] and is_framed contains 'true'
+              continue
+            endif
+            assign them = bs[them_key] | default: 'varies'
+          -%}
+          <tr>
+            <th scope="row">{{ bs[key] | escape }}</th>
+            <td class="sgs-compare__us">{{ tick }}<span class="visually-hidden">Yes</span></td>
+            <td class="sgs-compare__them sgs-compare__them--{{ them }}">
+              {%- case them -%}
+                {%- when 'tick' -%}{{ tick }}<span class="visually-hidden">Yes</span>
+                {%- when 'cross' -%}{{ cross }}<span class="visually-hidden">No</span>
+                {%- else -%}<span class="sgs-compare__varies">{{ bs.varies_label | default: 'Varies' | escape }}</span>
+              {%- endcase -%}
+            </td>
+          </tr>
+        {%- endfor -%}
+      </tbody>
+    </table>
+    {%- if bs.footnote != blank -%}
+      <p class="sgs-compare__note">{{ bs.footnote | escape }}</p>
+    {%- endif -%}
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .sgs-compare {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .sgs-compare__heading {
+    margin: 0 0 12px;
+  }
+
+  .sgs-compare__table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--sgs-text, #f2efea);
+  }
+
+  .sgs-compare__table :is(th, td) {
+    padding: 10px 6px;
+    border-bottom: 1px solid var(--sgs-line, #2a2a2a);
+    vertical-align: middle;
+  }
+
+  .sgs-compare__table thead th {
+    padding-top: 0;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sgs-text-2, #9a9a9a);
+  }
+
+  .sgs-compare__table tbody th {
+    width: 52%;
+    padding-left: 0;
+    font-weight: 400;
+    text-align: left;
+  }
+
+  .sgs-compare__table thead th:first-child {
+    width: 52%;
+  }
+
+  .sgs-compare__table .sgs-compare__us,
+  .sgs-compare__table .sgs-compare__them {
+    text-align: center;
+  }
+
+  .sgs-compare__table thead .sgs-compare__us {
+    color: var(--sgs-text, #f2efea);
+  }
+
+  .sgs-compare__table td svg {
+    display: inline-block !important;
+    vertical-align: middle;
+  }
+
+  .sgs-compare__table td.sgs-compare__us {
+    color: var(--sgs-text, #f2efea);
+  }
+
+  .sgs-compare__them {
+    color: var(--sgs-text-2, #9a9a9a);
+  }
+
+  .sgs-compare__varies {
+    font-size: 12px;
+  }
+
+  .sgs-compare__note {
+    margin: 10px 0 0;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--sgs-text-2, #9a9a9a);
+  }
+
+  @media screen and (max-width: 749px) {
+    .sgs-compare__table :is(th, td) {
+      padding: 9px 4px;
+    }
+
+    .sgs-compare__table thead th {
+      font-size: 10px;
+      letter-spacing: 0.04em;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Comparison",
+  "tag": null,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "SixthGear vs cheap posters" },
+    { "type": "text", "id": "us_label", "label": "Our column", "default": "SixthGear" },
+    { "type": "text", "id": "them_label", "label": "Other column", "default": "Typical cheap poster" },
+    { "type": "text", "id": "varies_label", "label": "Wording when it depends", "default": "Varies" },
+    {
+      "type": "paragraph",
+      "content": "Our column is always a tick. Only mark the other column with a cross when it's true of cheap posters in general; otherwise use Varies. No brand names."
+    },
+    { "type": "header", "content": "Row 1" },
+    { "type": "text", "id": "row_1", "label": "Point" },
+    { "type": "select", "id": "row_1_them", "label": "Typical cheap poster", "options": [{ "value": "varies", "label": "Varies" }, { "value": "cross", "label": "Cross" }, { "value": "tick", "label": "Tick" }], "default": "varies" },
+    { "type": "checkbox", "id": "row_1_unframed_only", "label": "Unframed prints only", "default": false },
+    { "type": "header", "content": "Row 2" },
+    { "type": "text", "id": "row_2", "label": "Point" },
+    { "type": "select", "id": "row_2_them", "label": "Typical cheap poster", "options": [{ "value": "varies", "label": "Varies" }, { "value": "cross", "label": "Cross" }, { "value": "tick", "label": "Tick" }], "default": "varies" },
+    { "type": "checkbox", "id": "row_2_unframed_only", "label": "Unframed prints only", "default": false },
+    { "type": "header", "content": "Row 3" },
+    { "type": "text", "id": "row_3", "label": "Point" },
+    { "type": "select", "id": "row_3_them", "label": "Typical cheap poster", "options": [{ "value": "varies", "label": "Varies" }, { "value": "cross", "label": "Cross" }, { "value": "tick", "label": "Tick" }], "default": "varies" },
+    { "type": "checkbox", "id": "row_3_unframed_only", "label": "Unframed prints only", "default": false },
+    { "type": "header", "content": "Row 4" },
+    { "type": "text", "id": "row_4", "label": "Point" },
+    { "type": "select", "id": "row_4_them", "label": "Typical cheap poster", "options": [{ "value": "varies", "label": "Varies" }, { "value": "cross", "label": "Cross" }, { "value": "tick", "label": "Tick" }], "default": "varies" },
+    { "type": "checkbox", "id": "row_4_unframed_only", "label": "Unframed prints only", "default": false },
+    { "type": "header", "content": "Row 5" },
+    { "type": "text", "id": "row_5", "label": "Point" },
+    { "type": "select", "id": "row_5_them", "label": "Typical cheap poster", "options": [{ "value": "varies", "label": "Varies" }, { "value": "cross", "label": "Cross" }, { "value": "tick", "label": "Tick" }], "default": "varies" },
+    { "type": "checkbox", "id": "row_5_unframed_only", "label": "Unframed prints only", "default": false },
+    { "type": "header", "content": "Row 6" },
+    { "type": "text", "id": "row_6", "label": "Point" },
+    { "type": "select", "id": "row_6_them", "label": "Typical cheap poster", "options": [{ "value": "varies", "label": "Varies" }, { "value": "cross", "label": "Cross" }, { "value": "tick", "label": "Tick" }], "default": "varies" },
+    { "type": "checkbox", "id": "row_6_unframed_only", "label": "Unframed prints only", "default": false },
+    { "type": "textarea", "id": "footnote", "label": "Footnote" }
+  ],
+  "presets": [{ "name": "Comparison" }]
+}
+{% endschema %}

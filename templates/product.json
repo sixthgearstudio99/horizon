@@ -471,7 +471,8 @@
               "settings": {
                 "heading": "Details",
                 "contact_text": "",
-                "contact_email": ""
+                "contact_email": "",
+                "schema": false
               },
               "blocks": {
                 "faq_sizes": {
@@ -656,6 +657,108 @@
               "settings": {},
               "blocks": {},
               "disabled": false
+            },
+            "sgs_faq": {
+              "type": "sgs-pdp-faq",
+              "settings": {
+                "heading": "FAQs",
+                "contact_text": "",
+                "contact_email": "",
+                "schema": true
+              },
+              "blocks": {
+                "faq_frame": {
+                  "type": "_sgs-pdp-faq-item",
+                  "settings": {
+                    "question": "Is the frame included?",
+                    "answer": "Unframed prints are print only, rolled in a tube. Framed options arrive ready to hang.",
+                    "answer_framed": "",
+                    "answer_unframed": "",
+                    "answer_unframed_no_version": "",
+                    "answer_custom": "",
+                    "answer_custom_framed": "",
+                    "email": ""
+                  },
+                  "blocks": {}
+                },
+                "faq_paper2": {
+                  "type": "_sgs-pdp-faq-item",
+                  "settings": {
+                    "question": "What paper is it printed on?",
+                    "answer": "Fine Art Semi Glossy paper, printed in the UK.",
+                    "answer_framed": "",
+                    "answer_unframed": "",
+                    "answer_unframed_no_version": "",
+                    "answer_custom": "",
+                    "answer_custom_framed": "",
+                    "email": ""
+                  },
+                  "blocks": {}
+                },
+                "faq_fit": {
+                  "type": "_sgs-pdp-faq-item",
+                  "settings": {
+                    "question": "Will it fit a standard frame?",
+                    "answer": "Yes, our sizes fit standard frames.",
+                    "answer_framed": "",
+                    "answer_unframed": "",
+                    "answer_unframed_no_version": "",
+                    "answer_custom": "",
+                    "answer_custom_framed": "",
+                    "email": ""
+                  },
+                  "blocks": {}
+                },
+                "faq_return": {
+                  "type": "_sgs-pdp-faq-item",
+                  "settings": {
+                    "question": "Can I return it?",
+                    "answer": "Yes, within 14 days if it's not right. Damaged prints are replaced free.",
+                    "answer_framed": "",
+                    "answer_unframed": "",
+                    "answer_unframed_no_version": "",
+                    "answer_custom": "Custom posters are made for you, so they can't be returned for a change of mind. Damaged prints are replaced free.",
+                    "answer_custom_framed": "",
+                    "email": ""
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "faq_frame",
+                "faq_paper2",
+                "faq_fit",
+                "faq_return"
+              ]
+            },
+            "sgs_compare": {
+              "type": "sgs-compare",
+              "settings": {
+                "heading": "SixthGear vs cheap posters",
+                "us_label": "SixthGear",
+                "them_label": "Typical cheap poster",
+                "varies_label": "Varies",
+                "row_1": "Printed in the UK",
+                "row_1_them": "varies",
+                "row_1_unframed_only": false,
+                "row_2": "Fine Art Semi Glossy paper",
+                "row_2_them": "varies",
+                "row_2_unframed_only": false,
+                "row_3": "Shipped in a protective tube",
+                "row_3_them": "varies",
+                "row_3_unframed_only": true,
+                "row_4": "Free UK delivery",
+                "row_4_them": "varies",
+                "row_4_unframed_only": false,
+                "row_5": "14-day returns",
+                "row_5_them": "tick",
+                "row_5_unframed_only": false,
+                "row_6": "",
+                "row_6_them": "varies",
+                "row_6_unframed_only": false,
+                "footnote": "14-day returns are a legal right for online orders in the UK, so every UK seller offers them."
+              },
+              "blocks": {}
             }
           },
           "block_order": [
@@ -687,6 +790,8 @@
             "sgs_specs",
             "sgs_info",
             "sgs_pdp_faq",
+            "sgs_faq",
+            "sgs_compare",
             "sgs_contact_line",
             "sgs_mobile_slot"
           ]

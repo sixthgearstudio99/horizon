@@ -93,7 +93,7 @@
                 "show_breadcrumb": false,
                 "eyebrow_source": "make",
                 "preferred_collections": "porsche-posters-wall-art,80s-90s-classics,garage-man-cave-wall-art,office-wall-art",
-                "subtitle": "",
+                "subtitle": "Cinematic car wall art for your garage, office or man cave.",
                 "eyebrow_text": "Automotive art print",
                 "short_title": true
               },
@@ -621,7 +621,8 @@
                 "wyg_unframed": "Rolled in a tube, ready for your own frame",
                 "details_hide_estimate": true
               },
-              "blocks": {}
+              "blocks": {},
+              "disabled": true
             },
             "sgs_buy2": {
               "type": "sgs-buy2-offer",
@@ -759,6 +760,26 @@
                 "footnote": "14-day returns are a legal right for online orders in the UK, so every UK seller offers them."
               },
               "blocks": {}
+            },
+            "sgs_key_specs": {
+              "type": "sgs-key-specs",
+              "settings": {
+                "heading": "What you get",
+                "tile_1": "Fine Art Semi Gloss paper",
+                "tile_2": "Printed in the UK",
+                "tile_3": "[count] sizes",
+                "tile_4": "Fits standard frames",
+                "tile_4_framed": "Ready to hang",
+                "standard_sizes": "12x18, 18x12, 16x24, 24x16, 24x36, 36x24, 12x16, 16x12, 18x24, 24x18",
+                "details_label": "Full details",
+                "open": false,
+                "wyg_paper": "Printed on premium semi-gloss paper",
+                "wyg_paper_fine": "Fine art paper, printed in the UK",
+                "wyg_sizes_label": "Sizes:",
+                "wyg_framed": "Up on the wall the day it arrives",
+                "wyg_unframed": "Rolled in a tube, ready for your own frame"
+              },
+              "blocks": {}
             }
           },
           "block_order": [
@@ -779,6 +800,7 @@
             "sgs_delivery_line",
             "sgs_maker_line",
             "sgs_featured_review",
+            "sgs_key_specs",
             "sgs_what_you_get",
             "sgs_frame_details",
             "sgs_gift_line",

@@ -1,0 +1,176 @@
+{%- liquid
+  # SixthGear: "What you get" as four key-spec tiles, with the full rows (paper, sizes, finish, from
+  # snippets/sgs-what-you-get.liquid) in a collapsed "Full details" accordion underneath.
+  # Tiles stay factual per product:
+  # - [count] is the product's number of sizes
+  # - "Fits standard frames" only shows when every size is in the standard sizes list (not on
+  #   panoramic or uncommon sizes); framed prints show the framed tile instead
+  assign bs = block.settings
+  assign product_resource = closest.product
+
+  capture is_framed
+    render 'sgs-framed-tag', product_resource: product_resource
+  endcapture
+
+  assign size_count = 0
+  assign all_standard = true
+  assign standard_list = bs.standard_sizes | downcase | remove: ' ' | split: ','
+  for option in product_resource.options_with_values
+    assign option_name = option.name | downcase
+    if option_name contains 'size'
+      assign size_count = option.values.size
+      for value in option.values
+        assign size_key = value.name | split: '(' | first | downcase | remove: ' ' | remove: '"' | remove: '″' | remove: "'" | remove: 'in' | strip
+        unless standard_list contains size_key
+          assign all_standard = false
+        endunless
+      endfor
+    endif
+  endfor
+  if size_count == 0
+    assign all_standard = false
+  endif
+
+  assign tile_4 = ''
+  if is_framed contains 'true'
+    assign tile_4 = bs.tile_4_framed
+  elsif all_standard
+    assign tile_4 = bs.tile_4
+  endif
+  assign tile_3 = bs.tile_3 | replace: '[count]', size_count
+  if size_count == 0
+    assign tile_3 = ''
+  endif
+-%}
+
+{%- unless product_resource == blank or product_resource.gift_card? -%}
+  <div class="sgs-specs2" {{ block.shopify_attributes }}>
+    {%- if bs.heading != blank -%}
+      <p class="sgs-dinfo__heading">{{ bs.heading | escape }}</p>
+    {%- endif -%}
+    <ul class="sgs-specs2__tiles" role="list">
+      {%- for i in (1..4) -%}
+        {%- liquid
+          case i
+            when 1
+              assign tile = bs.tile_1
+            when 2
+              assign tile = bs.tile_2
+            when 3
+              assign tile = tile_3
+            else
+              assign tile = tile_4
+          endcase
+        -%}
+        {%- if tile != blank -%}
+          <li class="sgs-specs2__tile">
+            {%- case i -%}
+              {%- when 1 -%}
+                <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M4.5 2.5h8l3 3v12h-11z"/><path d="M12.5 2.5v3h3"/></svg>
+              {%- when 2 -%}
+                <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M5.5 7.5v-5h9v5"/><rect x="2.5" y="7.5" width="15" height="7" rx="1"/><path d="M5.5 12.5h9v5h-9z"/></svg>
+              {%- when 3 -%}
+                <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><rect x="2.5" y="9.5" width="5" height="8"/><rect x="9" y="6" width="4" height="11.5"/><rect x="14.5" y="2.5" width="3" height="15"/></svg>
+              {%- else -%}
+                <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><rect x="2.5" y="2.5" width="15" height="15"/><rect x="5.5" y="5.5" width="9" height="9"/></svg>
+            {%- endcase -%}
+            <span>{{ tile | escape }}</span>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+
+    <div class="sgs-info sgs-specs2__more">
+      <details class="sgs-info__item"{% if bs.open %} open{% endif %}>
+        <summary class="sgs-info__summary">
+          <span class="sgs-label">{{ bs.details_label | default: 'Full details' | escape }}</span>
+          <span class="sgs-info__icon" aria-hidden="true"></span>
+        </summary>
+        <div class="sgs-info__body">
+          <ul class="sgs-dinfo__list" role="list">
+            {%- render 'sgs-what-you-get', product_resource: product_resource, bs: bs -%}
+          </ul>
+        </div>
+      </details>
+    </div>
+  </div>
+{%- endunless -%}
+
+{% stylesheet %}
+  .sgs-specs2 {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .sgs-specs2__tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0 0 4px;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media screen and (min-width: 750px) {
+    .sgs-specs2__tiles {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .sgs-specs2__tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 12px 8px;
+    border: 1px solid var(--sgs-line, #2a2a2a);
+    border-radius: 10px;
+    font-size: 12px;
+    line-height: 1.3;
+    text-align: center;
+    color: var(--sgs-text, #f2efea);
+  }
+
+  html body .sgs-specs2__tile svg {
+    display: block !important;
+    flex-shrink: 0;
+  }
+
+  .sgs-specs2__more .sgs-dinfo__list {
+    margin: 0;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "What you get (tiles)",
+  "tag": null,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "What you get" },
+    { "type": "header", "content": "Key-spec tiles" },
+    { "type": "text", "id": "tile_1", "label": "Tile 1", "default": "Fine Art Semi Gloss paper" },
+    { "type": "text", "id": "tile_2", "label": "Tile 2", "default": "Printed in the UK" },
+    { "type": "text", "id": "tile_3", "label": "Tile 3", "default": "[count] sizes", "info": "[count] is the product's number of sizes." },
+    { "type": "text", "id": "tile_4", "label": "Tile 4", "default": "Fits standard frames", "info": "Only on unframed prints whose sizes are all in the list below." },
+    { "type": "text", "id": "tile_4_framed", "label": "Tile 4 on framed prints", "default": "Ready to hang" },
+    {
+      "type": "textarea",
+      "id": "standard_sizes",
+      "label": "Standard frame sizes",
+      "default": "12x18, 18x12, 16x24, 24x16, 24x36, 36x24, 12x16, 16x12, 18x24, 24x18",
+      "info": "In inches, width x height, separated by commas."
+    },
+    { "type": "header", "content": "Full details" },
+    { "type": "text", "id": "details_label", "label": "Accordion title", "default": "Full details" },
+    { "type": "checkbox", "id": "open", "label": "Open by default", "default": false },
+    { "type": "text", "id": "wyg_paper", "label": "Paper", "default": "Printed on premium semi-gloss paper" },
+    { "type": "text", "id": "wyg_paper_fine", "label": "Paper (fine art sizes)", "default": "Fine art paper, printed in the UK" },
+    { "type": "text", "id": "wyg_sizes_label", "label": "Sizes label", "default": "Sizes:", "info": "Lists the sizes in inches and cm. Leave empty to hide." },
+    { "type": "text", "id": "wyg_framed", "label": "Finish (framed)", "default": "Up on the wall the day it arrives" },
+    { "type": "text", "id": "wyg_unframed", "label": "Finish (unframed)", "default": "Rolled in a tube, ready for your own frame" }
+  ],
+  "presets": [{ "name": "What you get (tiles)" }]
+}
+{% endschema %}

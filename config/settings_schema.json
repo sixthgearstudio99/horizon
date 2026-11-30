@@ -2700,6 +2700,54 @@
     ]
   },
   {
+    "name": "SixthGear: delivery date by Add to cart",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "sgs_getby_enabled",
+        "label": "Show the delivery date under Add to cart",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "sgs_getby_text",
+        "label": "Wording",
+        "default": "Free UK delivery · Get it by [date] at the latest",
+        "info": "[date] is the latest delivery date, e.g. Thu 10 Dec, shown in the colour below."
+      },
+      {
+        "type": "color",
+        "id": "sgs_getby_colour",
+        "label": "Date colour",
+        "default": "#3DDC84"
+      },
+      {
+        "type": "range",
+        "id": "sgs_getby_days",
+        "label": "Working days to the latest delivery",
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "default": 9,
+        "info": "Longest printing time plus longest delivery time, in working days after today (5 + 4 = 9). Weekends and the bank holidays below don't count."
+      },
+      {
+        "type": "textarea",
+        "id": "sgs_getby_holidays",
+        "label": "Bank holidays",
+        "default": "2026-12-25, 2026-12-28, 2027-01-01, 2027-03-26, 2027-03-29, 2027-05-03, 2027-05-31, 2027-08-30, 2027-12-27, 2027-12-28",
+        "info": "Dates that don't count, as YYYY-MM-DD, separated by commas."
+      },
+      {
+        "type": "textarea",
+        "id": "sgs_getby_custom_handles",
+        "label": "Custom poster products",
+        "default": "custom-car-poster-personalized-car-print-with-your-own-car-name-plate-cinematic-garage-wall-art-multiple-sizes, custom-car-poster-personalized-car-print-with-your-own-car",
+        "info": "Not shown on these (their date depends on the proof), nor on products tagged custom."
+      }
+    ]
+  },
+  {
     "name": "SixthGear: product page trust",
     "settings": [
       {

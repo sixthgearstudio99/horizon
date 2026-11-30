@@ -8,7 +8,7 @@
   @param {number} min_days - Working days to the earliest delivery (production + delivery)
   @param {number} max_days - Working days to the latest delivery
   @param {string[]} [holidays] - Dates that don't count, as YYYY-MM-DD
-  @param {string} [text] - Wording with [start] and [end], default "Order today, arrives between [start] and [end]"
+  @param {string} [text] - Wording with [start] and/or [end], default "Order today, arrives between [start] and [end]"
 
   @example
   {% render 'sgs-delivery-dates', min_days: 4, max_days: 9, holidays: holidays %}
@@ -65,9 +65,9 @@
   data-holidays="{{ holidays | join: ',' | escape }}"
 >
   {{- before_start -}}
-  <strong data-sgs-date="start">{{ start_text }}</strong>
+  {%- if text contains '[start]' -%}<strong data-sgs-date="start">{{ start_text }}</strong>{%- endif -%}
   {{- between -}}
-  <strong data-sgs-date="end">{{ end_text }}</strong>
+  {%- if text contains '[end]' -%}<strong data-sgs-date="end">{{ end_text }}</strong>{%- endif -%}
   {{- after_end -}}
 </span>
 <script>

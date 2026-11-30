@@ -1591,3 +1591,44 @@ html body .sgs-trustrow .sgs-trustrow__item--estimate {
     gap: 10px 16px;
   }
 }
+
+/* ---------- Delivery date right under Add to cart (snippets/sgs-getby.liquid) ---------- */
+html body .product-form-buttons > .sgs-getby {
+  flex: 0 0 100%;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  margin: 2px 0 4px;
+}
+
+html body .sgs-getby__line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--sgs-text, #f2efea);
+}
+
+html body .sgs-getby__icon {
+  display: block !important;
+  flex-shrink: 0;
+  color: var(--sgs-text, #f2efea);
+}
+
+html body .sgs-getby__line strong {
+  font-weight: 700;
+  color: var(--sgs-getby-date, #3ddc84);
+}
+
+html body .sgs-getby__xmas {
+  display: block;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--sgs-text-2, #9a9a9a);
+}

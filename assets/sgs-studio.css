@@ -1632,3 +1632,10 @@ html body .sgs-getby__xmas {
   text-align: center;
   color: var(--sgs-text-2, #9a9a9a);
 }
+
+/* The delivery date shows once: under Add to cart. The trust row's date range stays only where there
+   is no such line (custom posters, whose date depends on the proof). The block's own Liquid does
+   the same; this covers it in the browser too. */
+.product-details:has(.sgs-getby) .sgs-trustrow__item--estimate {
+  display: none !important;
+}

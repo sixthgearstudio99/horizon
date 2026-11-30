@@ -194,7 +194,8 @@
     {%- endif -%}
     {%- liquid
       # The delivery date now sits under Add to cart (snippets/sgs-getby.liquid); this row keeps it
-      # for custom posters only, whose date depends on the proof, when "Only on custom posters" is on
+      # for custom posters only (their date depends on the proof) when "Delivery estimate only on custom
+      # posters" is on
       assign trust_estimate = true
       if bs.details_hide_estimate
         assign trust_estimate = false

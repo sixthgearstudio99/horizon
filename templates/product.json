@@ -779,7 +779,8 @@
                 "wyg_framed": "Up on the wall the day it arrives",
                 "wyg_unframed": "Rolled in a tube, ready for your own frame"
               },
-              "blocks": {}
+              "blocks": {},
+              "disabled": false
             }
           },
           "block_order": [

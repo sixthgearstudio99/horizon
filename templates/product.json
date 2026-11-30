@@ -342,11 +342,9 @@
                 "trust_2": "Free UK delivery",
                 "trust_3": "",
                 "trust_4": "14-day returns · damaged prints replaced free",
-                "trust_4_custom": "Damaged prints replaced free",
-                "trust_estimate_custom_only": true
+                "trust_4_custom": "Damaged prints replaced free"
               },
-              "blocks": {},
-              "disabled": false
+              "blocks": {}
             },
             "sgs_ptrust": {
               "type": "sgs-product-trust",

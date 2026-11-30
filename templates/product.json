@@ -345,7 +345,8 @@
                 "trust_4_custom": "Damaged prints replaced free",
                 "trust_estimate_custom_only": true
               },
-              "blocks": {}
+              "blocks": {},
+              "disabled": false
             },
             "sgs_ptrust": {
               "type": "sgs-product-trust",

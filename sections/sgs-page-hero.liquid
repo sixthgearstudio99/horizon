@@ -156,7 +156,7 @@
 
 {% stylesheet %}
   .sgs-phero {
-    --sgs-phero-fg: 242 239 234;
+    --sgs-phero-fg: 239 231 218;
 
     position: relative;
     isolation: isolate;
@@ -171,7 +171,7 @@
     display: flex;
     align-items: flex-end;
     min-height: clamp(380px, 56svh, 620px);
-    background: #0e0e0e;
+    background: #0F372B;
   }
 
   .sgs-phero__media {
@@ -246,7 +246,7 @@
   /* Over a photo: off-white, not the grey label colour, so it reads on the image */
   .sgs-phero__media ~ .sgs-phero__inner .sgs-phero__crumbs,
   .sgs-phero:has(.sgs-phero__media) .sgs-phero__crumbs {
-    color: rgb(242 239 234 / 0.85) !important;
+    color: rgb(239 231 218 / 0.85) !important;
   }
 
   .sgs-phero__crumbs a {
@@ -347,8 +347,8 @@
 
   /* Collection description under the banner: label on the left, text on the right (desktop) */
   .sgs-phero-intro {
-    border-top: 1px solid var(--sgs-line, #e4e0d9);
-    color: var(--sgs-text, #111111);
+    border-top: 1px solid var(--sgs-line, #164A3A);
+    color: var(--sgs-text, #EFE7DA);
   }
 
   .sgs-phero-intro__inner {
@@ -370,7 +370,7 @@
   .sgs-phero-intro__label {
     align-self: start;
     margin: 0;
-    color: var(--sgs-text-2, #6b6b6b);
+    color: var(--sgs-text-2, #B8B0A3);
   }
 
   .sgs-phero-intro__text {
@@ -379,7 +379,7 @@
     font-weight: 300;
     font-size: 16px;
     line-height: 1.7;
-    color: var(--sgs-text-2, #6b6b6b);
+    color: var(--sgs-text-2, #B8B0A3);
   }
 
   .sgs-phero-intro__text > :first-child {
@@ -399,7 +399,7 @@
   }
 
   .sgs-phero-intro__text :is(strong, b) {
-    color: var(--sgs-text, #111111);
+    color: var(--sgs-text, #EFE7DA);
     font-weight: 400;
   }
 
@@ -407,13 +407,13 @@
     margin: 1.6em 0 0.6em;
     font-size: var(--sgs-h3, 1.0625rem) !important;
     line-height: 1.25 !important;
-    color: var(--sgs-text, #111111);
+    color: var(--sgs-text, #EFE7DA);
   }
 
   .sgs-phero-intro__text a {
-    color: var(--sgs-text, #111111);
+    color: var(--sgs-text, #EFE7DA);
     text-decoration: underline;
-    text-decoration-color: rgb(var(--sgs-text-rgb, 242 239 234) / 0.3);
+    text-decoration-color: rgb(var(--sgs-text-rgb, 239 231 218) / 0.3);
     text-underline-offset: 3px;
   }
 

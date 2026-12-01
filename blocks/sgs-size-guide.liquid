@@ -331,13 +331,13 @@
     padding: 0;
     border: 0;
     background: none;
-    color: var(--sgs-text, #111111);
+    color: var(--sgs-text, #EFE7DA);
     font-family: var(--sgs-font-mono, monospace);
     font-size: 13px;
     letter-spacing: 0.02em;
     text-transform: none;
     text-decoration: underline;
-    text-decoration-color: rgb(var(--sgs-text-rgb, 242 239 234) / 0.3);
+    text-decoration-color: rgb(var(--sgs-text-rgb, 239 231 218) / 0.3);
     text-underline-offset: 4px;
     cursor: pointer;
   }
@@ -349,7 +349,7 @@
   .sgs-sg__link:focus-visible,
   .sgs-sg__close:focus-visible,
   .sgs-sg__wall-btn:focus-visible {
-    outline: 1px solid var(--sgs-text, #111111);
+    outline: 1px solid var(--sgs-text, #EFE7DA);
     outline-offset: 3px;
   }
 
@@ -363,9 +363,9 @@
     margin: 0;
     padding: 0;
     border: 0;
-    border-top: 1px solid var(--sgs-line, #e4e0d9);
-    background: var(--sgs-bg, #f5f3ef);
-    color: var(--sgs-text, #111111);
+    border-top: 1px solid var(--sgs-line, #164A3A);
+    background: var(--sgs-bg, #0F372B);
+    color: var(--sgs-text, #EFE7DA);
     overflow: auto;
     overscroll-behavior: contain;
   }
@@ -381,7 +381,7 @@
       height: 100%;
       max-height: 100%;
       border-top: 0;
-      border-left: 1px solid var(--sgs-line, #e4e0d9);
+      border-left: 1px solid var(--sgs-line, #164A3A);
     }
   }
 
@@ -406,8 +406,8 @@
     gap: 16px;
     margin: -20px -16px 20px;
     padding: 12px 16px;
-    border-bottom: 1px solid var(--sgs-line, #e4e0d9);
-    background: var(--sgs-bg, #f5f3ef);
+    border-bottom: 1px solid var(--sgs-line, #164A3A);
+    background: var(--sgs-bg, #0F372B);
   }
 
   @media screen and (min-width: 750px) {
@@ -474,23 +474,23 @@
   }
 
   .sgs-sg__print {
-    fill: rgb(var(--sgs-text-rgb, 242 239 234) / 0.06);
-    stroke: rgb(var(--sgs-text-rgb, 242 239 234) / 0.55);
+    fill: rgb(var(--sgs-text-rgb, 239 231 218) / 0.06);
+    stroke: rgb(var(--sgs-text-rgb, 239 231 218) / 0.55);
     stroke-width: 1px;
     vector-effect: non-scaling-stroke;
   }
 
   /* The size chosen now */
   .sgs-sg__print.is-current {
-    fill: rgb(var(--sgs-text-rgb, 242 239 234) / 0.18);
-    stroke: var(--sgs-text, #111111);
+    fill: rgb(var(--sgs-text-rgb, 239 231 218) / 0.18);
+    stroke: var(--sgs-text, #EFE7DA);
     stroke-width: 2px;
   }
 
   .sgs-sg__num {
     font-family: var(--sgs-font-mono, monospace);
     font-size: 11px;
-    fill: var(--sgs-text, #111111);
+    fill: var(--sgs-text, #EFE7DA);
   }
 
   .sgs-sg__cap {
@@ -499,7 +499,7 @@
     font-size: 13px;
     letter-spacing: 0.02em;
     text-transform: none;
-    color: var(--sgs-text-2, #6b6b6b);
+    color: var(--sgs-text-2, #B8B0A3);
   }
 
   .sgs-sg__list {
@@ -507,7 +507,7 @@
     margin: 24px 0 0;
     padding: 0;
     list-style: none;
-    border-top: 1px solid var(--sgs-line, #e4e0d9);
+    border-top: 1px solid var(--sgs-line, #164A3A);
   }
 
   .sgs-sg__item {
@@ -516,7 +516,7 @@
     align-items: center;
     gap: 2px 12px;
     padding: 12px 0;
-    border-bottom: 1px solid var(--sgs-line, #e4e0d9);
+    border-bottom: 1px solid var(--sgs-line, #164A3A);
   }
 
   .sgs-sg__item > :is(.sgs-sg__item-size, .sgs-sg__item-use) {
@@ -525,7 +525,7 @@
 
   .sgs-sg__item.is-current .sgs-sg__item-num,
   .sgs-sg__item.is-current .sgs-sg__item-size {
-    color: var(--sgs-text, #111111);
+    color: var(--sgs-text, #EFE7DA);
     font-weight: 600;
   }
 
@@ -536,10 +536,10 @@
     min-width: 88px;
     min-height: 44px;
     padding: 0 14px;
-    border: 1px solid rgb(var(--sgs-text-rgb, 242 239 234) / 0.22);
+    border: 1px solid rgb(var(--sgs-text-rgb, 239 231 218) / 0.22);
     border-radius: var(--sgs-radius-btn, 4px);
     background: var(--sgs-raised, #ffffff);
-    color: var(--sgs-text, #111111);
+    color: var(--sgs-text, #EFE7DA);
     font-family: var(--sgs-font-body, Inter, sans-serif);
     font-size: 13px;
     font-weight: 500;
@@ -547,12 +547,12 @@
   }
 
   .sgs-sg__choose:hover {
-    border-color: var(--sgs-text, #111111);
+    border-color: var(--sgs-text, #EFE7DA);
   }
 
   .sgs-sg__choose:focus-visible,
   .sgs-sg__back:focus-visible {
-    outline: 2px solid var(--sgs-text, #111111);
+    outline: 2px solid var(--sgs-text, #EFE7DA);
     outline-offset: 2px;
   }
 
@@ -561,9 +561,9 @@
   }
 
   .sgs-sg__item.is-current .sgs-sg__choose {
-    border-color: var(--sgs-text, #f2efea);
-    background: var(--sgs-text, #f2efea);
-    color: var(--sgs-bg, #0e0e0e);
+    border-color: var(--sgs-text, #EFE7DA);
+    background: var(--sgs-text, #EFE7DA);
+    color: var(--sgs-bg, #0F372B);
   }
 
   .sgs-sg__item.is-current .sgs-sg__choose-text {
@@ -583,8 +583,8 @@
     margin-top: 24px;
     border: 0;
     border-radius: var(--sgs-radius-btn, 4px);
-    background: var(--sgs-text, #f2efea);
-    color: var(--sgs-bg, #0e0e0e);
+    background: var(--sgs-text, #EFE7DA);
+    color: var(--sgs-bg, #0F372B);
     font-family: var(--sgs-font-body, Inter, sans-serif);
     font-size: 15px;
     font-weight: 500;
@@ -595,7 +595,7 @@
     grid-row: span 2;
     font-family: var(--sgs-font-mono, monospace);
     font-size: 14px;
-    color: var(--sgs-text-2, #6b6b6b);
+    color: var(--sgs-text-2, #B8B0A3);
   }
 
   .sgs-sg__item-size {
@@ -607,13 +607,13 @@
 
   .sgs-sg__item-use {
     font-size: 14px;
-    color: var(--sgs-text-2, #6b6b6b);
+    color: var(--sgs-text-2, #B8B0A3);
   }
 
   .sgs-sg__note {
     margin: 16px 0 0;
     font-size: 13px;
-    color: var(--sgs-text-2, #6b6b6b);
+    color: var(--sgs-text-2, #B8B0A3);
   }
 
   .sgs-sg__wall-btn {
@@ -623,10 +623,10 @@
     width: 100%;
     min-height: 48px;
     margin-top: 24px;
-    border: 1px solid var(--sgs-text, #111111);
+    border: 1px solid var(--sgs-text, #EFE7DA);
     border-radius: 0;
     background: transparent;
-    color: var(--sgs-text, #111111);
+    color: var(--sgs-text, #EFE7DA);
     font-family: var(--sgs-font-mono, monospace);
     font-size: 14px;
     letter-spacing: 0.02em;
@@ -639,8 +639,8 @@
   }
 
   .sgs-sg__wall-btn:hover {
-    background: var(--sgs-text, #111111);
-    color: var(--sgs-bg, #f5f3ef);
+    background: var(--sgs-text, #EFE7DA);
+    color: var(--sgs-bg, #0F372B);
   }
 {% endstylesheet %}
 

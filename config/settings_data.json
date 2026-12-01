@@ -60,7 +60,7 @@
     "badge_font_family": "accent",
     "badge_text_transform": "uppercase",
     "palette_primary_button_background": "{{ settings.color_palette.foreground }}",
-    "palette_primary_button_text": "#0E0E0E",
+    "palette_primary_button_text": "#0F372B",
     "palette_primary_button_border": "{{ settings.color_palette.foreground }}",
     "primary_button_border_width": 1,
     "button_border_radius_primary": 4,
@@ -219,11 +219,11 @@
       }
     },
     "color_palette": {
-      "background": "#0E0E0E",
-      "foreground": "#F2EFEA",
-      "color1": "#EC6238",
-      "color2": "#1A1A1A",
-      "color3": "#2A2A2A"
+      "background": "#0F372B",
+      "foreground": "#EFE7DA",
+      "color1": "#E8392B",
+      "color2": "#164A3A",
+      "color3": "#164A3A"
     },
     "sgs_buy2_title_short": "Buy 2 unframed, get the 3rd half price"
   },

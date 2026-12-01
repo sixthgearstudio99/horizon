@@ -33,7 +33,7 @@
 
   assign hero_alt = hero_image.alt | default: featured_product.title | default: shop.name | escape
 
-  assign bg = s.background_color | default: '#0E0E0E'
+  assign bg = s.background_color | default: '#0F372B'
   assign bg_brightness = bg | color_brightness
   if bg_brightness < 128
     assign tone = 'dark'
@@ -103,7 +103,7 @@
   class="sgs-hero sgs-hero--{{ layout }} sgs-hero--{{ tone }}{% if s.show_stripes %} sgs-hero--stripes{% endif %}"
   style="
     --sgs-hero-bg: {{ bg }};
-    --sgs-hero-accent: {{ s.accent_color | default: '#E10600' }};
+    --sgs-hero-accent: {{ s.accent_color | default: '#E8392B' }};
     --sgs-hero-min-height: {{ s.min_height }}svh;
     --sgs-hero-overlay: {{ s.overlay_opacity }}%;
     --sgs-hero-dim: {% if has_video %}{{ s.dim_opacity | divided_by: 100.0 }}{% else %}0{% endif %};
@@ -249,10 +249,10 @@
 
 {% stylesheet %}
   .sgs-hero {
-    --sgs-hero-fg: #0e0e0e;
-    --sgs-hero-fg-muted: rgb(14 14 14 / 0.62);
-    --sgs-hero-fg-faint: rgb(14 14 14 / 0.4);
-    --sgs-hero-line: rgb(14 14 14 / 0.14);
+    --sgs-hero-fg: #0F372B;
+    --sgs-hero-fg-muted: rgb(15 55 43 / 0.62);
+    --sgs-hero-fg-faint: rgb(15 55 43 / 0.4);
+    --sgs-hero-line: rgb(15 55 43 / 0.14);
     --sgs-hero-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     --sgs-hero-header-offset: 0px;
 
@@ -283,7 +283,7 @@
   }
 
   .sgs-hero--dark {
-    --sgs-hero-fg: #f2efea;
+    --sgs-hero-fg: #EFE7DA;
     --sgs-hero-fg-muted: rgb(245 243 239 / 0.66);
     --sgs-hero-fg-faint: rgb(245 243 239 / 0.42);
     --sgs-hero-line: rgb(245 243 239 / 0.14);
@@ -754,8 +754,8 @@
   @media screen and (max-width: 749px) {
     .sgs-hero,
     .sgs-hero--full {
-      --sgs-hero-bg: #0e0e0e;
-      --sgs-hero-fg: #f2efea;
+      --sgs-hero-bg: #0F372B;
+      --sgs-hero-fg: #EFE7DA;
       --sgs-hero-fg-muted: rgb(245 243 239 / 0.7);
       --sgs-hero-fg-faint: rgb(245 243 239 / 0.45);
       --sgs-hero-line: rgb(245 243 239 / 0.14);
@@ -766,7 +766,7 @@
       min-height: 0;
       /* Clears the header group exactly (0 when the header is not transparent) */
       padding-block: var(--sgs-hero-header-offset) 0;
-      background-color: #0e0e0e;
+      background-color: #0F372B;
     }
 
     .sgs-hero::before,
@@ -841,7 +841,7 @@
     .sgs-hero__content {
       max-width: none;
       padding: 44px 24px 56px;
-      background-color: #0e0e0e;
+      background-color: #0F372B;
     }
 
     .sgs-hero__eyebrow {
@@ -1087,13 +1087,13 @@
       "type": "color",
       "id": "background_color",
       "label": "Background",
-      "default": "#0E0E0E"
+      "default": "#0F372B"
     },
     {
       "type": "color",
       "id": "accent_color",
       "label": "Accent",
-      "default": "#E10600"
+      "default": "#E8392B"
     },
     {
       "type": "checkbox",

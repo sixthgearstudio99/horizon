@@ -345,7 +345,7 @@ product-price s,
 
 /* ---------- Footer: hairline columns ---------- */
 .sgs-footer {
-  --sgs-footer-bg: #1a1a1a;
+  --sgs-footer-bg: #164A3A;
 }
 
 @media screen and (min-width: 990px) {
@@ -504,7 +504,7 @@ html[data-sgs-sale-hide-wall] .sgs-wallprog {
 
 /* ---------- Finish and size pills ----------
    One row of equal-width, fully rounded pills, 48px tall, one line each.
-   Unselected: transparent, 1px #3a3a3a border, off-white text. Selected: off-white fill, near-black
+   Unselected: transparent, 1px rgb(239 231 218 / 0.3) border, off-white text. Selected: off-white fill, near-black
    text. Finish: .sgs-finish__card (blocks/sgs-finish-toggle.liquid). Size: the variant picker's
    buttons with "Size buttons" on (snippets/variant-main-picker.liquid). */
 .variant-option.sgs-size-pills legend {
@@ -529,11 +529,11 @@ html[data-sgs-sale-hide-wall] .sgs-wallprog {
   position: relative;
   margin: 0;
   padding: 0 14px;
-  border: 1px solid #3a3a3a;
+  border: 1px solid rgb(239 231 218 / 0.3);
   border-radius: 999px !important;
   background: transparent;
   box-shadow: none;
-  color: #f2efea;
+  color: #EFE7DA;
   font-family: var(--sgs-font-body);
   font-size: 14px;
   font-weight: 400;
@@ -547,18 +547,18 @@ html[data-sgs-sale-hide-wall] .sgs-wallprog {
 }
 
 :is(.variant-option.sgs-size-pills .variant-option__button-label, .sgs-finish a.sgs-finish__card):hover {
-  border-color: #f2efea;
+  border-color: #EFE7DA;
 }
 
 :is(.variant-option.sgs-size-pills .variant-option__button-label:has(:checked), .sgs-finish .sgs-finish__card--on) {
-  border-color: #f2efea;
-  background: #f2efea;
-  color: #0e0e0e;
+  border-color: #EFE7DA;
+  background: #EFE7DA;
+  color: #0F372B;
   font-weight: 500;
 }
 
 :is(.variant-option.sgs-size-pills .variant-option__button-label:has(:focus-visible), .sgs-finish a.sgs-finish__card:focus-visible) {
-  outline: 2px solid #f2efea;
+  outline: 2px solid #EFE7DA;
   outline-offset: 2px;
 }
 
@@ -594,7 +594,7 @@ html[data-sgs-sale-hide-wall] .sgs-wallprog {
   margin: 0;
   font-size: 13px;
   line-height: 1.4;
-  color: var(--sgs-text-2, #9a9a9a);
+  color: var(--sgs-text-2, #B8B0A3);
   font-variant-numeric: tabular-nums;
 }
 
@@ -698,8 +698,8 @@ html[data-sgs-sale-hide-wall] .sgs-wallprog {
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: rgb(14 14 14 / 0.8);
-    color: var(--sgs-text, #111111);
+    background: rgb(15 55 43 / 0.8);
+    color: var(--sgs-text, #EFE7DA);
     box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
     pointer-events: none;
   }
@@ -710,7 +710,7 @@ html[data-sgs-sale-hide-wall] .sgs-wallprog {
     position: static;
     min-height: 0;
     padding-block: 10px 2px;
-    --color-foreground: var(--sgs-text, #111111);
+    --color-foreground: var(--sgs-text, #EFE7DA);
     --color-foreground-rgb: var(--sgs-text-rgb);
   }
 
@@ -720,7 +720,7 @@ html[data-sgs-sale-hide-wall] .sgs-wallprog {
     border-radius: 0;
     background: none;
     backdrop-filter: none;
-    color: var(--sgs-text-2, #6b6b6b);
+    color: var(--sgs-text-2, #B8B0A3);
     font-family: var(--sgs-font-body, Inter, sans-serif);
     font-size: 13px;
     line-height: 1.4;
@@ -729,12 +729,12 @@ html[data-sgs-sale-hide-wall] .sgs-wallprog {
 
   media-gallery .slideshow-controls__counter [ref='current'] {
     font-weight: 500;
-    color: var(--sgs-text, #111111);
+    color: var(--sgs-text, #EFE7DA);
   }
 
   media-gallery .slideshow-controls__counter .slash {
     padding-inline: 4px;
-    color: var(--sgs-text-2, #9a9a9a);
+    color: var(--sgs-text-2, #B8B0A3);
   }
 }
 
@@ -1198,14 +1198,14 @@ media-gallery,
   --color-variant-background: var(--sgs-raised);
   --color-variant-border: var(--sgs-line);
   --color-variant-text: var(--sgs-text);
-  --color-variant-text-rgb: 242 239 234;
+  --color-variant-text-rgb: 239 231 218;
   --color-variant-hover-background: var(--sgs-raised);
   --color-variant-hover-border: var(--sgs-text);
   --color-variant-hover-text: var(--sgs-text);
   --color-selected-variant-background: var(--sgs-text);
   --color-selected-variant-border: var(--sgs-text);
   --color-selected-variant-text: var(--sgs-bg);
-  --color-selected-variant-text-rgb: 14 14 14;
+  --color-selected-variant-text-rgb: 15 55 43;
   --color-selected-variant-hover-background: var(--sgs-text);
   --color-selected-variant-hover-border: var(--sgs-text);
   --color-selected-variant-hover-text: var(--sgs-bg);
@@ -1240,31 +1240,31 @@ media-gallery,
 /* Secondary button: cream outline, never filled, so it doesn't compete with a primary button */
 .sgs-band-section .sgs-band .sgs-band__button,
 .sgs-band-section .sgs-band .sgs-band__button:hover {
-  --button-color: #f2efea;
+  --button-color: #EFE7DA;
   --button-background-color: transparent;
-  --button-border-color: #f2efea;
+  --button-border-color: #EFE7DA;
 }
 
 .sgs-band-section .sgs-band .sgs-band__button:is(:hover, :focus-visible) {
-  --button-color: #f2efea;
-  --button-background-color: rgb(242 239 234 / 0.08);
+  --button-color: #EFE7DA;
+  --button-background-color: rgb(239 231 218 / 0.08);
 }
 
 /* Page header without a photo: dark text on the light page */
 .sgs-phero--text {
-  --sgs-phero-fg: 242 239 234;
+  --sgs-phero-fg: 239 231 218;
 }
 
 /* ---------- Footer: charcoal with off-white text ---------- */
 .sgs-footer {
-  --sgs-bg: #1a1a1a;
-  --sgs-raised: #222222;
-  --sgs-text: #f2efea;
-  --sgs-text-2: #9a9a9a;
-  --sgs-line: #2a2a2a;
-  --sgs-footer-fg: 242 239 234;
-  --color-foreground: rgb(242 239 234);
-  --color-foreground-rgb: 242 239 234;
+  --sgs-bg: #164A3A;
+  --sgs-raised: #164A3A;
+  --sgs-text: #EFE7DA;
+  --sgs-text-2: #B8B0A3;
+  --sgs-line: #164A3A;
+  --sgs-footer-fg: 239 231 218;
+  --color-foreground: rgb(239 231 218);
+  --color-foreground-rgb: 239 231 218;
 }
 
 /* ---------- Cards and surfaces ---------- */
@@ -1288,19 +1288,19 @@ media-gallery,
 }
 
 .sgs-sg__floor {
-  fill: #2a2a2a;
+  fill: #164A3A;
 }
 
 .sgs-sg__furniture {
-  fill: #3a3a3a;
+  fill: rgb(239 231 218 / 0.3);
 }
 
 .sgs-sg__furniture .sgs-sg__light {
-  fill: #4a4a4a;
+  fill: rgb(239 231 218 / 0.3);
 }
 
 .sgs-sg__print {
-  fill: rgb(242 239 234 / 0.1);
+  fill: rgb(239 231 218 / 0.1);
   stroke: var(--sgs-text);
 }
 
@@ -1341,39 +1341,41 @@ media-gallery :is(slideshow-slide, .product-media-container) {
   color: var(--sgs-text-2) !important;
 }
 
-/* ---------- Add to cart: the primary button, off-white with near-black type ---------- */
+/* ---------- Add to cart: the primary button, Vermilion with white type ----------
+   White on Vermilion is 4.2:1, so the label is large text: bold and at least 19px (WCAG AA). */
 :is(button[ref='addToCartButton'], .add-to-cart-button, .sticky-add-to-cart__button) {
-  --button-background-color: #f2efea;
-  --button-border-color: #f2efea;
-  --button-color: #0e0e0e;
-  background-color: #f2efea !important;
-  border-color: #f2efea !important;
-  color: #0e0e0e !important;
-  font-weight: 600;
-  letter-spacing: 0.08em !important;
+  --button-background-color: var(--sgs-accent);
+  --button-border-color: var(--sgs-accent);
+  --button-color: #ffffff;
+  background-color: var(--sgs-accent) !important;
+  border-color: var(--sgs-accent) !important;
+  color: #ffffff !important;
+  font-size: 19px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
   transition: background-color 0.2s ease, transform 0.1s ease;
 }
 
 :is(button[ref='addToCartButton'], .add-to-cart-button, .sticky-add-to-cart__button):not(:disabled):is(:hover, :focus-visible) {
-  --button-background-color: #ffffff;
-  --button-border-color: #ffffff;
-  background-color: #ffffff !important;
-  border-color: #ffffff !important;
+  --button-background-color: var(--sgs-accent-hover);
+  --button-border-color: var(--sgs-accent-hover);
+  background-color: var(--sgs-accent-hover) !important;
+  border-color: var(--sgs-accent-hover) !important;
 }
 
 :is(button[ref='addToCartButton'], .add-to-cart-button, .sticky-add-to-cart__button):not(:disabled):active {
-  background-color: #dcd8d1 !important;
+  background-color: var(--sgs-accent-hover) !important;
   transform: translateY(1px);
 }
 
 :is(button[ref='addToCartButton'], .add-to-cart-button, .sticky-add-to-cart__button):focus-visible {
-  outline: 2px solid #f2efea;
+  outline: 2px solid #EFE7DA;
   outline-offset: 3px;
 }
 
 :is(button[ref='addToCartButton'], .add-to-cart-button) .add-to-cart-icon {
-  color: #0e0e0e;
+  color: #ffffff;
 }
 
 /* Text-only label on the main button: the bag icon is left out. The sticky bar keeps it,
@@ -1471,9 +1473,9 @@ media-gallery :is(slideshow-slide, .product-media-container) {
   color: var(--sgs-text-2) !important;
 }
 
-/* The cart progress line: the accent */
+/* The cart progress line: Bone (Vermilion is kept for buttons, the Buy 2 strip, badges and icons) */
 .sgs-spendprog__fill {
-  background: var(--sgs-accent) !important;
+  background: var(--sgs-text) !important;
 }
 
 /* ---------- Add to cart and the sticky add-to-cart button: pills, 52px tall ---------- */
@@ -1509,7 +1511,7 @@ media-gallery :is(slideshow-slide, .product-media-container) {
   font-weight: 600 !important;
   line-height: 1.15 !important;
   letter-spacing: 0 !important;
-  color: #f2efea;
+  color: #EFE7DA;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1517,18 +1519,18 @@ media-gallery :is(slideshow-slide, .product-media-container) {
   font-size: 18px !important;
 }
 
-/* ---------- Add to cart and express checkout: a soft light glow underneath ---------- */
+/* ---------- Add to cart and express checkout: a soft glow underneath ---------- */
 .product-details button[ref='addToCartButton'],
 .sticky-add-to-cart__bar .sticky-add-to-cart__button {
-  box-shadow: 0 14px 30px -12px rgb(242 239 234 / 0.5), 0 4px 10px -4px rgb(242 239 234 / 0.25);
+  box-shadow: 0 14px 30px -12px rgb(232 57 43 / 0.55), 0 4px 10px -4px rgb(232 57 43 / 0.3);
 }
 
 .product-details button[ref='addToCartButton']:not(:disabled):is(:hover, :focus-visible) {
-  box-shadow: 0 18px 36px -12px rgb(242 239 234 / 0.6), 0 6px 14px -4px rgb(242 239 234 / 0.3);
+  box-shadow: 0 18px 36px -12px rgb(232 57 43 / 0.65), 0 6px 14px -4px rgb(232 57 43 / 0.35);
 }
 
 .product-details shopify-accelerated-checkout {
-  --shopify-accelerated-checkout-button-box-shadow: 0 14px 30px -12px rgb(242 239 234 / 0.5), 0 4px 10px -4px rgb(242 239 234 / 0.25);
+  --shopify-accelerated-checkout-button-box-shadow: 0 14px 30px -12px rgb(239 231 218 / 0.5), 0 4px 10px -4px rgb(239 231 218 / 0.25);
 }
 
 /* "Most popular" on the middle size pill: a small tag on the pill's top edge (no extra height) */
@@ -1547,9 +1549,9 @@ media-gallery :is(slideshow-slide, .product-media-container) {
   transform: translate(-50%, -50%);
   padding: 2px 8px;
   border-radius: 999px;
-  background: #0e0e0e;
-  border: 1px solid #3a3a3a;
-  color: #f2efea;
+  background: #0F372B;
+  border: 1px solid rgb(239 231 218 / 0.3);
+  color: #EFE7DA;
   font-family: var(--sgs-font-body);
   font-size: 10px;
   font-weight: 600;
@@ -1561,7 +1563,7 @@ media-gallery :is(slideshow-slide, .product-media-container) {
 }
 
 .variant-option.sgs-size-pills .variant-option__button-label:has(:checked) .sgs-pill-popular {
-  border-color: #f2efea;
+  border-color: #EFE7DA;
 }
 
 /* ---------- Paper choice hidden (variant picker "Hide the paper choice"): never shown ---------- */
@@ -1611,13 +1613,13 @@ html body .sgs-getby__line {
   font-weight: 500;
   line-height: 1.4;
   text-align: center;
-  color: var(--sgs-text, #f2efea);
+  color: var(--sgs-text, #EFE7DA);
 }
 
 html body .sgs-getby__icon {
   display: block !important;
   flex-shrink: 0;
-  color: var(--sgs-text, #f2efea);
+  color: var(--sgs-text, #EFE7DA);
 }
 
 html body .sgs-getby__line strong {
@@ -1630,7 +1632,7 @@ html body .sgs-getby__xmas {
   font-size: 12px;
   line-height: 1.4;
   text-align: center;
-  color: var(--sgs-text-2, #9a9a9a);
+  color: var(--sgs-text-2, #B8B0A3);
 }
 
 /* The delivery date shows once: under Add to cart. The trust row's date range stays only where there
@@ -1650,11 +1652,11 @@ html body .product-details .sgs-buy2 {
   min-width: 0;
   max-height: 36px;
   padding: 8px 12px;
-  border: 1px solid rgb(236 98 56 / 0.4);
+  border: 1px solid var(--sgs-accent, #E8392B);
   border-radius: var(--sgs-radius, 4px);
-  background: rgb(236 98 56 / 0.06);
+  background: transparent;
   box-shadow: none;
-  color: var(--sgs-accent, #ec6238);
+  color: var(--sgs-text, #EFE7DA);
   font-family: var(--sgs-font-body);
   font-size: 13px;
   font-weight: 500;
@@ -1664,6 +1666,7 @@ html body .product-details .sgs-buy2 {
 html body .product-details .sgs-buy2__icon {
   display: block !important;
   flex-shrink: 0;
+  color: var(--sgs-accent, #E8392B);
 }
 
 html body .product-details .sgs-buy2__text {
@@ -1746,4 +1749,55 @@ html body .product-details .buy-buttons-block {
   html body .product-details .buy-buttons-block {
     margin-block-start: -10px;
   }
+}
+
+/* ---------- Light sections: Bone background, Bottle Green type ----------
+   Product page FAQ accordions and the comparison table become Bone panels; the reviews
+   sections (homepage and product page) get a Bone background. The colour tokens are swapped
+   inside them, so their text, lines and icons follow. */
+html body .product-details :is(.sgs-pdp-faq, .sgs-compare) {
+  --sgs-text: var(--sgs-light-text);
+  --sgs-text-rgb: 15 55 43;
+  --sgs-text-2: var(--sgs-light-text-2);
+  --sgs-line: var(--sgs-light-line);
+  --color-foreground: 15 55 43;
+  box-sizing: border-box;
+  padding: 18px 16px;
+  border-radius: 10px;
+  background: var(--sgs-light-bg);
+  color: var(--sgs-light-text);
+}
+
+html body .product-details :is(.sgs-pdp-faq, .sgs-compare) :is(.sgs-info__summary, .sgs-info__body, .sgs-label, h2, th, td, p, a) {
+  color: inherit;
+}
+
+html body .product-details .sgs-pdp-faq :is(.sgs-info__body, .sgs-info__body p) {
+  color: var(--sgs-light-text-2) !important;
+}
+
+html body .product-details .sgs-compare td.sgs-compare__us {
+  color: var(--sgs-accent);
+}
+
+html body .product-details .sgs-compare :is(.sgs-compare__them, .sgs-compare__note, thead th) {
+  color: var(--sgs-light-text-2);
+}
+
+html body .product-details .sgs-compare thead .sgs-compare__us {
+  color: var(--sgs-light-text);
+}
+
+/* Reviews: Bone sections; the review cards stay Bottle Green tint with Bone type */
+html body .shopify-section:is([id$='__sgs_reviews_carousel'], [id$='__17937299023bbff9d5']) {
+  --sgs-jdgm-text: var(--sgs-light-text);
+  --sgs-jdgm-text-2: var(--sgs-light-text-2);
+  --sgs-jdgm-line: var(--sgs-light-line);
+  --sgs-jdgm-bg: var(--sgs-light-bg);
+  background: var(--sgs-light-bg);
+  color: var(--sgs-light-text);
+}
+
+html body .shopify-section:is([id$='__sgs_reviews_carousel'], [id$='__17937299023bbff9d5']) .section-background {
+  background: var(--sgs-light-bg) !important;
 }

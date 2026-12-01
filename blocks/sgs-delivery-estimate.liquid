@@ -221,7 +221,7 @@
     {%- render 'sgs-what-you-get', product_resource: closest.product, bs: bs -%}
     {%- if bs.details_line_1 != blank -%}
       <li class="sgs-dinfo__row">
-        <svg class="sgs-dinfo__icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"><path d="M1.5 5.5h10v8h-10zM11.5 8.5h3.6l2.4 2.6v2.4h-6z"/><circle cx="5" cy="14.5" r="1.6" fill="var(--sgs-bg, #f5f3ef)"/><circle cx="14.5" cy="14.5" r="1.6" fill="var(--sgs-bg, #f5f3ef)"/></svg>
+        <svg class="sgs-dinfo__icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"><path d="M1.5 5.5h10v8h-10zM11.5 8.5h3.6l2.4 2.6v2.4h-6z"/><circle cx="5" cy="14.5" r="1.6" fill="var(--sgs-bg, #0F372B)"/><circle cx="14.5" cy="14.5" r="1.6" fill="var(--sgs-bg, #0F372B)"/></svg>
         <span>{{ bs.details_line_1 | escape }}</span>
       </li>
     {%- endif -%}
@@ -249,7 +249,7 @@
 </p>
 {%- else -%}
 <div class="sgs-delivery" id="{{ uid }}" {{ block.shopify_attributes }}>
-  <svg class="sgs-delivery__icon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M1.5 5.5h10v8h-10zM11.5 8.5h3.6l2.4 2.6v2.4h-6z"/><circle cx="5" cy="14.5" r="1.6" fill="var(--color-background, #f5f3ef)"/><circle cx="14.5" cy="14.5" r="1.6" fill="var(--color-background, #f5f3ef)"/></svg>
+  <svg class="sgs-delivery__icon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M1.5 5.5h10v8h-10zM11.5 8.5h3.6l2.4 2.6v2.4h-6z"/><circle cx="5" cy="14.5" r="1.6" fill="var(--color-background, #0F372B)"/><circle cx="14.5" cy="14.5" r="1.6" fill="var(--color-background, #0F372B)"/></svg>
 
   <div class="sgs-delivery__body">
   <p class="sgs-delivery__text" data-standard{% if in_christmas %} hidden{% endif %}>
@@ -398,7 +398,7 @@
     letter-spacing: 0.02em;
     text-transform: none;
     text-wrap: balance;
-    color: var(--sgs-text, #111111);
+    color: var(--sgs-text, #EFE7DA);
   }
 
   .sgs-delivery__foot {
@@ -408,7 +408,7 @@
     line-height: 1.5;
     letter-spacing: 0.02em;
     text-transform: none;
-    color: var(--sgs-text-2, #6b6b6b);
+    color: var(--sgs-text-2, #B8B0A3);
   }
 
   .sgs-delivery__text strong {
@@ -452,13 +452,13 @@
     min-width: 0;
     font-size: 13px;
     line-height: 1.4;
-    color: var(--sgs-text, #f2efea);
+    color: var(--sgs-text, #EFE7DA);
   }
 
   .sgs-trustrow__icon {
     flex-shrink: 0;
     margin-top: 2px;
-    color: var(--sgs-text, #f2efea);
+    color: var(--sgs-text, #EFE7DA);
   }
 
   /* The sgs-studio.css rule hiding list icons doesn't reach these ticks */
@@ -490,7 +490,7 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    border-top: 1px solid var(--sgs-line, #e4e0d9);
+    border-top: 1px solid var(--sgs-line, #164A3A);
   }
 
   .sgs-dinfo__row {
@@ -498,16 +498,16 @@
     align-items: flex-start;
     gap: 12px;
     padding: 13px 0;
-    border-bottom: 1px solid var(--sgs-line, #e4e0d9);
+    border-bottom: 1px solid var(--sgs-line, #164A3A);
     font-size: 14px;
     line-height: 1.45;
-    color: var(--sgs-text, #111111);
+    color: var(--sgs-text, #EFE7DA);
   }
 
   .sgs-dinfo__icon {
     flex-shrink: 0;
     margin-top: 1px;
-    color: var(--sgs-text-2, #6b6b6b);
+    color: var(--sgs-text-2, #B8B0A3);
   }
 
   .sgs-dinfo__est {
@@ -536,12 +536,12 @@
     font-size: 14px;
     font-weight: 600;
     line-height: 1.3;
-    color: var(--sgs-text, #111111);
+    color: var(--sgs-text, #EFE7DA);
   }
 
   .sgs-dinfo__xmasdate {
     font-weight: 500;
-    color: var(--sgs-text, #111111);
+    color: var(--sgs-text, #EFE7DA);
   }
 
   .sgs-delivery__xmasdate:not(:has(.sgs-xmas-line:not([hidden]))) {
@@ -550,7 +550,7 @@
 
   .sgs-dinfo__gift {
     font-size: 13px;
-    color: var(--sgs-text-2, #6b6b6b);
+    color: var(--sgs-text-2, #B8B0A3);
   }
 
   /* Line layout: one small line tucked under the price */
@@ -559,12 +559,12 @@
     margin: -14px 0 0;
     font-size: 13px;
     line-height: 1.5;
-    color: var(--sgs-text-2, #6b6b6b);
+    color: var(--sgs-text-2, #B8B0A3);
   }
 
   .sgs-delivery-line__date {
     font-weight: 500;
-    color: var(--sgs-text, #111111);
+    color: var(--sgs-text, #EFE7DA);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }

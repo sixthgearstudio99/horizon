@@ -2,7 +2,7 @@
   assign s = section.settings
   assign form_id = 'SgsNewsletter-' | append: section.id
 
-  assign bg = s.background_color | default: '#0E0E0E'
+  assign bg = s.background_color | default: '#0F372B'
   assign bg_brightness = bg | color_brightness
   if bg_brightness < 128
     assign tone = 'dark'
@@ -162,7 +162,7 @@
   }
 
   .sgs-news__field--error {
-    border-color: #ff4d3d;
+    border-color: #F87171;
   }
 
   .sgs-news__input {
@@ -223,12 +223,12 @@
   .sgs-news__error {
     margin: 12px 0 0;
     font-size: 13px;
-    color: #ff6b5e;
+    color: #F87171;
     text-align: start;
   }
 
   .sgs-news--light .sgs-news__error {
-    color: #c00500;
+    color: #F87171;
   }
 
   .sgs-news__fine {
@@ -370,7 +370,7 @@
       "type": "color",
       "id": "background_color",
       "label": "Background",
-      "default": "#0E0E0E"
+      "default": "#0F372B"
     },
     {
       "type": "range",

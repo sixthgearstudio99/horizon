@@ -39,7 +39,7 @@
 {%- if show -%}
   <div class="sgs-getby" style="--sgs-getby-date: {{ settings.sgs_getby_colour | default: '#3ddc84' }};">
     <p class="sgs-getby__line">
-      <svg class="sgs-getby__icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M1.5 5.5h10v8h-10zM11.5 8.5h3.6l2.4 2.6v2.4h-6z"/><circle cx="5" cy="14.5" r="1.6" fill="#0e0e0e"/><circle cx="14.5" cy="14.5" r="1.6" fill="#0e0e0e"/></svg>
+      <svg class="sgs-getby__icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M1.5 5.5h10v8h-10zM11.5 8.5h3.6l2.4 2.6v2.4h-6z"/><circle cx="5" cy="14.5" r="1.6" fill="#0F372B"/><circle cx="14.5" cy="14.5" r="1.6" fill="#0F372B"/></svg>
       {%- render 'sgs-delivery-dates', min_days: days, max_days: days, holidays: holidays, text: date_text -%}
     </p>
     {%- render 'sgs-xmas-line', class: 'sgs-getby__xmas' -%}

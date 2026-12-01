@@ -1752,10 +1752,10 @@ html body .product-details .buy-buttons-block {
 }
 
 /* ---------- Light sections: Bone background, Bottle Green type ----------
-   Product page FAQ accordions and the comparison table become Bone panels; the reviews
+   Product page FAQ accordion becomes a Bone panel; the reviews
    sections (homepage and product page) get a Bone background. The colour tokens are swapped
    inside them, so their text, lines and icons follow. */
-html body .product-details :is(.sgs-pdp-faq, .sgs-compare) {
+html body .product-details .sgs-pdp-faq {
   --sgs-text: var(--sgs-light-text);
   --sgs-text-rgb: 15 55 43;
   --sgs-text-2: var(--sgs-light-text-2);
@@ -1768,24 +1768,12 @@ html body .product-details :is(.sgs-pdp-faq, .sgs-compare) {
   color: var(--sgs-light-text);
 }
 
-html body .product-details :is(.sgs-pdp-faq, .sgs-compare) :is(.sgs-info__summary, .sgs-info__body, .sgs-label, h2, th, td, p, a) {
+html body .product-details .sgs-pdp-faq :is(.sgs-info__summary, .sgs-info__body, .sgs-label, h2, th, td, p, a) {
   color: inherit;
 }
 
 html body .product-details .sgs-pdp-faq :is(.sgs-info__body, .sgs-info__body p) {
   color: var(--sgs-light-text-2) !important;
-}
-
-html body .product-details .sgs-compare td.sgs-compare__us {
-  color: var(--sgs-accent);
-}
-
-html body .product-details .sgs-compare :is(.sgs-compare__them, .sgs-compare__note, thead th) {
-  color: var(--sgs-light-text-2);
-}
-
-html body .product-details .sgs-compare thead .sgs-compare__us {
-  color: var(--sgs-light-text);
 }
 
 /* Reviews: Bone sections; the review cards stay Bottle Green tint with Bone type */

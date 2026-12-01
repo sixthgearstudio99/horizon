@@ -196,7 +196,7 @@
     "sgs_cart_express": false,
     "sgs_getby_enabled": true,
     "sgs_getby_text": "Free UK delivery · Get it by [date] at the latest",
-    "sgs_getby_colour": "#3DDC84",
+    "sgs_getby_colour": "#EFE7DA",
     "sgs_getby_days": 9,
     "sgs_getby_holidays": "2026-12-25, 2026-12-28, 2027-01-01, 2027-03-26, 2027-03-29, 2027-05-03, 2027-05-31, 2027-08-30, 2027-12-27, 2027-12-28",
     "sgs_getby_custom_handles": "custom-car-poster-personalized-car-print-with-your-own-car-name-plate-cinematic-garage-wall-art-multiple-sizes, custom-car-poster-personalized-car-print-with-your-own-car",
@@ -305,4 +305,3 @@
     }
   }
 }
-

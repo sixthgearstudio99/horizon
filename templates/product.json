@@ -105,7 +105,7 @@
                 "target_id": "17937299023bbff9d5",
                 "alignment": "left",
                 "show_stars_always": false,
-                "star_color": "#b7821a"
+                "star_color": "#E8392B"
               },
               "blocks": {},
               "disabled": true
@@ -756,7 +756,7 @@
             "header_text_color": "#0F372B",
             "text_color": "#EFE7DA",
             "card_color": "#164A3A",
-            "stars_color": "",
+            "stars_color": "#E8392B",
             "arrows_color": "#0F372B",
             "transition_speed": 5,
             "header_text": "What our customers say",

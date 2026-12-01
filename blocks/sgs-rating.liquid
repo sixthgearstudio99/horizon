@@ -46,7 +46,7 @@
     aria-label="Rated {{ rating_text }} out of {{ scale }}, {{ count }} {% if count == 1 %}review{% else %}reviews{% endif %}. Go to reviews"
     {{ block.shopify_attributes }}
   >
-    <span class="sgs-rating__stars" style="--sgs-rating: {{ percent }}%; --sgs-star: {{ bs.star_color | default: '#b7821a' }};" aria-hidden="true">
+    <span class="sgs-rating__stars" style="--sgs-rating: {{ percent }}%; --sgs-star: {{ bs.star_color | default: '#E8392B' }};" aria-hidden="true">
       <span class="sgs-rating__row sgs-rating__row--off">★★★★★</span>
       <span class="sgs-rating__row sgs-rating__row--on">★★★★★</span>
     </span>
@@ -70,7 +70,7 @@
 {%- elsif bs.show_stars_always -%}
   {%- comment -%} No reviews yet: five gold stars as decoration only (no score, count or link; not read out) {%- endcomment -%}
   <span class="sgs-rating sgs-rating--decor{% if bs.alignment == 'center' %} sgs-rating--center{% endif %}" aria-hidden="true" {{ block.shopify_attributes }}>
-    <span class="sgs-rating__stars" style="--sgs-rating: 100%; --sgs-star: {{ bs.star_color | default: '#b7821a' }};">
+    <span class="sgs-rating__stars" style="--sgs-rating: 100%; --sgs-star: {{ bs.star_color | default: '#E8392B' }};">
       <span class="sgs-rating__row sgs-rating__row--off">★★★★★</span>
       <span class="sgs-rating__row sgs-rating__row--on">★★★★★</span>
     </span>
@@ -109,7 +109,7 @@
   }
 
   .sgs-rating__row--off {
-    color: var(--sgs-star, #b7821a);
+    color: var(--sgs-star, #E8392B);
     opacity: 0.25;
   }
 
@@ -119,7 +119,7 @@
     width: var(--sgs-rating);
     overflow: hidden;
     white-space: nowrap;
-    color: var(--sgs-star, #b7821a);
+    color: var(--sgs-star, #E8392B);
   }
 
   .sgs-rating__text {
@@ -174,7 +174,7 @@
       "type": "color",
       "id": "star_color",
       "label": "Star colour",
-      "default": "#b7821a",
+      "default": "#E8392B",
       "info": "Gold by default (3:1 contrast on the page background)."
     }
   ],

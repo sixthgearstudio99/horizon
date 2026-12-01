@@ -1624,7 +1624,7 @@ html body .sgs-getby__icon {
 
 html body .sgs-getby__line strong {
   font-weight: 700;
-  color: var(--sgs-getby-date, #3ddc84);
+  color: var(--sgs-getby-date, #EFE7DA);
 }
 
 html body .sgs-getby__xmas {
@@ -1794,4 +1794,11 @@ html body .shopify-section:is([id$='__sgs_reviews_carousel'], [id$='__1793729902
    hidden while loading, or when there are none), so no empty Bone band is left on the page */
 html body .shopify-section[id$='__sgs_reviews_carousel']:has(.jdgm-cards-carousel.jdgm-hidden) {
   display: none;
+}
+
+/* Review stars (reviews carousel and the product review widget): Vermilion, filled. Judge.me
+   writes its own colour inline and assets/sgs-judgeme.css sets stars to the section's type
+   colour, which on the light reviews sections made them near-invisible on the green cards. */
+html body .shopify-section:is([id$='__sgs_reviews_carousel'], [id$='__17937299023bbff9d5']) .jdgm-star {
+  color: var(--sgs-accent, #E8392B) !important;
 }

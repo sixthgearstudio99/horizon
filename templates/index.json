@@ -586,7 +586,8 @@
             "header_text_color": "#0F372B",
             "text_color": "#EFE7DA",
             "card_color": "#164A3A",
-            "arrows_color": "#0F372B"
+            "arrows_color": "#0F372B",
+            "stars_color": "#E8392B"
           }
         }
       },

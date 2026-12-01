@@ -103,6 +103,10 @@
     "variant_button_border_width": 1,
     "variant_button_radius": 4,
     "variant_button_width": "equal-width-buttons",
+    "sgs_sale1_percent": 0,
+    "sgs_sale2_percent": 0,
+    "sgs_sale2_message": "BLACK FRIDAY · 25% OFF UNFRAMED PRINTS WHEN YOU SPEND £50 · ENDS MON 30 NOV",
+    "sgs_sale3_percent": 0,
     "sgs_sale4_start": "2026-12-01 00:00",
     "sgs_sale4_end": "",
     "sgs_sale4_percent": 0,
@@ -134,6 +138,15 @@
     "sgs_spend_end": "2026-11-30 23:59",
     "sgs_spend_text_below": "Add [amount] more of unframed prints to get [discount]",
     "sgs_spend_text_met": "You've unlocked [discount]. It's applied at checkout.",
+    "sgs_pdp_offer_line_enabled": true,
+    "sgs_pdp_offer_line_text": "Black Friday: 25% off unframed prints when you spend £50 · Ends Mon 30 Nov",
+    "sgs_pdp_offer_line_until": "2026-11-30",
+    "sgs_pdp_express_checkout": true,
+    "sgs_buy2_enabled": true,
+    "sgs_buy2_title": "Buy 2 prints, get the 3rd half price",
+    "sgs_buy2_subline": "Applies to unframed prints. Discount added automatically at checkout.",
+    "sgs_buy2_link_label": "Complete your wall ↓",
+    "sgs_buy2_recs_line": "Add 2 more unframed prints and get your 3rd half price.",
     "sgs_gift_line_text": "The gift they'll actually put up.",
     "sgs_gift_line_end": "",
     "sgs_reviews_min": 1,
@@ -142,45 +155,7 @@
     "sgs_noindex_collections": "sale-eligble",
     "sgs_popular_middle": true,
     "sgs_popular_value": "",
-    "content_for_index": [],
-    "sgs_sale1_percent": 0,
-    "sgs_sale2_percent": 0,
-    "sgs_sale3_percent": 0,
-    "sgs_sale2_message": "BLACK FRIDAY · 25% OFF UNFRAMED PRINTS WHEN YOU SPEND £50 · ENDS MON 30 NOV",
-    "sgs_pdp_offer_line_enabled": true,
-    "sgs_pdp_offer_line_text": "Black Friday: 25% off unframed prints when you spend £50 · Ends Mon 30 Nov",
-    "sgs_pdp_offer_line_until": "2026-11-30",
     "sgs_popular_label": "Most popular",
-    "sgs_buy2_enabled": false,
-    "sgs_buy2_title": "Buy 2 prints, get the 3rd half price",
-    "sgs_buy2_subline": "Applies to unframed prints. Discount added automatically at checkout.",
-    "sgs_buy2_link_label": "Complete your wall ↓",
-    "sgs_buy2_recs_line": "Add 2 more unframed prints and get your 3rd half price.",
-    "blocks": {
-      "2567389343055140935": {
-        "type": "shopify://apps/microsoft-clarity/blocks/clarity_js/31c3d126-8116-4b4a-8ba1-baeda7c4aeea",
-        "disabled": false,
-        "settings": {}
-      },
-      "14060646107696862457": {
-        "type": "shopify://apps/judge-me-reviews/blocks/judgeme_core/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
-        "disabled": false,
-        "settings": {}
-      },
-      "13768625480086291342": {
-        "type": "shopify://apps/forms/blocks/forms/8744a304-fcb1-4347-b211-bb6b4759a76a",
-        "disabled": false,
-        "settings": {}
-      }
-    },
-    "color_palette": {
-      "background": "#0E0E0E",
-      "foreground": "#F2EFEA",
-      "color1": "#EC6238",
-      "color2": "#1A1A1A",
-      "color3": "#2A2A2A"
-    },
-    "sgs_pdp_express_checkout": true,
     "sgs_fr_quote": "Stunning Ferrari F40 print. Excellent communication from Josh.",
     "sgs_fr_name": "Richard B., verified buyer",
     "sgs_pay_enabled": true,
@@ -224,7 +199,32 @@
     "sgs_getby_colour": "#3DDC84",
     "sgs_getby_days": 9,
     "sgs_getby_holidays": "2026-12-25, 2026-12-28, 2027-01-01, 2027-03-26, 2027-03-29, 2027-05-03, 2027-05-31, 2027-08-30, 2027-12-27, 2027-12-28",
-    "sgs_getby_custom_handles": "custom-car-poster-personalized-car-print-with-your-own-car-name-plate-cinematic-garage-wall-art-multiple-sizes, custom-car-poster-personalized-car-print-with-your-own-car"
+    "sgs_getby_custom_handles": "custom-car-poster-personalized-car-print-with-your-own-car-name-plate-cinematic-garage-wall-art-multiple-sizes, custom-car-poster-personalized-car-print-with-your-own-car",
+    "content_for_index": [],
+    "blocks": {
+      "2567389343055140935": {
+        "type": "shopify://apps/microsoft-clarity/blocks/clarity_js/31c3d126-8116-4b4a-8ba1-baeda7c4aeea",
+        "disabled": false,
+        "settings": {}
+      },
+      "14060646107696862457": {
+        "type": "shopify://apps/judge-me-reviews/blocks/judgeme_core/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+        "disabled": false,
+        "settings": {}
+      },
+      "13768625480086291342": {
+        "type": "shopify://apps/forms/blocks/forms/8744a304-fcb1-4347-b211-bb6b4759a76a",
+        "disabled": false,
+        "settings": {}
+      }
+    },
+    "color_palette": {
+      "background": "#0E0E0E",
+      "foreground": "#F2EFEA",
+      "color1": "#EC6238",
+      "color2": "#1A1A1A",
+      "color3": "#2A2A2A"
+    }
   },
   "presets": {
     "Default": {

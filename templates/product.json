@@ -1068,7 +1068,7 @@
         "products_to_show": 3,
         "padding-block-start": 96,
         "padding-block-end": 120,
-        "offer_line": "Add 2 more unframed prints and get your 3rd half price."
+        "offer_line": ""
       }
     },
     "sgs_benefit_1": {
@@ -1151,4 +1151,3 @@
     "sgs_recs"
   ]
 }
-

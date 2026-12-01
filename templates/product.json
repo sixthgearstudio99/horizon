@@ -185,9 +185,9 @@
               "settings": {
                 "label": "Finish",
                 "unframed_label": "Unframed",
-                "unframed_note": "Print only · rolled in a tube",
+                "unframed_note": "",
                 "framed_label": "Framed",
-                "framed_note": "Ready to hang · black frame",
+                "framed_note": "",
                 "show_prices": true,
                 "from_label": "from"
               },
@@ -232,7 +232,8 @@
               "settings": {
                 "price_line": "Want it ready to hang? Framed from [price]"
               },
-              "blocks": {}
+              "blocks": {},
+              "disabled": true
             },
             "sgs_gift_line": {
               "type": "sgs-gift-line",

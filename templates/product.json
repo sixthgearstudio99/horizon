@@ -40,7 +40,7 @@
             "large_first_image": false,
             "icons_style": "arrow",
             "slideshow_controls_style": "counter",
-            "slideshow_mobile_controls_style": "counter",
+            "slideshow_mobile_controls_style": "dots",
             "thumbnail_position": "right",
             "thumbnail_width": 44,
             "thumbnail_radius": 0,
@@ -92,21 +92,10 @@
               "settings": {
                 "show_breadcrumb": false,
                 "short_title": true,
-                "eyebrow_source": "make",
+                "eyebrow_source": "none",
                 "preferred_collections": "porsche-posters-wall-art,80s-90s-classics,garage-man-cave-wall-art,office-wall-art",
-                "subtitle": "Cinematic car wall art for your garage, office or man cave.",
+                "subtitle": "",
                 "eyebrow_text": "Automotive art print"
-              },
-              "blocks": {}
-            },
-            "sgs_rating": {
-              "type": "sgs-rating",
-              "disabled": true,
-              "settings": {
-                "target_id": "17937299023bbff9d5",
-                "alignment": "left",
-                "show_stars_always": false,
-                "star_color": "#e8392b"
               },
               "blocks": {}
             },
@@ -134,16 +123,6 @@
               },
               "blocks": {}
             },
-            "sgs_buy2": {
-              "type": "sgs-buy2-offer",
-              "settings": {},
-              "blocks": {}
-            },
-            "sgs_offer_line": {
-              "type": "sgs-offer-line",
-              "settings": {},
-              "blocks": {}
-            },
             "sgs_review_line": {
               "type": "sgs-review-line",
               "settings": {
@@ -154,25 +133,14 @@
               },
               "blocks": {}
             },
-            "sgs_intro": {
-              "type": "sgs-product-intro",
+            "sgs_rating": {
+              "type": "sgs-rating",
               "disabled": true,
               "settings": {
-                "max_words": 30
-              },
-              "blocks": {}
-            },
-            "divider_VJhene": {
-              "type": "_divider",
-              "name": "t:names.divider",
-              "disabled": true,
-              "settings": {
-                "thickness": 1,
-                "corner_radius": "square",
-                "divider_color": "{{ settings.color_palette.color3 }}",
-                "width_percent": 100,
-                "padding-block-start": 0,
-                "padding-block-end": 0
+                "target_id": "17937299023bbff9d5",
+                "alignment": "left",
+                "show_stars_always": false,
+                "star_color": "#e8392b"
               },
               "blocks": {}
             },
@@ -184,7 +152,7 @@
                 "unframed_note": "",
                 "framed_label": "Framed",
                 "framed_note": "",
-                "show_prices": true,
+                "show_prices": false,
                 "from_label": "from"
               },
               "blocks": {}
@@ -222,33 +190,6 @@
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
                 "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "sgs_framed_upgrade": {
-              "type": "sgs-framed-upgrade",
-              "disabled": true,
-              "settings": {
-                "price_line": "Want it ready to hang? Framed from [price]"
-              },
-              "blocks": {}
-            },
-            "sgs_personalise": {
-              "type": "sgs-personalise",
-              "settings": {
-                "product_handles": "custom-car-poster-personalized-car-print-with-your-own-car-name-plate-cinematic-garage-wall-art-multiple-sizes",
-                "how_heading": "How it works",
-                "step_1": "Upload a photo of your car",
-                "step_2": "Add your own headline text",
-                "step_3": "We design it and print it in the UK",
-                "eyebrow": "Personalise your print",
-                "intro": "Tell us about your car and the words you want on it. We'll design the poster around them.",
-                "headline_chips": "Built, Not Bought\nWeekend Weapon\nDaily Driven\nFirst of Many\nDream Garage",
-                "chips_label": "Need an idea? Tap one:",
-                "show_plate_preview": true,
-                "plate_label": "Preview",
-                "proof_note": "We'll email you a digital proof within 3 working days, with one round of changes included.",
-                "max_file_mb": 20
               },
               "blocks": {}
             },
@@ -313,6 +254,60 @@
                 }
               },
               "block_order": []
+            },
+            "sgs_buy2": {
+              "type": "sgs-buy2-offer",
+              "settings": {},
+              "blocks": {}
+            },
+            "sgs_intro": {
+              "type": "sgs-product-intro",
+              "disabled": true,
+              "settings": {
+                "max_words": 30
+              },
+              "blocks": {}
+            },
+            "divider_VJhene": {
+              "type": "_divider",
+              "name": "t:names.divider",
+              "disabled": true,
+              "settings": {
+                "thickness": 1,
+                "corner_radius": "square",
+                "divider_color": "{{ settings.color_palette.color3 }}",
+                "width_percent": 100,
+                "padding-block-start": 0,
+                "padding-block-end": 0
+              },
+              "blocks": {}
+            },
+            "sgs_framed_upgrade": {
+              "type": "sgs-framed-upgrade",
+              "disabled": true,
+              "settings": {
+                "price_line": "Want it ready to hang? Framed from [price]"
+              },
+              "blocks": {}
+            },
+            "sgs_personalise": {
+              "type": "sgs-personalise",
+              "settings": {
+                "product_handles": "custom-car-poster-personalized-car-print-with-your-own-car-name-plate-cinematic-garage-wall-art-multiple-sizes",
+                "how_heading": "How it works",
+                "step_1": "Upload a photo of your car",
+                "step_2": "Add your own headline text",
+                "step_3": "We design it and print it in the UK",
+                "eyebrow": "Personalise your print",
+                "intro": "Tell us about your car and the words you want on it. We'll design the poster around them.",
+                "headline_chips": "Built, Not Bought\nWeekend Weapon\nDaily Driven\nFirst of Many\nDream Garage",
+                "chips_label": "Need an idea? Tap one:",
+                "show_plate_preview": true,
+                "plate_label": "Preview",
+                "proof_note": "We'll email you a digital proof within 3 working days, with one round of changes included.",
+                "max_file_mb": 20
+              },
+              "blocks": {}
             },
             "sgs_payment_row": {
               "type": "sgs-payment-row",
@@ -672,18 +667,17 @@
           },
           "block_order": [
             "sgs_header",
-            "sgs_rating",
             "price_tVjtKg",
-            "sgs_buy2",
-            "sgs_offer_line",
             "sgs_review_line",
-            "sgs_intro",
-            "divider_VJhene",
+            "sgs_rating",
             "sgs_finish",
             "variant_picker_R3rGDr",
+            "buy_buttons_eYQEYi",
+            "sgs_buy2",
+            "sgs_intro",
+            "divider_VJhene",
             "sgs_framed_upgrade",
             "sgs_personalise",
-            "buy_buttons_eYQEYi",
             "sgs_payment_row",
             "sgs_delivery_line",
             "sgs_maker_line",

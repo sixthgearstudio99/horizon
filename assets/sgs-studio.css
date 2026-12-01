@@ -1801,3 +1801,9 @@ html body .shopify-section:is([id$='__sgs_reviews_carousel'], [id$='__1793729902
 html body .shopify-section:is([id$='__sgs_reviews_carousel'], [id$='__17937299023bbff9d5']) .section-background {
   background: var(--sgs-light-bg) !important;
 }
+
+/* Reviews carousel section: not shown until Judge.me has drawn its cards (it keeps the carousel
+   hidden while loading, or when there are none), so no empty Bone band is left on the page */
+html body .shopify-section[id$='__sgs_reviews_carousel']:has(.jdgm-cards-carousel.jdgm-hidden) {
+  display: none;
+}

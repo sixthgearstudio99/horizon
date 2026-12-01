@@ -200,6 +200,7 @@
     "sgs_getby_days": 9,
     "sgs_getby_holidays": "2026-12-25, 2026-12-28, 2027-01-01, 2027-03-26, 2027-03-29, 2027-05-03, 2027-05-31, 2027-08-30, 2027-12-27, 2027-12-28",
     "sgs_getby_custom_handles": "custom-car-poster-personalized-car-print-with-your-own-car-name-plate-cinematic-garage-wall-art-multiple-sizes, custom-car-poster-personalized-car-print-with-your-own-car",
+    "sgs_buy2_title_short": "Buy 2 unframed, get the 3rd half price",
     "content_for_index": [],
     "blocks": {
       "2567389343055140935": {
@@ -224,8 +225,7 @@
       "color1": "#E8392B",
       "color2": "#164A3A",
       "color3": "#164A3A"
-    },
-    "sgs_buy2_title_short": "Buy 2 unframed, get the 3rd half price"
+    }
   },
   "presets": {
     "Default": {
@@ -303,5 +303,11 @@
         "color3": "#DFDFDF"
       }
     }
+  },
+  "platform_customizations": {
+    "custom_css": [
+      "media-gallery .product-media-container--image {padding: 18px 18px 36px;}",
+      "media-gallery .product-media__image {border-radius: 8px; box-shadow: 0 18px 28px rgba(0, 0, 0, 0.45), 0 4px 8px rgba(0, 0, 0, 0.25);}"
+    ]
   }
 }

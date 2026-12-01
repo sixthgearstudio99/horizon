@@ -1639,3 +1639,111 @@ html body .sgs-getby__xmas {
 .product-details:has(.sgs-getby) .sgs-trustrow__item--estimate {
   display: none !important;
 }
+
+/* ---------- Buy 2 offer strip: one slim line under the price (blocks/sgs-buy2-offer.liquid) ---------- */
+html body .product-details .sgs-buy2 {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  max-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid rgb(236 98 56 / 0.4);
+  border-radius: var(--sgs-radius, 4px);
+  background: rgb(236 98 56 / 0.06);
+  box-shadow: none;
+  color: var(--sgs-accent, #ec6238);
+  font-family: var(--sgs-font-body);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+html body .product-details .sgs-buy2__icon {
+  display: block !important;
+  flex-shrink: 0;
+}
+
+html body .product-details .sgs-buy2__text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+html body .product-details .sgs-buy2__text--short {
+  display: none;
+}
+
+@media screen and (max-width: 399px) {
+  html body .product-details .sgs-buy2__text--full {
+    display: none;
+  }
+
+  html body .product-details .sgs-buy2__text--short {
+    display: block;
+  }
+}
+
+@media screen and (max-width: 749px) {
+  html body .product-details .sgs-buy2 {
+    max-height: 40px;
+    padding: 9px 12px;
+  }
+}
+
+/* ---------- Buy box: tighter gaps from the price down to Add to cart ----------
+   The details column spaces every block by one gap (32px desktop, 24px phones). Between the
+   price and Add to cart the blocks sit closer (about 16px desktop, 12px phones). Below Add to
+   cart nothing changes. */
+html body .product-details > .sgs-buy2 {
+  margin-block-start: -16px;
+}
+
+html body .product-details > .sgs-revline-wrap {
+  margin-block-start: -18px;
+}
+
+html body .product-details > sgs-finish {
+  margin-block-start: -14px;
+}
+
+html body .product-details > variant-picker {
+  margin-block-start: -14px;
+}
+
+html body .product-details > .sgs-fup-line {
+  margin-block-start: -18px;
+}
+
+html body .product-details > .buy-buttons-block {
+  margin-block-start: -12px;
+}
+
+@media screen and (max-width: 749px) {
+  html body .product-details > .sgs-buy2 {
+    margin-block-start: -12px;
+  }
+
+  html body .product-details > .sgs-revline-wrap {
+    margin-block-start: -14px;
+  }
+
+  html body .product-details > sgs-finish {
+    margin-block-start: -10px;
+  }
+
+  html body .product-details > variant-picker {
+    margin-block-start: -12px;
+  }
+
+  html body .product-details > .sgs-fup-line {
+    margin-block-start: -14px;
+  }
+
+  html body .product-details > .buy-buttons-block {
+    margin-block-start: -10px;
+  }
+}

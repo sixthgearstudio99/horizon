@@ -3097,6 +3097,13 @@
       },
       {
         "type": "text",
+        "id": "sgs_buy2_title_short",
+        "label": "Offer line on small phones",
+        "default": "Buy 2 unframed, get the 3rd half price",
+        "info": "Used on screens under 400px wide so it fits on one line."
+      },
+      {
+        "type": "text",
         "id": "sgs_buy2_subline",
         "label": "Product page: line under the title",
         "default": "Applies to unframed prints. Discount added automatically at checkout."

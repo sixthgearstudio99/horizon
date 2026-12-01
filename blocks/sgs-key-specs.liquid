@@ -37,6 +37,37 @@
   elsif all_standard
     assign tile_4 = bs.tile_4
   endif
+  # Tile 2 ("Ready to frame") is for unframed prints; framed prints have their own wording (or none)
+  assign tile_2 = bs.tile_2
+  if is_framed contains 'true'
+    assign tile_2 = bs.tile_2_framed
+  endif
+
+  # Paper tile: prints with a fine art size switch the wording with the chosen size
+  assign has_fine = false
+  assign has_semi = false
+  for v in product_resource.variants
+    capture v_paper
+      render 'sgs-variant-paper', variant: v
+    endcapture
+    if v_paper contains 'fine'
+      assign has_fine = true
+    else
+      assign has_semi = true
+    endif
+  endfor
+  capture current_paper
+    render 'sgs-variant-paper', variant: product_resource.selected_or_first_available_variant
+  endcapture
+  assign paper_switch = false
+  if has_fine and has_semi and bs.tile_1_fine != blank
+    assign paper_switch = true
+  endif
+
+  # Full details: only when there is something to put in it
+  capture detail_rows
+    render 'sgs-what-you-get', product_resource: product_resource, bs: bs
+  endcapture
   assign tile_3 = bs.tile_3 | replace: '[count]', size_count
   if size_count == 0
     assign tile_3 = ''
@@ -55,7 +86,7 @@
             when 1
               assign tile = bs.tile_1
             when 2
-              assign tile = bs.tile_2
+              assign tile = tile_2
             when 3
               assign tile = tile_3
             else
@@ -68,18 +99,25 @@
               {%- when 1 -%}
                 <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M4.5 2.5h8l3 3v12h-11z"/><path d="M12.5 2.5v3h3"/></svg>
               {%- when 2 -%}
-                <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M5.5 7.5v-5h9v5"/><rect x="2.5" y="7.5" width="15" height="7" rx="1"/><path d="M5.5 12.5h9v5h-9z"/></svg>
+                <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5v-4h4M13.5 2.5h4v4M17.5 13.5v4h-4M6.5 17.5h-4v-4"/><rect x="6" y="6" width="8" height="8"/></svg>
               {%- when 3 -%}
                 <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><rect x="2.5" y="9.5" width="5" height="8"/><rect x="9" y="6" width="4" height="11.5"/><rect x="14.5" y="2.5" width="3" height="15"/></svg>
               {%- else -%}
                 <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><rect x="2.5" y="2.5" width="15" height="15"/><rect x="5.5" y="5.5" width="9" height="9"/></svg>
             {%- endcase -%}
-            <span>{{ tile | escape }}</span>
+            {%- if i == 1 and paper_switch -%}
+              <span data-sgs-paper="semi"{% if current_paper contains 'fine' %} hidden{% endif %}>{{ tile | escape }}</span>
+              <span data-sgs-paper="fine"{% unless current_paper contains 'fine' %} hidden{% endunless %}>{{ bs.tile_1_fine | escape }}</span>
+            {%- else -%}
+              <span>{{ tile | escape }}</span>
+            {%- endif -%}
           </li>
         {%- endif -%}
       {%- endfor -%}
     </ul>
 
+    {%- if paper_switch -%}{% render 'sgs-paper-sync' %}{%- endif -%}
+    {%- if detail_rows != blank -%}
     <div class="sgs-info sgs-specs2__more">
       <details class="sgs-info__item"{% if bs.open %} open{% endif %}>
         <summary class="sgs-info__summary">
@@ -87,12 +125,11 @@
           <span class="sgs-info__icon" aria-hidden="true"></span>
         </summary>
         <div class="sgs-info__body">
-          <ul class="sgs-dinfo__list" role="list">
-            {%- render 'sgs-what-you-get', product_resource: product_resource, bs: bs -%}
-          </ul>
+          <ul class="sgs-dinfo__list" role="list">{{ detail_rows }}</ul>
         </div>
       </details>
     </div>
+    {%- endif -%}
   </div>
 {%- endunless -%}
 
@@ -151,7 +188,9 @@
     { "type": "text", "id": "heading", "label": "Heading", "default": "What you get" },
     { "type": "header", "content": "Key-spec tiles" },
     { "type": "text", "id": "tile_1", "label": "Tile 1", "default": "Semi Glossy paper" },
-    { "type": "text", "id": "tile_2", "label": "Tile 2", "default": "Printed in the UK" },
+    { "type": "text", "id": "tile_1_fine", "label": "Tile 1 on fine art sizes", "default": "Fine art paper", "info": "Shown instead of tile 1 while a fine art size is chosen." },
+    { "type": "text", "id": "tile_2", "label": "Tile 2", "default": "Ready to frame" },
+    { "type": "text", "id": "tile_2_framed", "label": "Tile 2 on framed prints", "default": "", "info": "Leave empty to hide it on framed prints." },
     { "type": "text", "id": "tile_3", "label": "Tile 3", "default": "[count] sizes", "info": "[count] is the product's number of sizes." },
     { "type": "text", "id": "tile_4", "label": "Tile 4", "default": "Fits standard frames", "info": "Only on unframed prints whose sizes are all in the list below." },
     { "type": "text", "id": "tile_4_framed", "label": "Tile 4 on framed prints", "default": "Ready to hang" },

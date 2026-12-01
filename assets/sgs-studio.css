@@ -1698,52 +1698,52 @@ html body .product-details .sgs-buy2__text--short {
    The details column spaces every block by one gap (32px desktop, 24px phones). Between the
    price and Add to cart the blocks sit closer (about 16px desktop, 12px phones). Below Add to
    cart nothing changes. */
-html body .product-details > .sgs-buy2 {
+html body .product-details .sgs-buy2 {
   margin-block-start: -16px;
 }
 
-html body .product-details > .sgs-revline-wrap {
+html body .product-details .sgs-revline-wrap {
   margin-block-start: -18px;
 }
 
-html body .product-details > sgs-finish {
+html body .product-details sgs-finish {
   margin-block-start: -14px;
 }
 
-html body .product-details > variant-picker {
+html body .product-details variant-picker {
   margin-block-start: -14px;
 }
 
-html body .product-details > .sgs-fup-line {
+html body .product-details .sgs-fup-line {
   margin-block-start: -18px;
 }
 
-html body .product-details > .buy-buttons-block {
+html body .product-details .buy-buttons-block {
   margin-block-start: -12px;
 }
 
 @media screen and (max-width: 749px) {
-  html body .product-details > .sgs-buy2 {
+  html body .product-details .sgs-buy2 {
     margin-block-start: -12px;
   }
 
-  html body .product-details > .sgs-revline-wrap {
+  html body .product-details .sgs-revline-wrap {
     margin-block-start: -14px;
   }
 
-  html body .product-details > sgs-finish {
+  html body .product-details sgs-finish {
     margin-block-start: -10px;
   }
 
-  html body .product-details > variant-picker {
+  html body .product-details variant-picker {
     margin-block-start: -12px;
   }
 
-  html body .product-details > .sgs-fup-line {
+  html body .product-details .sgs-fup-line {
     margin-block-start: -14px;
   }
 
-  html body .product-details > .buy-buttons-block {
+  html body .product-details .buy-buttons-block {
     margin-block-start: -10px;
   }
 }

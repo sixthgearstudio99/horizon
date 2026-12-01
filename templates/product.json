@@ -47,7 +47,7 @@
             "aspect_ratio": "adapt",
             "constrain_to_viewport": true,
             "media_fit": "contain",
-            "media_radius": 0,
+            "media_radius": 8,
             "extend_media": true,
             "sgs_lightbox": true,
             "zoom": false,
@@ -91,24 +91,24 @@
               "type": "sgs-product-header",
               "settings": {
                 "show_breadcrumb": false,
+                "short_title": true,
                 "eyebrow_source": "make",
                 "preferred_collections": "porsche-posters-wall-art,80s-90s-classics,garage-man-cave-wall-art,office-wall-art",
                 "subtitle": "Cinematic car wall art for your garage, office or man cave.",
-                "eyebrow_text": "Automotive art print",
-                "short_title": true
+                "eyebrow_text": "Automotive art print"
               },
               "blocks": {}
             },
             "sgs_rating": {
               "type": "sgs-rating",
+              "disabled": true,
               "settings": {
                 "target_id": "17937299023bbff9d5",
                 "alignment": "left",
                 "show_stars_always": false,
-                "star_color": "#E8392B"
+                "star_color": "#e8392b"
               },
-              "blocks": {},
-              "disabled": true
+              "blocks": {}
             },
             "price_tVjtKg": {
               "type": "price",
@@ -134,6 +134,16 @@
               },
               "blocks": {}
             },
+            "sgs_buy2": {
+              "type": "sgs-buy2-offer",
+              "settings": {},
+              "blocks": {}
+            },
+            "sgs_offer_line": {
+              "type": "sgs-offer-line",
+              "settings": {},
+              "blocks": {}
+            },
             "sgs_review_line": {
               "type": "sgs-review-line",
               "settings": {
@@ -141,20 +151,6 @@
                 "product_text": "[rating]",
                 "anchor": "reviews",
                 "product_anchor": "judgeme_product_reviews"
-              },
-              "blocks": {}
-            },
-            "sgs_b2g1": {
-              "type": "sgs-b2g1",
-              "disabled": true,
-              "settings": {
-                "eyebrow": "Build your wall",
-                "heading": "Buy 2 Prints, Get 1 Free",
-                "text": "Mix any designs and sizes. The cheapest is free, taken off automatically at checkout.",
-                "note": "Framed prints aren't part of this offer.",
-                "link_label": "",
-                "link": "",
-                "excluded_line": ""
               },
               "blocks": {}
             },
@@ -207,6 +203,8 @@
                 "paper_explainer": "",
                 "paper_note_custom": "20 × 10 in is printed on fine art paper; 22 × 11 and 30 × 15 in on Semi Glossy.",
                 "custom_handles": "custom-car-poster-personalized-car-print-with-your-own-car-name-plate-cinematic-garage-wall-art-multiple-sizes, custom-car-poster-personalized-car-print-with-your-own-car",
+                "sgs_hide_paper": true,
+                "sgs_default_paper": "Semi Glossy",
                 "hide_single_choice": true,
                 "variant_style": "buttons",
                 "show_swatches": false,
@@ -229,17 +227,30 @@
             },
             "sgs_framed_upgrade": {
               "type": "sgs-framed-upgrade",
+              "disabled": true,
               "settings": {
                 "price_line": "Want it ready to hang? Framed from [price]"
               },
-              "blocks": {},
-              "disabled": true
+              "blocks": {}
             },
-            "sgs_gift_line": {
-              "type": "sgs-gift-line",
-              "settings": {},
-              "blocks": {},
-              "disabled": true
+            "sgs_personalise": {
+              "type": "sgs-personalise",
+              "settings": {
+                "product_handles": "custom-car-poster-personalized-car-print-with-your-own-car-name-plate-cinematic-garage-wall-art-multiple-sizes",
+                "how_heading": "How it works",
+                "step_1": "Upload a photo of your car",
+                "step_2": "Add your own headline text",
+                "step_3": "We design it and print it in the UK",
+                "eyebrow": "Personalise your print",
+                "intro": "Tell us about your car and the words you want on it. We'll design the poster around them.",
+                "headline_chips": "Built, Not Bought\nWeekend Weapon\nDaily Driven\nFirst of Many\nDream Garage",
+                "chips_label": "Need an idea? Tap one:",
+                "show_plate_preview": true,
+                "plate_label": "Preview",
+                "proof_note": "We'll email you a digital proof within 3 working days, with one round of changes included.",
+                "max_file_mb": 20
+              },
+              "blocks": {}
             },
             "buy_buttons_eYQEYi": {
               "type": "buy-buttons",
@@ -303,6 +314,11 @@
               },
               "block_order": []
             },
+            "sgs_payment_row": {
+              "type": "sgs-payment-row",
+              "settings": {},
+              "blocks": {}
+            },
             "sgs_delivery_line": {
               "type": "sgs-delivery-estimate",
               "settings": {
@@ -311,6 +327,18 @@
                 "details_estimate_label": "Estimated delivery",
                 "details_estimate_text": "Arrives [start] – [end]",
                 "details_line_3": "",
+                "details_hide_estimate": false,
+                "trust_1": "Printed in the UK",
+                "trust_2": "",
+                "trust_3": "",
+                "trust_4": "14-day returns · damaged prints replaced free",
+                "trust_4_custom": "Damaged prints replaced free",
+                "wyg_heading": "What you get",
+                "wyg_paper": "Printed on premium Semi Glossy paper",
+                "wyg_paper_fine": "Fine art paper, printed in the UK",
+                "wyg_sizes_label": "",
+                "wyg_framed": "Up on the wall the day it arrives",
+                "wyg_unframed": "Rolled in a tube, ready for your own frame",
                 "line_text": "Free UK delivery · Arrives by [date] · Free Damage Replacement Guarantee",
                 "line_text_custom": "Free UK delivery · Arrives by [date]",
                 "text_before": "Order today · arrives",
@@ -331,24 +359,122 @@
                 "christmas_from": "12-10",
                 "christmas_to": "12-24",
                 "christmas_message": "Too late for Christmas delivery – send a [digital gift card] instead",
-                "gift_card_handle": "gift-card",
+                "gift_card_handle": "gift-card"
+              },
+              "blocks": {}
+            },
+            "sgs_maker_line": {
+              "type": "sgs-maker-line",
+              "settings": {},
+              "blocks": {}
+            },
+            "sgs_featured_review": {
+              "type": "sgs-featured-review",
+              "settings": {},
+              "blocks": {}
+            },
+            "sgs_key_specs": {
+              "type": "sgs-key-specs",
+              "settings": {
+                "heading": "What you get",
+                "tile_1": "Semi Glossy paper",
+                "tile_1_fine": "Fine art paper",
+                "tile_2": "Ready to frame",
+                "tile_2_framed": "",
+                "tile_3": "[count] sizes",
+                "tile_4": "Fits standard frames",
+                "tile_4_framed": "",
+                "standard_sizes": "12x18, 18x12, 16x24, 24x16, 24x36, 36x24, 12x16, 16x12, 18x24, 24x18",
+                "details_label": "Full details",
+                "open": false,
+                "wyg_paper": "",
+                "wyg_paper_fine": "",
+                "wyg_sizes_label": "",
+                "wyg_framed": "",
+                "wyg_unframed": ""
+              },
+              "blocks": {}
+            },
+            "sgs_what_you_get": {
+              "type": "sgs-delivery-estimate",
+              "disabled": true,
+              "settings": {
+                "layout": "details",
+                "details_line_1": "",
+                "details_estimate_label": "Estimated delivery",
+                "details_estimate_text": "Order today, arrives between [start] and [end]",
+                "details_line_3": "",
+                "details_hide_estimate": true,
+                "trust_1": "Printed in the UK",
+                "trust_2": "Free UK delivery",
+                "trust_3": "",
+                "trust_4": "14-day returns · damaged prints replaced free",
+                "trust_4_custom": "Damaged prints replaced free",
                 "wyg_heading": "What you get",
                 "wyg_paper": "Printed on premium Semi Glossy paper",
                 "wyg_paper_fine": "Fine art paper, printed in the UK",
                 "wyg_sizes_label": "",
                 "wyg_framed": "Up on the wall the day it arrives",
                 "wyg_unframed": "Rolled in a tube, ready for your own frame",
-                "details_hide_estimate": false,
-                "trust_1": "Printed in the UK",
-                "trust_2": "",
-                "trust_3": "",
-                "trust_4": "14-day returns · damaged prints replaced free",
-                "trust_4_custom": "Damaged prints replaced free"
+                "line_text": "Free UK delivery · Arrives by [date] · Free Damage Replacement Guarantee",
+                "line_text_custom": "Free UK delivery · Arrives by [date]",
+                "text_before": "Order today · arrives",
+                "footnote": "",
+                "bank_holidays": "2026-12-25, 2026-12-28, 2027-01-01, 2027-03-26, 2027-03-29, 2027-05-03, 2027-05-31, 2027-08-30, 2027-12-27, 2027-12-28",
+                "production_min": 2,
+                "production_max": 5,
+                "delivery_min": 2,
+                "delivery_max": 4,
+                "christmas_line": "",
+                "christmas_line_from": "2026-11-23",
+                "christmas_line_until": "2026-12-09",
+                "custom_handles": "custom-car-poster-personalized-car-print-with-your-own-car-name-plate-cinematic-garage-wall-art-multiple-sizes, custom-car-poster-personalized-car-print-with-your-own-car",
+                "custom_proof_days": 3,
+                "custom_estimate_text": "Free proof within 3 working days · Estimated delivery [range] if you approve your proof the day you receive it",
+                "custom_line": "Custom posters: order by Wed 2 Dec for Christmas delivery",
+                "custom_line_until": "2026-12-02",
+                "christmas_from": "12-10",
+                "christmas_to": "12-24",
+                "christmas_message": "Too late for Christmas delivery – send a [digital gift card] instead",
+                "gift_card_handle": "gift-card"
+              },
+              "blocks": {}
+            },
+            "sgs_frame_details": {
+              "type": "sgs-framed-features",
+              "settings": {},
+              "blocks": {}
+            },
+            "sgs_gift_line": {
+              "type": "sgs-gift-line",
+              "disabled": true,
+              "settings": {},
+              "blocks": {}
+            },
+            "sgs_b2g1": {
+              "type": "sgs-b2g1",
+              "disabled": true,
+              "settings": {
+                "eyebrow": "Build your wall",
+                "heading": "Buy 2 Prints, Get 1 Free",
+                "text": "Mix any designs and sizes. The cheapest is free, taken off automatically at checkout.",
+                "note": "Framed prints aren't part of this offer.",
+                "link_label": "",
+                "link": "",
+                "excluded_line": ""
+              },
+              "blocks": {}
+            },
+            "sgs_trustpilot": {
+              "type": "sgs-trustpilot",
+              "settings": {
+                "code": ""
               },
               "blocks": {}
             },
             "sgs_ptrust": {
               "type": "sgs-product-trust",
+              "disabled": true,
               "settings": {
                 "layout": "line",
                 "item_1_text": "",
@@ -367,8 +493,20 @@
                 "framed_cta": "Want it framed? See the [framed version]",
                 "framed_note": "Supplied in a black frame, ready to hang."
               },
-              "blocks": {},
-              "disabled": true
+              "blocks": {}
+            },
+            "sgs_description": {
+              "type": "sgs-description",
+              "settings": {
+                "heading": "",
+                "spec_line": "",
+                "layout": "first_paragraph",
+                "remove_lists": true,
+                "collapse_after": 350,
+                "more_label": "Read more",
+                "less_label": "Read less"
+              },
+              "blocks": {}
             },
             "sgs_size_guide": {
               "type": "sgs-size-guide",
@@ -388,27 +526,9 @@
               },
               "blocks": {}
             },
-            "sgs_personalise": {
-              "type": "sgs-personalise",
-              "settings": {
-                "product_handles": "custom-car-poster-personalized-car-print-with-your-own-car-name-plate-cinematic-garage-wall-art-multiple-sizes",
-                "how_heading": "How it works",
-                "step_1": "Upload a photo of your car",
-                "step_2": "Add your own headline text",
-                "step_3": "We design it and print it in the UK",
-                "eyebrow": "Personalise your print",
-                "intro": "Tell us about your car and the words you want on it. We'll design the poster around them.",
-                "headline_chips": "Built, Not Bought\nWeekend Weapon\nDaily Driven\nFirst of Many\nDream Garage",
-                "chips_label": "Need an idea? Tap one:",
-                "show_plate_preview": true,
-                "plate_label": "Preview",
-                "proof_note": "We'll email you a digital proof within 3 working days, with one round of changes included.",
-                "max_file_mb": 20
-              },
-              "blocks": {}
-            },
             "sgs_specs": {
               "type": "sgs-specs",
+              "disabled": true,
               "settings": {
                 "heading": "Premium automotive wall art",
                 "statement": "Automotive art prints, designed for enthusiasts.",
@@ -419,11 +539,11 @@
                 "paper_fine_text": "Printed on fine art paper",
                 "item_5": ""
               },
-              "blocks": {},
-              "disabled": true
+              "blocks": {}
             },
             "sgs_info": {
               "type": "sgs-product-info",
+              "disabled": true,
               "settings": {
                 "open_first": true,
                 "show_details": true,
@@ -464,121 +584,15 @@
                 "question_4": "",
                 "answer_4": ""
               },
-              "blocks": {},
-              "disabled": true
-            },
-            "sgs_mobile_slot": {
-              "type": "sgs-mobile-slot",
-              "settings": {},
               "blocks": {}
-            },
-            "sgs_trustpilot": {
-              "type": "sgs-trustpilot",
-              "settings": {
-                "code": ""
-              },
-              "blocks": {}
-            },
-            "sgs_description": {
-              "type": "sgs-description",
-              "settings": {
-                "heading": "",
-                "spec_line": "",
-                "layout": "first_paragraph",
-                "remove_lists": true,
-                "collapse_after": 350,
-                "more_label": "Read more",
-                "less_label": "Read less"
-              },
-              "blocks": {}
-            },
-            "sgs_offer_line": {
-              "type": "sgs-offer-line",
-              "settings": {},
-              "blocks": {}
-            },
-            "sgs_what_you_get": {
-              "type": "sgs-delivery-estimate",
-              "settings": {
-                "layout": "details",
-                "details_line_1": "",
-                "details_estimate_label": "Estimated delivery",
-                "details_estimate_text": "Order today, arrives between [start] and [end]",
-                "details_line_3": "",
-                "line_text": "Free UK delivery · Arrives by [date] · Free Damage Replacement Guarantee",
-                "line_text_custom": "Free UK delivery · Arrives by [date]",
-                "text_before": "Order today · arrives",
-                "footnote": "",
-                "bank_holidays": "2026-12-25, 2026-12-28, 2027-01-01, 2027-03-26, 2027-03-29, 2027-05-03, 2027-05-31, 2027-08-30, 2027-12-27, 2027-12-28",
-                "production_min": 2,
-                "production_max": 5,
-                "delivery_min": 2,
-                "delivery_max": 4,
-                "christmas_line": "",
-                "christmas_line_from": "2026-11-23",
-                "christmas_line_until": "2026-12-09",
-                "custom_handles": "custom-car-poster-personalized-car-print-with-your-own-car-name-plate-cinematic-garage-wall-art-multiple-sizes, custom-car-poster-personalized-car-print-with-your-own-car",
-                "custom_proof_days": 3,
-                "custom_estimate_text": "Free proof within 3 working days · Estimated delivery [range] if you approve your proof the day you receive it",
-                "custom_line": "Custom posters: order by Wed 2 Dec for Christmas delivery",
-                "custom_line_until": "2026-12-02",
-                "christmas_from": "12-10",
-                "christmas_to": "12-24",
-                "christmas_message": "Too late for Christmas delivery – send a [digital gift card] instead",
-                "gift_card_handle": "gift-card",
-                "wyg_heading": "What you get",
-                "wyg_paper": "Printed on premium Semi Glossy paper",
-                "wyg_paper_fine": "Fine art paper, printed in the UK",
-                "wyg_sizes_label": "",
-                "wyg_framed": "Up on the wall the day it arrives",
-                "wyg_unframed": "Rolled in a tube, ready for your own frame",
-                "details_hide_estimate": true
-              },
-              "blocks": {},
-              "disabled": true
-            },
-            "sgs_buy2": {
-              "type": "sgs-buy2-offer",
-              "settings": {},
-              "blocks": {}
-            },
-            "sgs_payment_row": {
-              "type": "sgs-payment-row",
-              "settings": {},
-              "blocks": {},
-              "disabled": false
-            },
-            "sgs_featured_review": {
-              "type": "sgs-featured-review",
-              "settings": {},
-              "blocks": {},
-              "disabled": false
-            },
-            "sgs_maker_line": {
-              "type": "sgs-maker-line",
-              "settings": {},
-              "blocks": {},
-              "disabled": false
-            },
-            "sgs_frame_details": {
-              "type": "sgs-framed-features",
-              "settings": {},
-              "blocks": {},
-              "disabled": false
-            },
-            "sgs_contact_line": {
-              "type": "sgs-contact-line",
-              "settings": {},
-              "blocks": {},
-              "disabled": false
             },
             "sgs_faq": {
               "type": "sgs-pdp-faq",
               "settings": {
+                "schema": true,
                 "heading": "FAQs",
                 "contact_text": "",
-                "contact_email": "",
-                "schema": true
+                "contact_email": ""
               },
               "blocks": {
                 "faq_frame": {
@@ -645,26 +659,15 @@
                 "faq_return"
               ]
             },
-            "sgs_key_specs": {
-              "type": "sgs-key-specs",
-              "settings": {
-                "heading": "What you get",
-                "tile_1": "Semi Glossy paper",
-                "tile_2": "Ready to frame",
-                "tile_3": "[count] sizes",
-                "tile_4": "Fits standard frames",
-                "tile_4_framed": "",
-                "standard_sizes": "12x18, 18x12, 16x24, 24x16, 24x36, 36x24, 12x16, 16x12, 18x24, 24x18",
-                "details_label": "Full details",
-                "open": false,
-                "wyg_paper": "",
-                "wyg_paper_fine": "",
-                "wyg_sizes_label": "",
-                "wyg_framed": "",
-                "wyg_unframed": ""
-              },
-              "blocks": {},
-              "disabled": false
+            "sgs_contact_line": {
+              "type": "sgs-contact-line",
+              "settings": {},
+              "blocks": {}
+            },
+            "sgs_mobile_slot": {
+              "type": "sgs-mobile-slot",
+              "settings": {},
+              "blocks": {}
             }
           },
           "block_order": [
@@ -717,6 +720,60 @@
         "padding-block-end": 48
       }
     },
+    "sgs_benefit_1": {
+      "type": "sgs-feature",
+      "settings": {
+        "require_image": true,
+        "product": "",
+        "image_ratio": "4 / 5",
+        "image_position": "left",
+        "eyebrow": "",
+        "heading": "Built for the garage, office or man cave",
+        "text": "<p>Bold, cinematic car art designed to own a wall, not blend into it.</p>",
+        "christmas_line": "",
+        "link_label": "",
+        "link": "",
+        "background_color": "",
+        "padding-block-start": 56,
+        "padding-block-end": 56
+      }
+    },
+    "sgs_benefit_2": {
+      "type": "sgs-feature",
+      "settings": {
+        "require_image": true,
+        "product": "",
+        "image_ratio": "4 / 5",
+        "image_position": "right",
+        "eyebrow": "",
+        "heading": "Printed in the UK, made to last",
+        "text": "<p>Fade-resistant inks on premium paper, printed and shipped from the UK.</p>",
+        "christmas_line": "",
+        "link_label": "",
+        "link": "",
+        "background_color": "",
+        "padding-block-start": 56,
+        "padding-block-end": 56
+      }
+    },
+    "sgs_benefit_3": {
+      "type": "sgs-feature",
+      "settings": {
+        "require_image": true,
+        "product": "",
+        "image_ratio": "4 / 5",
+        "image_position": "left",
+        "eyebrow": "",
+        "heading": "The gift he'll actually put up",
+        "text": "<p>Framed and ready to hang, or rolled in a tube for his own frame.</p>",
+        "christmas_line": "Order by [date] for Christmas.",
+        "link_label": "",
+        "link": "",
+        "background_color": "",
+        "padding-block-start": 56,
+        "padding-block-end": 56
+      }
+    },
     "sgs_reviews_anchor": {
       "type": "custom-liquid",
       "settings": {
@@ -754,11 +811,11 @@
             "arrows_position": "sides",
             "max_width": 1100,
             "corner_styling": "soft",
-            "header_text_color": "#0F372B",
-            "text_color": "#EFE7DA",
-            "card_color": "#164A3A",
-            "stars_color": "#E8392B",
-            "arrows_color": "#0F372B",
+            "header_text_color": "#0f372b",
+            "text_color": "#efe7da",
+            "card_color": "#164a3a",
+            "stars_color": "#e8392b",
+            "arrows_color": "#0f372b",
             "transition_speed": 5,
             "header_text": "What our customers say",
             "show_average_rating": true,
@@ -782,7 +839,7 @@
         "section_height": "",
         "section_height_custom": 50,
         "background_media": "none",
-        "background_color": "#EFE7DA",
+        "background_color": "#efe7da",
         "video_position": "cover",
         "background_image_position": "cover",
         "toggle_overlay": false,
@@ -854,6 +911,7 @@
         "photo_UjFQYt",
         "photo_y9D7r3"
       ],
+      "disabled": true,
       "settings": {
         "label": "",
         "heading": "",
@@ -867,8 +925,7 @@
         "mobile_under_buy": false,
         "padding-block-start": 72,
         "padding-block-end": 48
-      },
-      "disabled": true
+      }
     },
     "sgs_arrival": {
       "type": "sgs-arrival",
@@ -881,6 +938,18 @@
             "details_estimate_label": "Estimated delivery",
             "details_estimate_text": "Order today, arrives between [start] and [end]",
             "details_line_3": "Free replacement if damaged in transit",
+            "details_hide_estimate": false,
+            "trust_1": "Printed in the UK",
+            "trust_2": "Free UK delivery",
+            "trust_3": "",
+            "trust_4": "14-day returns · damaged prints replaced free",
+            "trust_4_custom": "Damaged prints replaced free",
+            "wyg_heading": "What you get",
+            "wyg_paper": "Semi-gloss paper with fade-resistant inks",
+            "wyg_paper_fine": "Printed on fine art paper",
+            "wyg_sizes_label": "Sizes:",
+            "wyg_framed": "Black wooden frame, clear Perspex front, ready to hang",
+            "wyg_unframed": "Unframed print, rolled and sent in a protective tube",
             "line_text": "Free UK delivery · Arrives by [date] · 14-day returns",
             "line_text_custom": "Free UK delivery · Arrives by [date]",
             "text_before": "Order today · arrives",
@@ -927,6 +996,7 @@
     },
     "sgs_proof": {
       "type": "sgs-proof",
+      "disabled": true,
       "settings": {
         "label": "Proof",
         "heading": "Real prints. Real walls.",
@@ -940,8 +1010,7 @@
         "mobile_under_buy": false,
         "padding-block-start": 72,
         "padding-block-end": 72
-      },
-      "disabled": true
+      }
     },
     "17937299023bbff9d5": {
       "type": "_blocks",
@@ -1030,19 +1099,20 @@
         "step_3",
         "step_4"
       ],
+      "disabled": true,
       "settings": {
         "products": [],
+        "lineage_tag": "Lineage",
         "blocks_match": "911",
         "eyebrow": "The lineage",
         "heading": "Every generation",
         "padding-block-start": 156,
-        "padding-block-end": 156,
-        "lineage_tag": "Lineage"
-      },
-      "disabled": true
+        "padding-block-end": 156
+      }
     },
     "sgs_bundle": {
       "type": "sgs-bundle",
+      "disabled": true,
       "settings": {
         "products": [],
         "also_show_on": [],
@@ -1054,86 +1124,22 @@
         "button_label": "Add the set to cart",
         "padding-block-start": 156,
         "padding-block-end": 156
-      },
-      "disabled": true
+      }
     },
     "sgs_recs": {
       "type": "sgs-product-recommendations",
       "settings": {
         "eyebrow": "",
         "heading": "Complete the garage",
+        "offer_line": "",
         "view_all_label": "Shop all prints",
         "preferred_collections": "porsche-posters-wall-art,80s-90s-classics,garage-man-cave-wall-art,office-wall-art",
         "hidden_products": "custom-car-poster-personalized-car-print-with-your-own-car-name-plate-cinematic-garage-wall-art-multiple-sizes, custom-car-poster-personalized-car-print-with-your-own-car",
         "hidden_products_collections": "custom-car-posters, custom-posters, custom",
         "products_to_show": 3,
         "padding-block-start": 96,
-        "padding-block-end": 120,
-        "offer_line": ""
+        "padding-block-end": 120
       }
-    },
-    "sgs_benefit_1": {
-      "type": "sgs-feature",
-      "settings": {
-        "image": "",
-        "require_image": true,
-        "product": "",
-        "image_ratio": "4 / 5",
-        "image_position": "left",
-        "eyebrow": "",
-        "heading": "Built for the garage, office or man cave",
-        "text": "<p>Bold, cinematic car art designed to own a wall, not blend into it.</p>",
-        "christmas_line": "",
-        "link_label": "",
-        "link": "",
-        "background_color": "",
-        "padding-block-start": 56,
-        "padding-block-end": 56
-      },
-      "blocks": {},
-      "block_order": []
-    },
-    "sgs_benefit_2": {
-      "type": "sgs-feature",
-      "settings": {
-        "image": "",
-        "require_image": true,
-        "product": "",
-        "image_ratio": "4 / 5",
-        "image_position": "right",
-        "eyebrow": "",
-        "heading": "Printed in the UK, made to last",
-        "text": "<p>Fade-resistant inks on premium paper, printed and shipped from the UK.</p>",
-        "christmas_line": "",
-        "link_label": "",
-        "link": "",
-        "background_color": "",
-        "padding-block-start": 56,
-        "padding-block-end": 56
-      },
-      "blocks": {},
-      "block_order": []
-    },
-    "sgs_benefit_3": {
-      "type": "sgs-feature",
-      "settings": {
-        "image": "",
-        "require_image": true,
-        "product": "",
-        "image_ratio": "4 / 5",
-        "image_position": "left",
-        "eyebrow": "",
-        "heading": "The gift he'll actually put up",
-        "text": "<p>Framed and ready to hang, or rolled in a tube for his own frame.</p>",
-        "christmas_line": "Order by [date] for Christmas.",
-        "link_label": "",
-        "link": "",
-        "background_color": "",
-        "padding-block-start": 56,
-        "padding-block-end": 56
-      },
-      "blocks": {},
-      "block_order": []
     }
   },
   "order": [

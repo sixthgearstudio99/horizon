@@ -37,7 +37,7 @@
   elsif all_standard
     assign tile_4 = bs.tile_4
   endif
-  # Tile 2 ("Ready to frame") is for unframed prints; framed prints have their own wording (or none)
+  # Tile 2 ("Ready to frame") is for unframed prints; framed prints have their own wording, or none
   assign tile_2 = bs.tile_2
   if is_framed contains 'true'
     assign tile_2 = bs.tile_2_framed

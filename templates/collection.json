@@ -221,10 +221,33 @@
         "copy_gifts_for_car_lovers"
       ],
       "settings": {}
+    },
+    "sgs_gift_trios": {
+      "type": "sgs-gift-trios",
+      "settings": {
+        "collection_handles": "gifts-for-car-lovers",
+        "heading": "Gift Trios",
+        "subheading": "Three prints that belong together.",
+        "offer_line": "Buy 2 unframed prints, get the 3rd half price.",
+        "show_saving": true,
+        "trio_1_title": "The Porsche Trio",
+        "trio_1_product_1": "porsche-911-gt3-rs-poster-discipline-achieves-dreams-motivational-car-print-garage-wall-art-multiple-sizes",
+        "trio_1_product_2": "porsche-911-generations-poster-901-to-992-evolution-print-porsche-carrera-history-wall-art-car-enthusiast-poster-garage-wall-art-gift",
+        "trio_1_product_3": "porsche-930-turbo-poster-car-photography-wall-art-print",
+        "trio_2_title": "The 80s Supercar Trio",
+        "trio_2_product_1": "ferrari-f40-poster",
+        "trio_2_product_2": "lambo-countach-poster",
+        "trio_2_product_3": "porsche-959-poster-red-80s-supercar-spec-sheet-car-wall-art-print",
+        "trio_3_title": "The Motorsport Trio",
+        "trio_3_product_1": "silverstone-circuit-wall-art",
+        "trio_3_product_2": "spa-francorchamps-circuit-wall-art",
+        "trio_3_product_3": "mclaren-f1-generations-poster-m23-mp4-4-mp4-22-mcl38-formula-1-icons-print-mclaren-wall-art-f1-fan-gift-garage-wall-art"
+      }
     }
   },
   "order": [
     "sgs_header",
+    "sgs_gift_trios",
     "main",
     "sgs_collection_copy"
   ]

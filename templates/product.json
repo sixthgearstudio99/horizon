@@ -87,173 +87,188 @@
             "padding-inline-end": 0
           },
           "blocks": {
-            "sgs_header": {
-              "type": "sgs-product-header",
-              "settings": {
-                "show_breadcrumb": false,
-                "short_title": true,
-                "eyebrow_source": "none",
-                "preferred_collections": "porsche-posters-wall-art,80s-90s-classics,garage-man-cave-wall-art,office-wall-art",
-                "subtitle": "",
-                "eyebrow_text": "Automotive art print"
-              },
-              "blocks": {}
-            },
-            "price_tVjtKg": {
-              "type": "price",
-              "settings": {
-                "show_sale_price_first": true,
-                "show_installments": false,
-                "show_tax_info": false,
-                "tax_note_text": "Free UK delivery · Taxes included",
-                "print_note": "",
-                "type_preset": "custom",
-                "width": "100%",
-                "alignment": "left",
-                "font": "var(--font-body--family)",
-                "font_size": "1.125rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "text_color": "",
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "sgs_review_line": {
-              "type": "sgs-review-line",
-              "settings": {
-                "store_text": "[rating]",
-                "product_text": "[rating]",
-                "anchor": "reviews",
-                "product_anchor": "judgeme_product_reviews"
-              },
-              "blocks": {}
-            },
-            "sgs_rating": {
-              "type": "sgs-rating",
-              "disabled": true,
-              "settings": {
-                "target_id": "17937299023bbff9d5",
-                "alignment": "left",
-                "show_stars_always": false,
-                "star_color": "#e8392b"
-              },
-              "blocks": {}
-            },
-            "sgs_finish": {
-              "type": "sgs-finish-toggle",
-              "settings": {
-                "label": "Finish",
-                "unframed_label": "Unframed",
-                "unframed_note": "",
-                "framed_label": "Framed",
-                "framed_note": "",
-                "show_prices": true,
-                "from_label": "from"
-              },
-              "blocks": {}
-            },
-            "variant_picker_R3rGDr": {
-              "type": "variant-picker",
-              "settings": {
-                "size_label_suffix": "",
-                "show_size_prices": true,
-                "sgs_size_dropdown": false,
-                "sgs_size_pills": true,
-                "sgs_steps": false,
-                "size_step_label": "Choose your size",
-                "finish_step_label": "Choose your finish",
-                "size_guide_label": "Which size?",
-                "paper_explainer": "",
-                "paper_note_custom": "20 × 10 in is printed on fine art paper; 22 × 11 and 30 × 15 in on Semi Glossy.",
-                "custom_handles": "custom-car-poster-personalized-car-print-with-your-own-car-name-plate-cinematic-garage-wall-art-multiple-sizes, custom-car-poster-personalized-car-print-with-your-own-car",
-                "sgs_hide_paper": true,
-                "sgs_default_paper": "Semi Glossy",
-                "hide_single_choice": true,
-                "variant_style": "buttons",
-                "show_swatches": false,
-                "option_label_text_color": "",
-                "variant_style_class": "default",
-                "custom_variant_background": "#0F372B",
-                "custom_variant_text": "#EFE7DA",
-                "custom_variant_border": "#EFE7DA",
-                "selected_variant_style_class": "default",
-                "custom_selected_variant_background": "#EFE7DA",
-                "custom_selected_variant_text": "#0F372B",
-                "custom_selected_variant_border": "#EFE7DA",
-                "alignment": "left",
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "buy_buttons_eYQEYi": {
-              "type": "buy-buttons",
-              "settings": {
-                "sgs_hide_quantity": true,
-                "stacking": true,
-                "text_color": "",
-                "show_pickup_availability": false,
-                "gift_card_form": true,
-                "recipient_button_style": "default",
-                "recipient_button_background": "#0F372B",
-                "recipient_button_text": "#EFE7DA",
-                "recipient_button_border": "#EFE7DA",
-                "selected_recipient_button_style": "default",
-                "selected_recipient_button_background": "#EFE7DA",
-                "selected_recipient_button_text": "#0F372B",
-                "selected_recipient_button_border": "#EFE7DA",
-                "input_style": "default",
-                "input_background_color": "#0F372B",
-                "input_text_color": "#EFE7DA",
-                "input_border_color": "#EFE7DA",
-                "border_width": 1,
-                "border_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
+            "sgs_buybox": {
+              "type": "sgs-panel",
+              "settings": {},
               "blocks": {
-                "quantity": {
-                  "type": "quantity",
-                  "static": true,
+                "sgs_header": {
+                  "type": "sgs-product-header",
                   "settings": {
+                    "show_breadcrumb": false,
+                    "short_title": true,
+                    "eyebrow_source": "none",
+                    "preferred_collections": "porsche-posters-wall-art,80s-90s-classics,garage-man-cave-wall-art,office-wall-art",
+                    "subtitle": "",
+                    "eyebrow_text": "Automotive art print"
+                  },
+                  "blocks": {}
+                },
+                "price_tVjtKg": {
+                  "type": "price",
+                  "settings": {
+                    "show_sale_price_first": true,
+                    "show_installments": false,
+                    "show_tax_info": false,
+                    "tax_note_text": "Free UK delivery · Taxes included",
+                    "print_note": "",
+                    "type_preset": "custom",
+                    "width": "100%",
+                    "alignment": "left",
+                    "font": "var(--font-body--family)",
+                    "font_size": "1.125rem",
+                    "line_height": "normal",
+                    "letter_spacing": "normal",
+                    "case": "none",
+                    "text_color": "",
+                    "padding-block-start": 0,
+                    "padding-block-end": 0,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
+                },
+                "sgs_review_line": {
+                  "type": "sgs-review-line",
+                  "settings": {
+                    "store_text": "[rating]",
+                    "product_text": "[rating]",
+                    "anchor": "reviews",
+                    "product_anchor": "judgeme_product_reviews"
+                  },
+                  "blocks": {}
+                },
+                "sgs_rating": {
+                  "type": "sgs-rating",
+                  "disabled": true,
+                  "settings": {
+                    "target_id": "17937299023bbff9d5",
+                    "alignment": "left",
+                    "show_stars_always": false,
+                    "star_color": "#e8392b"
+                  },
+                  "blocks": {}
+                },
+                "sgs_finish": {
+                  "type": "sgs-finish-toggle",
+                  "settings": {
+                    "label": "Finish",
+                    "unframed_label": "Unframed",
+                    "unframed_note": "",
+                    "framed_label": "Framed",
+                    "framed_note": "",
+                    "show_prices": true,
+                    "from_label": "from"
+                  },
+                  "blocks": {}
+                },
+                "variant_picker_R3rGDr": {
+                  "type": "variant-picker",
+                  "settings": {
+                    "size_label_suffix": "",
+                    "show_size_prices": true,
+                    "sgs_size_dropdown": false,
+                    "sgs_size_pills": true,
+                    "sgs_steps": false,
+                    "size_step_label": "Choose your size",
+                    "finish_step_label": "Choose your finish",
+                    "size_guide_label": "Which size?",
+                    "paper_explainer": "",
+                    "paper_note_custom": "20 × 10 in is printed on fine art paper; 22 × 11 and 30 × 15 in on Semi Glossy.",
+                    "custom_handles": "custom-car-poster-personalized-car-print-with-your-own-car-name-plate-cinematic-garage-wall-art-multiple-sizes, custom-car-poster-personalized-car-print-with-your-own-car",
+                    "sgs_hide_paper": true,
+                    "sgs_default_paper": "Semi Glossy",
+                    "hide_single_choice": true,
+                    "variant_style": "buttons",
+                    "show_swatches": false,
+                    "option_label_text_color": "",
+                    "variant_style_class": "default",
+                    "custom_variant_background": "#0F372B",
+                    "custom_variant_text": "#EFE7DA",
+                    "custom_variant_border": "#EFE7DA",
+                    "selected_variant_style_class": "default",
+                    "custom_selected_variant_background": "#EFE7DA",
+                    "custom_selected_variant_text": "#0F372B",
+                    "custom_selected_variant_border": "#EFE7DA",
+                    "alignment": "left",
+                    "padding-block-start": 0,
+                    "padding-block-end": 0,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
+                },
+                "buy_buttons_eYQEYi": {
+                  "type": "buy-buttons",
+                  "settings": {
+                    "sgs_hide_quantity": true,
+                    "stacking": true,
+                    "text_color": "",
+                    "show_pickup_availability": false,
+                    "gift_card_form": true,
+                    "recipient_button_style": "default",
+                    "recipient_button_background": "#0F372B",
+                    "recipient_button_text": "#EFE7DA",
+                    "recipient_button_border": "#EFE7DA",
+                    "selected_recipient_button_style": "default",
+                    "selected_recipient_button_background": "#EFE7DA",
+                    "selected_recipient_button_text": "#0F372B",
+                    "selected_recipient_button_border": "#EFE7DA",
                     "input_style": "default",
                     "input_background_color": "#0F372B",
                     "input_text_color": "#EFE7DA",
                     "input_border_color": "#EFE7DA",
                     "border_width": 1,
-                    "border_radius": 0
+                    "border_radius": 0,
+                    "padding-block-start": 0,
+                    "padding-block-end": 0,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
                   },
-                  "blocks": {}
-                },
-                "add-to-cart": {
-                  "type": "add-to-cart",
-                  "static": true,
-                  "settings": {
-                    "sgs_show_price": false,
-                    "style_class": "button",
-                    "custom_button_background": "#EFE7DA",
-                    "custom_button_text": "#0F372B",
-                    "custom_button_border": "#0F372B"
+                  "blocks": {
+                    "quantity": {
+                      "type": "quantity",
+                      "static": true,
+                      "settings": {
+                        "input_style": "default",
+                        "input_background_color": "#0F372B",
+                        "input_text_color": "#EFE7DA",
+                        "input_border_color": "#EFE7DA",
+                        "border_width": 1,
+                        "border_radius": 0
+                      },
+                      "blocks": {}
+                    },
+                    "add-to-cart": {
+                      "type": "add-to-cart",
+                      "static": true,
+                      "settings": {
+                        "sgs_show_price": false,
+                        "style_class": "button",
+                        "custom_button_background": "#EFE7DA",
+                        "custom_button_text": "#0F372B",
+                        "custom_button_border": "#0F372B"
+                      },
+                      "blocks": {}
+                    },
+                    "accelerated-checkout": {
+                      "type": "accelerated-checkout",
+                      "static": true,
+                      "settings": {},
+                      "blocks": {}
+                    }
                   },
-                  "blocks": {}
-                },
-                "accelerated-checkout": {
-                  "type": "accelerated-checkout",
-                  "static": true,
-                  "settings": {},
-                  "blocks": {}
+                  "block_order": []
                 }
               },
-              "block_order": []
+              "block_order": [
+                "sgs_header",
+                "price_tVjtKg",
+                "sgs_review_line",
+                "sgs_rating",
+                "sgs_finish",
+                "variant_picker_R3rGDr",
+                "buy_buttons_eYQEYi"
+              ]
             },
             "sgs_buy2": {
               "type": "sgs-buy2-offer",
@@ -676,13 +691,7 @@
             }
           },
           "block_order": [
-            "sgs_header",
-            "price_tVjtKg",
-            "sgs_review_line",
-            "sgs_rating",
-            "sgs_finish",
-            "variant_picker_R3rGDr",
-            "buy_buttons_eYQEYi",
+            "sgs_buybox",
             "sgs_buy2",
             "sgs_buy_with",
             "sgs_intro",

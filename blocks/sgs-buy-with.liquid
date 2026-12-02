@@ -2,7 +2,8 @@
   # SixthGear: "Buy it with": one matching unframed print under Add to cart, with a one-tap Add.
   # The print comes from the most specific collection this print is in (the smallest one that
   # isn't a catch-all such as All, Bestsellers, Gifts, Framed or Sale): the first print there that
-  # is available, unframed, not this print and not in "Never suggest". Its size is the size chosen
+  # is available, unframed, not this print or its framed/unframed version and not in "Never
+  # suggest". Its size is the size chosen
   # on this page when that print has it (else its first available size), and its price is that
   # variant's live price. Horizon re-renders this block when the size changes. Nothing shows if
   # there's no match. Adding uses assets/sgs-buy-with.js (one /cart/add.js call, then the drawer).
@@ -50,6 +51,16 @@
     assign wanted_size = current_variant.options[size_index]
 
     assign hidden = bs.hidden_handles | remove: ' ' | prepend: ',' | append: ','
+    # Never this print's own framed or unframed version (the same artwork)
+    assign twin_ids = ','
+    assign twin = current.metafields.custom.framed_version.value
+    if twin != blank
+      assign twin_ids = twin_ids | append: twin.id | append: ','
+    endif
+    assign twin = current.metafields.custom.unframed_version.value
+    if twin != blank
+      assign twin_ids = twin_ids | append: twin.id | append: ','
+    endif
     # The first print there that comes in the chosen size; else the first print, in its first
     # available size
     assign fallback = nil
@@ -61,6 +72,10 @@
         endif
         assign rec_key = ',' | append: rec.handle | append: ','
         if hidden contains rec_key
+          continue
+        endif
+        assign rec_id_key = ',' | append: rec.id | append: ','
+        if twin_ids contains rec_id_key
           continue
         endif
         capture rec_framed

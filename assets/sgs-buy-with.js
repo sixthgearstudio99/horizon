@@ -2,12 +2,46 @@
  * SixthGear: "Buy it with" (blocks/sgs-buy-with.liquid). One tap adds the suggested print in one
  * /cart/add.js call, tells the rest of the theme the way the product form does (a cart lines update
  * event with the new cart and the cart sections, so the basket count and drawer refresh), then
- * opens the cart drawer. Plain DOM and fetch only: works in iPhone Safari.
+ * opens the cart drawer. When the size changes, it takes the block from the page HTML Horizon
+ * fetches for the new size, so the suggestion follows the chosen size. Plain DOM and fetch only:
+ * works in iPhone Safari.
  */
-import { CartLinesUpdateEvent, CartErrorEvent } from '@shopify/events';
+import { CartLinesUpdateEvent, CartErrorEvent, StandardEvents } from '@shopify/events';
 
 class SgsBuyWith extends HTMLElement {
   connectedCallback() {
+    this.bind();
+    if (this.listening) return;
+    this.listening = true;
+    this.section = this.closest('.shopify-section');
+    this.onProductSelect = (event) => {
+      event.promise
+        ?.then((result) => {
+          const html = result?.detail?.html;
+          if (!html || !this.isConnected) return;
+          const fresh = html.querySelector('sgs-buy-with');
+          if (!fresh) {
+            this.hidden = true;
+            return;
+          }
+          this.hidden = false;
+          for (const name of ['data-variant-id', 'data-added', 'data-error']) {
+            this.setAttribute(name, fresh.getAttribute(name) || '');
+          }
+          this.innerHTML = fresh.innerHTML;
+          this.bind();
+        })
+        .catch(() => {});
+    };
+    this.section?.addEventListener(StandardEvents.productSelect, this.onProductSelect);
+  }
+
+  disconnectedCallback() {
+    this.section?.removeEventListener(StandardEvents.productSelect, this.onProductSelect);
+    this.listening = false;
+  }
+
+  bind() {
     this.button = this.querySelector('.sgs-bw__add');
     this.status = this.querySelector('.sgs-bw__status');
     if (!this.button || this.button.dataset.bound) return;

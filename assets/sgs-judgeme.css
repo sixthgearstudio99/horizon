@@ -573,9 +573,29 @@
 }
 
 @media screen and (max-width: 749px) {
+  /* Judge.me shows the cards through a window (.jdgm-cards-wrapper) between the two arrows and
+     slides them by each card's measured width. Slimmer arrows give the window more room, and each
+     card is exactly the window's width, so one whole card shows at a time, never cropped. */
+  [id*='sgs_reviews_carousel'] .jdgm-content {
+    gap: 4px !important;
+  }
+
+  [id*='sgs_reviews_carousel'] .jdgm-content > :not(.jdgm-cards-wrapper) {
+    flex: 0 0 32px !important;
+    width: 32px !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  [id*='sgs_reviews_carousel'] .jdgm-cards-wrapper {
+    max-width: none !important;
+    container-type: inline-size;
+  }
+
   [id*='sgs_reviews_carousel'] .jdgm-card {
-    flex: 0 0 calc(100vw - 112px) !important;
-    width: calc(100vw - 112px) !important;
+    flex: 0 0 100cqw !important;
+    width: 100cqw !important;
     max-width: none !important;
   }
 
@@ -588,9 +608,25 @@
   }
 
   [id*='sgs_reviews_carousel'] .jdgm-card :is([class*='product'], [class*='product'] *) {
+    display: block !important;
     color: var(--sgs-text, #EFE7DA) !important;
     overflow: visible !important;
     white-space: normal !important;
     text-overflow: clip !important;
+    -webkit-line-clamp: unset !important;
+  }
+}
+
+/* Phones: no empty band under the reviews carousel before the email signup (at most 64px from the
+   last review to the next section's content) */
+@media screen and (max-width: 749px) {
+  [id*='sgs_reviews_carousel'] .jdgm-widget.jdgm-cards-carousel,
+  [id*='sgs_reviews_carousel'] .jdgm-widget.jdgm-cards-carousel > *:last-child {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  html body .shopify-section[id$='__sgs_reviews_carousel'] .spacing-style {
+    padding-block-end: 8px !important;
   }
 }

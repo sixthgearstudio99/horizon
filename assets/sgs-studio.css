@@ -2313,3 +2313,23 @@ html body .product-details .sgs-pdp-faq :is(.sgs-info__body, .sgs-info__body p) 
       0 10px 24px rgb(4 18 14 / 0.3) !important;
   }
 }
+
+/* Cards in a row share one height (a card without a make label no longer ends short) */
+.sgs-grid__item > .sgs-card,
+.product-grid .product-grid__item > .product-card {
+  height: 100%;
+}
+
+/* What you get tiles: room on both sides of the text when four share a row */
+.sgs-specs2__tile {
+  padding-inline: 12px !important;
+}
+
+/* Grid cards never use a real blur: Horizon's quick-add button (shown on desktop hover) gets a
+   solid Bottle Green instead of its frosted background */
+.product-grid .quick-add__button {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background-color: rgb(15 55 43 / 0.92) !important;
+  color: var(--sgs-text, #EFE7DA) !important;
+}

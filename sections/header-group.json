@@ -111,7 +111,7 @@
           "static": true,
           "settings": {
             "menu": "main-menu",
-            "background_color": "{{ settings.color_palette.background }}",
+            "background_color": "#0F372B",
             "text_color": "",
             "type_font_primary_size": "0.75rem",
             "menu_font_style": "inverse",
@@ -122,7 +122,7 @@
             "featured_collections_aspect_ratio": "16 / 9",
             "image_border_radius": 0,
             "navigation_bar": false,
-            "background_color_navigation_bar": "{{ settings.color_palette.background }}",
+            "background_color_navigation_bar": "#0F372B",
             "text_color_navigation_bar": "",
             "drawer_accordion": false,
             "drawer_accordion_expand_first": false,

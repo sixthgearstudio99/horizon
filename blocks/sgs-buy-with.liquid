@@ -50,6 +50,10 @@
     assign wanted_size = current_variant.options[size_index]
 
     assign hidden = bs.hidden_handles | remove: ' ' | prepend: ',' | append: ','
+    # The first print there that comes in the chosen size; else the first print, in its first
+    # available size
+    assign fallback = nil
+    assign fallback_variant = nil
     if best != nil
       for rec in best.products limit: 40
         if rec.id == current.id or rec.available == false
@@ -65,32 +69,36 @@
         if rec_framed contains 'true'
           continue
         endif
-        assign pick = rec
-        break
+        assign rec_size_index = rec.options_with_values.size | minus: 1
+        for option in rec.options_with_values
+          assign option_name = option.name | downcase
+          if option_name contains 'size'
+            assign rec_size_index = forloop.index0
+            break
+          endif
+        endfor
+        for v in rec.variants
+          if v.available and v.options[rec_size_index] == wanted_size
+            assign pick = rec
+            assign pick_variant = v
+            assign pick_size_index = rec_size_index
+            break
+          endif
+        endfor
+        if pick != nil
+          break
+        endif
+        if fallback == nil
+          assign fallback = rec
+          assign fallback_variant = rec.selected_or_first_available_variant
+          assign fallback_size_index = rec_size_index
+        endif
       endfor
     endif
-
-    if pick != nil
-      assign rec_size_index = pick.options_with_values.size | minus: 1
-      for option in pick.options_with_values
-        assign option_name = option.name | downcase
-        if option_name contains 'size'
-          assign rec_size_index = forloop.index0
-          break
-        endif
-      endfor
-      for v in pick.variants
-        if v.available and v.options[rec_size_index] == wanted_size
-          assign pick_variant = v
-          break
-        endif
-      endfor
-      if pick_variant == nil
-        assign pick_variant = pick.selected_or_first_available_variant
-      endif
-      if pick_variant.available == false
-        assign pick = nil
-      endif
+    if pick == nil and fallback != nil and fallback_variant.available
+      assign pick = fallback
+      assign pick_variant = fallback_variant
+      assign pick_size_index = fallback_size_index
     endif
   endif
 -%}
@@ -98,7 +106,7 @@
 {%- if pick != nil -%}
   {%- liquid
     capture size_label
-      render 'sgs-variant-label', variant: pick_variant, product_resource: pick, skip_single: true
+      render 'sgs-size-label', value: pick_variant.options[pick_size_index]
     endcapture
     assign size_label = size_label | strip | split: ' / ' | first | replace: ' × ', '×' | strip
     assign short_name = pick.title | split: ' – ' | first | split: ',' | first | remove: ' Poster' | replace: 'Mclaren', 'McLaren' | strip

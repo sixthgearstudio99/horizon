@@ -2158,7 +2158,7 @@ html body .sgs-getby__returns {
 }
 
 /* The page keeps room at the bottom for the bar (height measured in sections/product-information.liquid) */
-body:has(sticky-add-to-cart) .page-wrapper > footer {
+.sgs-has-sticky .page-wrapper > footer {
   padding-bottom: var(--sgs-sticky-space, 96px);
 }
 

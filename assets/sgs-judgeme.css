@@ -580,7 +580,7 @@
     gap: 4px !important;
   }
 
-  [id*='sgs_reviews_carousel'] .jdgm-content > :not(.jdgm-cards-wrapper) {
+  [id*='sgs_reviews_carousel'] .jdgm-content > .jdgm-arrow {
     flex: 0 0 32px !important;
     width: 32px !important;
     min-width: 0 !important;
@@ -599,7 +599,8 @@
     max-width: none !important;
   }
 
-  [id*='sgs_reviews_carousel'] .jdgm-card :is(.jdgm-text, .jdgm-card__text, .jdgm-review-body, [class*='body'], [class*='content'] p) {
+  [id*='sgs_reviews_carousel'] .jdgm-text,
+  [id*='sgs_reviews_carousel'] .jdgm-text > p {
     display: block !important;
     overflow: visible !important;
     max-height: none !important;
@@ -607,7 +608,8 @@
     text-overflow: clip !important;
   }
 
-  [id*='sgs_reviews_carousel'] .jdgm-card :is([class*='product'], [class*='product'] *) {
+  [id*='sgs_reviews_carousel'] .jdgm-product-name,
+  [id*='sgs_reviews_carousel'] .jdgm-product-name > a {
     display: block !important;
     color: var(--sgs-text, #EFE7DA) !important;
     overflow: visible !important;
@@ -621,7 +623,7 @@
    last review to the next section's content) */
 @media screen and (max-width: 749px) {
   [id*='sgs_reviews_carousel'] .jdgm-widget.jdgm-cards-carousel,
-  [id*='sgs_reviews_carousel'] .jdgm-widget.jdgm-cards-carousel > *:last-child {
+  [id*='sgs_reviews_carousel'] .jdgm-cards-carousel > .jdgm-content {
     margin-bottom: 0 !important;
     padding-bottom: 0 !important;
   }

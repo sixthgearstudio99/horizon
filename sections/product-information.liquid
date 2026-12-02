@@ -206,6 +206,7 @@
         // The page keeps room at the bottom for the bar (its height plus its gap to the screen
         // edge), so the bar never covers the last of the page
         var bar = sticky.querySelector('.sticky-add-to-cart__bar');
+        document.documentElement.classList.add('sgs-has-sticky');
         var measure = function () {
           if (!bar) return;
           var gap = parseFloat(getComputedStyle(bar).bottom) || 0;

@@ -49,6 +49,16 @@
       endif
     endfor
     assign wanted_size = current_variant.options[size_index]
+    # The size as "short x long" (18x12 framed and 12x18 unframed are the same size), so a
+    # landscape print can be matched with a portrait one
+    assign dims = wanted_size | split: '(' | first | replace: '″', '' | replace: '"', '' | replace: "'", '' | downcase | replace: '×', 'x' | remove: ' ' | split: 'x'
+    assign d1 = dims[0] | plus: 0
+    assign d2 = dims[1] | plus: 0
+    if d1 > d2
+      assign wanted_key = d2 | append: 'x' | append: d1
+    else
+      assign wanted_key = d1 | append: 'x' | append: d2
+    endif
 
     assign hidden = bs.hidden_handles | remove: ' ' | prepend: ',' | append: ','
     # Never this print's own framed or unframed version (the same artwork)
@@ -93,7 +103,18 @@
           endif
         endfor
         for v in rec.variants
-          if v.available and v.options[rec_size_index] == wanted_size
+          unless v.available
+            continue
+          endunless
+          assign dims = v.options[rec_size_index] | split: '(' | first | replace: '″', '' | replace: '"', '' | replace: "'", '' | downcase | replace: '×', 'x' | remove: ' ' | split: 'x'
+          assign d1 = dims[0] | plus: 0
+          assign d2 = dims[1] | plus: 0
+          if d1 > d2
+            assign v_key = d2 | append: 'x' | append: d1
+          else
+            assign v_key = d1 | append: 'x' | append: d2
+          endif
+          if v_key == wanted_key
             assign pick = rec
             assign pick_variant = v
             assign pick_size_index = rec_size_index

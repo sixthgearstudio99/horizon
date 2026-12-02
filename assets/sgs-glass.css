@@ -210,3 +210,24 @@
     transform: none;
   }
 }
+
+/* ==========================================================================
+   Design audit fixes (alongside the glass)
+   ========================================================================== */
+
+/* One button shape: full pills everywhere, like Add to cart and the size pills (were 4px
+   rectangles on the homepage and the cart's Check out) */
+:root {
+  --sgs-radius-btn: 999px;
+  --style-border-radius-buttons-primary: 999px;
+  --style-border-radius-buttons-secondary: 999px;
+}
+
+/* Accordion questions (product FAQs, Full details): read as sentences, not small tracked capitals */
+html body .sgs-info__summary .sgs-label {
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: inherit !important;
+}

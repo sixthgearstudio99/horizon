@@ -13,7 +13,7 @@
 
 ## Offers
 - Offers are controlled by Shopify discounts and theme settings, not code.
-- Current (checked in a live cart on 2 Dec 2026): Buy 2 unframed, get the 3rd half price (automatic discount "3rd print half price"). No 10% unframed discount is live. If more than one discount ever applies, they don't combine: Shopify applies the best one.
+- Current (checked in a live cart on 2 Dec 2026): Buy 2 unframed, get the 3rd half price (automatic discount "3rd print half price"). If more than one discount ever applies, they don't combine: Shopify applies the best one.
 - Framed is excluded from all offers.
 - Gift-set bundles (3 curated prints) must be priced no lower than the Buy 2 deal would give.
 

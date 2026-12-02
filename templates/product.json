@@ -152,7 +152,7 @@
                 "unframed_note": "",
                 "framed_label": "Framed",
                 "framed_note": "",
-                "show_prices": false,
+                "show_prices": true,
                 "from_label": "from"
               },
               "blocks": {}
@@ -663,6 +663,16 @@
               "type": "sgs-mobile-slot",
               "settings": {},
               "blocks": {}
+            },
+            "sgs_buy_with": {
+              "type": "sgs-buy-with",
+              "settings": {
+                "heading": "Buy it with",
+                "button_label": "Add",
+                "added_label": "Added to your basket",
+                "error_label": "Couldn't add it. Please try again.",
+                "hidden_handles": "custom-car-poster-personalized-car-print-with-your-own-car-name-plate-cinematic-garage-wall-art-multiple-sizes, custom-car-poster-personalized-car-print-with-your-own-car"
+              }
             }
           },
           "block_order": [
@@ -674,6 +684,7 @@
             "variant_picker_R3rGDr",
             "buy_buttons_eYQEYi",
             "sgs_buy2",
+            "sgs_buy_with",
             "sgs_intro",
             "divider_VJhene",
             "sgs_framed_upgrade",

@@ -1,0 +1,31 @@
+# SixthGear Studios – working rules
+
+## Brand
+- Premium dark motorsport car-poster brand. UK store, British English.
+- Target buyers: gift buyers (Christmas, birthdays) and men aged 30–50 decorating a garage, man cave or office.
+- Palette: Bottle Green #0F372B (60%, backgrounds), Bone #EFE7DA (30%, text and light sections), Vermilion #E8392B (10% accent only: add to cart, offer strip, announcement bar, badges, logo red). Text on Vermilion: white, bold, 19px+. Prices in Bone, never Vermilion.
+- Redesigns are allowed when asked, but always build them on a duplicate theme or preview first, never straight onto the live theme. Otherwise, change only what the task asks.
+
+## Products and prices
+- Unframed (Printify/Jondo): 12x18 £25, 16x24 £35, 24x36 £45. Semi-gloss paper, rolled in a protective tube.
+- Framed (Print Clever): £59 / £75 / £99. Black wooden frame, clear Perspex front, ready to hang. Framed and unframed are separate products, linked by Finish pills.
+- NEVER hard-code prices, discounts or offer text. Always read live product/variant prices, discounts and theme settings.
+
+## Offers
+- Offers are controlled by Shopify discounts and theme settings, not code.
+- Current: 10% off all unframed prints (automatic) and Buy 2 unframed, get the 3rd half price (automatic, running in the background). Discounts never combine: Shopify applies the best one.
+- Framed is excluded from all offers.
+- Gift-set bundles (3 curated prints) must be priced no lower than the Buy 2 deal would give.
+
+## UK consumer law (must follow)
+- No fake urgency, countdown timers or stock claims. No fake or AI-written reviews, ratings or stats. No made-up "was" or compare-at prices.
+- Every price and offer shown on the site must match checkout.
+
+## SEO
+- Write for real buyers and gift searches. No link exchanges, paid links or automated backlink networks.
+
+## How to work
+- Before any change: create a git tag named pre-<task>-<YYYY-MM-DD>.
+- Check every change at 390px and 1440px, on one unframed and one framed product. Add to cart and sticky add-to-cart must keep working.
+- Don't touch checkout settings or third-party apps.
+- Finish with a short list of what changed and the rollback tag.

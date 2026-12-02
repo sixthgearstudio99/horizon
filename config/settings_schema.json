@@ -3201,6 +3201,23 @@
         "label": "Wording",
         "default": "Order by [date] for Christmas delivery",
         "info": "[date] becomes the date above, e.g. Wed 16 Dec."
+      },
+      {
+        "type": "header",
+        "content": "Christmas returns"
+      },
+      {
+        "type": "checkbox",
+        "id": "sgs_xmas_returns_enabled",
+        "label": "Show the Christmas returns line",
+        "default": true,
+        "info": "Under the delivery date by Add to cart. Switch off on 1 Feb, once the extended returns period has ended."
+      },
+      {
+        "type": "text",
+        "id": "sgs_xmas_returns_text",
+        "label": "Christmas returns wording",
+        "default": "Christmas gifts can be returned until 31 January."
       }
     ]
   },

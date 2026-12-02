@@ -43,5 +43,10 @@
       {%- render 'sgs-delivery-dates', min_days: days, max_days: days, holidays: holidays, text: date_text -%}
     </p>
     {%- render 'sgs-xmas-line', class: 'sgs-getby__xmas' -%}
+    {%- comment -%} Theme settings > SixthGear: Christmas > Christmas returns (switch off on 1 Feb) {%- endcomment -%}
+    {%- assign xmas_returns = settings.sgs_xmas_returns_text | strip -%}
+    {%- if settings.sgs_xmas_returns_enabled and xmas_returns != blank -%}
+      <span class="sgs-getby__returns">{{ xmas_returns | escape }}</span>
+    {%- endif -%}
   </div>
 {%- endif -%}

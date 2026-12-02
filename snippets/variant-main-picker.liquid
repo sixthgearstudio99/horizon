@@ -316,19 +316,21 @@
                   {%- assign value_lower = product_option_value.name | downcase | strip -%}
                   {%- if sgs_pills -%}
                     {%- comment -%}
-                      Size pill: the size in inches only, on one line ("18×24 in"). Its cm size and price
-                      show in one line under the row for the chosen size (sgs-size-captions below).
+                      Size pill: two lines, the size in inches ("18×24 in") and that size's live price
+                      (the variant for this size with the other options chosen). The cm size shows in
+                      one line under the row for the chosen size (sgs-size-captions below).
                     {%- endcomment -%}
                     {%- liquid
                       assign label_parts = value_label | strip | split: ' / '
                       assign pill_text = label_parts[0] | replace: ' × ', '×'
                       capture sgs_caption_one
-                        render 'sgs-size-caption', index: forloop.index0, selected: product_option_value.selected, label: value_label, variant: tile_variant, product_resource: product_resource, sale_win: sgs_sale_win
+                        render 'sgs-size-caption', index: forloop.index0, selected: product_option_value.selected, label: value_label, variant: tile_variant, product_resource: product_resource, sale_win: sgs_sale_win, show_price: false
                       endcapture
                       assign sgs_captions = sgs_captions | append: sgs_caption_one
                     -%}
                     <span class="variant-option__button-label__text sgs-pill" data-key="variant-option-text">
                       <span class="sgs-pill__in">{{ pill_text }}</span>
+                      <span class="sgs-pill__price">{{ tile_variant.price | money_without_trailing_zeros }}</span>
                     </span>
                     {%- if sgs_popular != blank and value_lower == sgs_popular -%}
                       {%- comment -%} Sits on the pill's top edge, so it adds no height {%- endcomment -%}

@@ -180,15 +180,16 @@
     fill: rgb(255 255 255 / 0.08);
   }
 
-  /* Even dark wash, a little heavier on the text side so the copy always reads */
+  /* Even Bottle Green wash, a little heavier on the text side, so no poster text shows through and
+     the Bone copy passes WCAG AA even over a white area of the photo (5.7:1 at 80%) */
   .sgs-band__media::before {
     content: '';
     position: absolute;
     inset: 0;
     z-index: 2;
     background:
-      linear-gradient(90deg, rgb(11 11 11 / 0.55) 0%, rgb(11 11 11 / 0) 70%),
-      rgb(11 11 11 / var(--sgs-band-overlay));
+      linear-gradient(90deg, rgb(15 55 43 / 0.5) 0%, rgb(15 55 43 / 0) 70%),
+      rgb(15 55 43 / var(--sgs-band-overlay));
   }
 
   .sgs-band__inner {
@@ -326,7 +327,7 @@
     {
       "type": "range",
       "id": "overlay_opacity",
-      "label": "Dark overlay",
+      "label": "Bottle Green overlay",
       "min": 0,
       "max": 90,
       "step": 5,

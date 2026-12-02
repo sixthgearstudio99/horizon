@@ -2044,3 +2044,144 @@ html body .sgs-info__summary .sgs-label {
   text-transform: none !important;
   color: inherit !important;
 }
+
+/* ==========================================================================
+   Product page polish (phones first; desktop unchanged unless noted)
+   ========================================================================== */
+
+/* First screen on phones: the poster is capped at 55% of the screen height (whole poster, never
+   cropped), with less air around it and the thumbnails, so title, price and stars show without
+   scrolling on a 390 x 844 screen */
+@media screen and (max-width: 749px) {
+  media-gallery .product-media-container--image {
+    padding: 6px 8px 8px !important;
+  }
+
+  media-gallery .product-media {
+    justify-content: center;
+  }
+
+  media-gallery .product-media__image {
+    width: auto !important;
+    max-width: 100%;
+    height: auto !important;
+    max-height: 55vh;
+    max-height: 55svh;
+    margin-inline: auto;
+    object-fit: contain;
+  }
+
+  media-gallery slideshow-controls {
+    padding-inline: max(16px, var(--page-margin, 16px));
+    margin-block: 4px 0;
+  }
+
+  .product-information .product-details > :first-child {
+    margin-top: 4px;
+  }
+}
+
+/* Size pills: two lines, the size and its price (Bone; dark on the chosen pill) */
+.variant-option.sgs-size-pills .variant-option__button-label {
+  height: auto;
+  min-height: 56px;
+  padding-block: 6px;
+}
+
+.variant-option.sgs-size-pills .variant-option__button-label .sgs-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  line-height: 1.15;
+}
+
+.sgs-pill__price:empty {
+  display: none;
+}
+
+.sgs-pill__price {
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+}
+
+/* Finish pills with their "from" price: a little less side padding so they stay on one line */
+@media screen and (max-width: 749px) {
+  .sgs-finish .sgs-finish__card {
+    padding-inline: 10px !important;
+  }
+}
+
+/* Christmas returns line, under the delivery date (Theme settings > SixthGear: Christmas) */
+html body .sgs-getby__returns {
+  display: block;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--sgs-text-2, #B8B0A3);
+}
+
+/* Sticky add-to-cart bar: the size and price in full ("12×18 in · £25"); the separate price is
+   left out because it is in that line. On phones the title makes room for it. */
+.sticky-add-to-cart__bar .sticky-add-to-cart__price {
+  display: none !important;
+}
+
+.sticky-add-to-cart__bar .sticky-add-to-cart__variant {
+  overflow: visible !important;
+  white-space: nowrap;
+  text-overflow: clip !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.sgs-sticky-price {
+  font-weight: 600;
+}
+
+@media screen and (max-width: 749px) {
+  .sticky-add-to-cart__bar .sticky-add-to-cart__title {
+    display: none !important;
+  }
+
+  .sticky-add-to-cart__bar .sticky-add-to-cart__variant {
+    font-size: 15px !important;
+    font-weight: 500;
+    color: var(--sgs-text, #EFE7DA) !important;
+  }
+
+  .sticky-add-to-cart__bar .sticky-add-to-cart__info {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+/* The page keeps room at the bottom for the bar (height measured in sections/product-information.liquid) */
+body:has(sticky-add-to-cart) .page-wrapper > footer {
+  padding-bottom: var(--sgs-sticky-space, 96px);
+}
+
+/* ==========================================================================
+   Section spacing on phones: at most 64px between one section's content and the next
+   (32px each side). Desktop unchanged.
+   ========================================================================== */
+@media screen and (max-width: 749px) {
+  :is(.sgs-grid, .sgs-cols, .sgs-news) {
+    padding-top: 32px !important;
+    padding-bottom: 32px !important;
+  }
+
+  .sgs-ccopy {
+    padding-top: 32px !important;
+    padding-bottom: 32px !important;
+  }
+
+  results-list.product-grid-container {
+    padding-bottom: 32px !important;
+  }
+
+  .sgs-footer__top {
+    padding-top: 32px !important;
+  }
+}

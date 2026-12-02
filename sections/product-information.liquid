@@ -110,8 +110,16 @@
           {% unless product.has_only_default_variant %}
             {% if current_variant != blank %}
               {%- capture variant_title -%}{% render 'sgs-variant-label', variant: current_variant, product_resource: product, skip_single: true %}{%- endcapture -%}
+              {%- comment -%}
+                SixthGear: the size in inches and the live price on one line, e.g. "12×18 in · £25"
+                (the cm size stays on the page; the bar has no room for both)
+              {%- endcomment -%}
+              {%- assign variant_title = variant_title | strip | split: ' / ' | first | replace: ' × ', '×' | strip -%}
             {% endif %}
-            {{ variant_title }}
+            <span class="sgs-sticky-size">{{ variant_title }}</span>
+            {%- if current_variant != blank -%}
+              <span class="sgs-sticky-price"> · {{ current_variant.price | money_without_trailing_zeros }}</span>
+            {%- endif -%}
           {% endunless %}
         </div>
       </div>
@@ -194,6 +202,18 @@
           sticky.setAttribute('data-sgs-past', past ? 'true' : 'false');
         });
         observer.observe(button);
+
+        // The page keeps room at the bottom for the bar (its height plus its gap to the screen
+        // edge), so the bar never covers the last of the page
+        var bar = sticky.querySelector('.sticky-add-to-cart__bar');
+        var measure = function () {
+          if (!bar) return;
+          var gap = parseFloat(getComputedStyle(bar).bottom) || 0;
+          document.body.style.setProperty('--sgs-sticky-space', Math.ceil(bar.offsetHeight + gap) + 'px');
+        };
+        measure();
+        if ('ResizeObserver' in window && bar) new ResizeObserver(measure).observe(bar);
+        window.addEventListener('resize', measure);
       };
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
       else start();

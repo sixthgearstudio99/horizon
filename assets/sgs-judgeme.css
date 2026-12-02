@@ -557,3 +557,40 @@
   ) {
   display: none !important;
 }
+
+/* ---------- "What our customers say" on phones: full heading, full-width cards, whole text ----------
+   Judge.me clamps the heading to one line (cut with an ellipsis where the font runs wider, as in
+   Safari), sizes cards to about two thirds of the screen and clamps the review text. On phones the
+   heading may wrap, each card takes the width between the arrows, and the review text and product
+   name show in full, in Bone. Star ratings are unchanged. */
+[id*='sgs_reviews_carousel'] .jdgm-title {
+  display: block !important;
+  overflow: visible !important;
+  white-space: normal !important;
+  text-overflow: clip !important;
+  -webkit-line-clamp: unset !important;
+  text-wrap: balance;
+}
+
+@media screen and (max-width: 749px) {
+  [id*='sgs_reviews_carousel'] .jdgm-card {
+    flex: 0 0 calc(100vw - 112px) !important;
+    width: calc(100vw - 112px) !important;
+    max-width: none !important;
+  }
+
+  [id*='sgs_reviews_carousel'] .jdgm-card :is(.jdgm-text, .jdgm-card__text, .jdgm-review-body, [class*='body'], [class*='content'] p) {
+    display: block !important;
+    overflow: visible !important;
+    max-height: none !important;
+    -webkit-line-clamp: unset !important;
+    text-overflow: clip !important;
+  }
+
+  [id*='sgs_reviews_carousel'] .jdgm-card :is([class*='product'], [class*='product'] *) {
+    color: var(--sgs-text, #EFE7DA) !important;
+    overflow: visible !important;
+    white-space: normal !important;
+    text-overflow: clip !important;
+  }
+}

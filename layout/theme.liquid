@@ -7,6 +7,14 @@
   dir="{{ request.locale.direction | default: 'ltr' }}"
 >
   <head>
+    {%- comment -%}
+      SixthGear: requestIdleCallback / cancelIdleCallback for browsers without them (iPhone Safari,
+      in-app browsers). First script on the page, so every later script can call them.
+    {%- endcomment -%}
+    <script>
+      window.requestIdleCallback = window.requestIdleCallback || function (cb) { var s = Date.now(); return setTimeout(function () { cb({ didTimeout: false, timeRemaining: function () { return Math.max(0, 50 - (Date.now() - s)); } }); }, 1); };
+      window.cancelIdleCallback = window.cancelIdleCallback || function (id) { clearTimeout(id); };
+    </script>
     {%- if settings.favicon != blank -%}
       <link
         rel="icon"

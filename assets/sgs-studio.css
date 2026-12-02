@@ -2185,3 +2185,131 @@ html body .sgs-getby__returns {
     padding-top: 32px !important;
   }
 }
+
+/* ==========================================================================
+   Glass cards: one card look across the store, matching the Gift Trio cards. Product cards
+   (homepage, Complete the garage, collection grids), the product page buy box, gallery, What you
+   get tiles, FAQ and Buy it with. No backdrop blur: over the flat page green a tint, a Bone edge
+   and a top highlight look the same and cost nothing while scrolling. Real blur stays only on the
+   header, sticky bar and cart drawer.
+   ========================================================================== */
+:root {
+  --sgs-card-tint: rgb(22 74 58 / 0.5);
+  --sgs-card-edge: rgb(239 231 218 / 0.15);
+  --sgs-card-edge-hover: rgb(239 231 218 / 0.3);
+  --sgs-card-hl: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0) 160px);
+  --sgs-card-radius: 18px;
+  --sgs-card-pad: 10px;
+  --sgs-card-inner-radius: 10px;
+}
+
+.sgs-glass-card,
+.sgs-glass-surface,
+.sgs-card,
+.product-grid .product-card,
+.sgs-bw,
+.sgs-specs2__tile,
+html body .product-details .sgs-pdp-faq,
+.product-information media-gallery {
+  border: 0 !important;
+  border-radius: var(--sgs-card-radius) !important;
+  background: var(--sgs-card-hl), var(--sgs-card-tint) !important;
+  box-shadow: inset 0 0 0 1px var(--sgs-card-edge) !important;
+}
+
+/* Product cards: the image sits inside the card with matching corners; title and price keep the
+   card's padding plus a little more, so no text touches the edge */
+.sgs-card,
+.product-grid .product-card {
+  box-sizing: border-box;
+  padding: var(--sgs-card-pad);
+}
+
+.sgs-card .sgs-card__link {
+  gap: 14px;
+}
+
+.sgs-card__media,
+.product-grid .product-card .card-gallery {
+  border-radius: var(--sgs-card-inner-radius) !important;
+}
+
+.sgs-card .sgs-card__info {
+  padding: 0 6px 6px;
+}
+
+.product-grid .product-card .product-card__content {
+  padding: 0 6px 6px;
+}
+
+.product-grid .product-card .card-gallery {
+  margin-inline: -6px;
+}
+
+/* Product page gallery: one rounded card around the images (and the thumbnails on phones) */
+.product-information media-gallery {
+  box-sizing: border-box;
+  padding: var(--sgs-card-pad);
+}
+
+.product-information media-gallery .product-media-container--image {
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+.product-information media-gallery .product-media__image {
+  border-radius: var(--sgs-card-inner-radius) !important;
+  box-shadow: none !important;
+}
+
+@media screen and (max-width: 749px) {
+  .product-information media-gallery {
+    margin-inline: max(16px, var(--page-margin, 16px));
+    width: auto !important;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .product-information media-gallery {
+    padding: 16px;
+  }
+}
+
+/* What you get tiles, FAQ and Buy it with: the same card */
+.sgs-specs2__tile {
+  border-radius: 14px !important;
+}
+
+html body .product-details .sgs-pdp-faq {
+  --sgs-text: #EFE7DA;
+  --sgs-text-rgb: 239 231 218;
+  --sgs-text-2: #B8B0A3;
+  --sgs-line: rgb(239 231 218 / 0.15);
+  --color-foreground: 239 231 218;
+  padding: 18px 20px;
+  color: var(--sgs-text);
+}
+
+html body .product-details .sgs-pdp-faq :is(.sgs-info__body, .sgs-info__body p) {
+  color: var(--sgs-text-2) !important;
+}
+
+/* Hover (desktop pointer only): the card lifts 2px and its edge brightens */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .sgs-card,
+  .product-grid .product-card,
+  .sgs-trio {
+    transition:
+      transform 200ms ease-out,
+      box-shadow 200ms ease-out;
+  }
+
+  .sgs-card:hover,
+  .product-grid .product-card:hover,
+  .sgs-trio:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 0 0 1px var(--sgs-card-edge-hover),
+      0 10px 24px rgb(4 18 14 / 0.3) !important;
+  }
+}

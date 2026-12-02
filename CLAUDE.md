@@ -8,7 +8,7 @@
 
 ## Products and prices
 - Unframed (Printify/Jondo): 12x18 £25, 16x24 £35, 24x36 £45. Semi Glossy paper, rolled in a protective tube.
-- Framed (Print Clever): £55.99 / £69.99 / £97.99 (a few designs: £58 / £71 / £97.99). Black wooden frame, clear Perspex front, ready to hang. Framed and unframed are separate products, linked by Finish pills.
+- Framed (Print Clever): £59 / £75 / £99. Black wooden frame, clear Perspex front, ready to hang. Framed and unframed are separate products, linked by Finish pills.
 - NEVER hard-code prices, discounts or offer text. Always read live product/variant prices, discounts and theme settings.
 
 ## Offers

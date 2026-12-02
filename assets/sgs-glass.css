@@ -134,15 +134,22 @@
   }
 }
 
-/* The summary sticks to the drawer's foot: the same glass, so it reads as one panel */
-#cart-drawer .cart-drawer__summary {
+/* The list and the summary are see-through, so the drawer reads as one glass panel (the blur is
+   on the drawer, never on the scrolling list) */
+#cart-drawer :is(.cart-drawer__content, .cart-drawer__summary) {
   background: transparent;
 }
 
-/* Grey secondary text turns Bone on glass (AA over any page) */
+/* Grey secondary text turns Bone on glass (AA over any page): the theme's own grey (Bone at
+   70-80%) and Horizon's subdued text would fall to 3.3:1 over a light page */
 #cart-drawer .theme-drawer__dialog,
 :is(.quick-add-modal, .search-modal__content, .dialog-modal) {
   --sgs-text-2: var(--sgs-text, #efe7da);
+  --opacity-subdued-text: 1;
+}
+
+#cart-drawer :is(.cart-items__details, .cart-items__variants, .cart-items__variant) {
+  color: var(--sgs-text, #efe7da);
 }
 
 /* ---------- Quick add, search and dialogs ---------- */

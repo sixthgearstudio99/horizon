@@ -2778,7 +2778,6 @@
         "type": "text",
         "id": "sgs_pay_small_print",
         "label": "Small print (optional)",
-        "default": "",
         "info": "For any wording Klarna or PayPal require when you mention paying in instalments."
       },
       {
@@ -2801,14 +2800,12 @@
         "type": "textarea",
         "id": "sgs_fr_quote",
         "label": "Quote",
-        "default": "",
         "info": "A real customer's words, as they wrote them."
       },
       {
         "type": "text",
         "id": "sgs_fr_name",
         "label": "Name",
-        "default": "",
         "info": "For example: Richard B., verified buyer"
       },
       {
@@ -2888,7 +2885,6 @@
         "type": "text",
         "id": "sgs_contact_reply_time",
         "label": "Reply time (optional)",
-        "default": "",
         "info": "For example: We usually reply within a day. Only add a time you can keep to."
       }
     ]

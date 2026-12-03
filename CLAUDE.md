@@ -29,3 +29,6 @@
 - Check every change at 390px and 1440px, on one unframed and one framed product. Add to cart and sticky add-to-cart must keep working.
 - Don't touch checkout settings or third-party apps.
 - Finish with a short list of what changed and the rollback tag.
+
+## Design tools
+- Design tools: use design-taste-frontend for styling, web-design-guidelines to audit every UI change, image-to-code when I send a reference screenshot, and Playwright (WebKit, 390px + 1440px) to screenshot and test every preview before reporting back. CLAUDE.md rules always win.

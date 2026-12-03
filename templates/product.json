@@ -157,7 +157,8 @@
                     "framed_label": "Framed",
                     "framed_note": "",
                     "show_prices": true,
-                    "from_label": "from"
+                    "from_label": "from",
+                    "framed_badge": "Ready to hang"
                   },
                   "blocks": {}
                 },
@@ -341,11 +342,11 @@
                 "trust_1": "Printed in the UK",
                 "trust_2": "",
                 "trust_3": "",
-                "trust_4": "14-day returns · damaged prints replaced free",
+                "trust_4": "Damaged prints replaced free",
                 "trust_4_custom": "Damaged prints replaced free",
                 "wyg_heading": "What you get",
-                "wyg_paper": "Printed on premium Semi Glossy paper",
-                "wyg_paper_fine": "Fine art paper, printed in the UK",
+                "wyg_paper": "Printed on semi-gloss paper",
+                "wyg_paper_fine": "",
                 "wyg_sizes_label": "",
                 "wyg_framed": "Up on the wall the day it arrives",
                 "wyg_unframed": "Rolled in a tube, ready for your own frame",
@@ -387,8 +388,8 @@
               "type": "sgs-key-specs",
               "settings": {
                 "heading": "What you get",
-                "tile_1": "Semi Glossy paper",
-                "tile_1_fine": "Fine art paper",
+                "tile_1": "Semi-gloss paper",
+                "tile_1_fine": "",
                 "tile_2": "Ready to frame",
                 "tile_2_framed": "",
                 "tile_3": "[count] sizes",
@@ -623,7 +624,7 @@
                   "type": "_sgs-pdp-faq-item",
                   "settings": {
                     "question": "What paper is it printed on?",
-                    "answer": "Semi Glossy paper with fade-resistant inks.",
+                    "answer": "Semi-gloss paper with fade-resistant inks.",
                     "answer_framed": "",
                     "answer_unframed": "",
                     "answer_unframed_no_version": "",

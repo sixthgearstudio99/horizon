@@ -15,8 +15,6 @@
       window.requestIdleCallback = window.requestIdleCallback || function (cb) { var s = Date.now(); return setTimeout(function () { cb({ didTimeout: false, timeRemaining: function () { return Math.max(0, 50 - (Date.now() - s)); } }); }, 1); };
       window.cancelIdleCallback = window.cancelIdleCallback || function (id) { clearTimeout(id); };
     </script>
-    {%- comment -%} SixthGear: product pages preload their first picture (snippets/sgs-hero-preload.liquid) {%- endcomment -%}
-    {%- render 'sgs-hero-preload' -%}
     {%- if settings.favicon != blank -%}
       <link
         rel="icon"
@@ -31,6 +29,12 @@
     {%- render 'view-transition-opt-in' -%}
 
     {%- render 'meta-tags' -%}
+    {%- comment -%}
+      SixthGear: product pages preload their first picture (snippets/sgs-hero-preload.liquid). Must
+      come after the viewport meta (in meta-tags): before it, the browser sizes the preload against a
+      980px-wide page, picks a bigger file than the <img> and downloads the picture twice.
+    {%- endcomment -%}
+    {%- render 'sgs-hero-preload' -%}
     {%- comment -%} SixthGear: collections kept out of search results but still published (Theme settings > SixthGear: search engines) {%- endcomment -%}
     {%- if template.name == 'collection' and collection.handle != blank -%}
       {%- assign sgs_noindex = settings.sgs_noindex_collections | remove: ' ' | prepend: ',' | append: ',' -%}

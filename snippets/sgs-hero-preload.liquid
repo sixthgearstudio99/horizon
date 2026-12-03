@@ -2,7 +2,8 @@
   SixthGear: preloads the product page's first gallery picture so the browser starts fetching it as
   soon as it reads the head, not when it reaches the picture ~250 KB further down the page.
 
-  Rendered from layout/theme.liquid on product pages only, early in <head>.
+  Rendered from layout/theme.liquid on product pages only, early in <head> but after the viewport
+  meta (snippets/meta-tags.liquid): ahead of it the browser sizes the preload against a 980px page.
 
   The preload has to describe exactly the same file as the <img> it stands in for, or the browser
   downloads the picture twice. So:

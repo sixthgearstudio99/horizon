@@ -2346,7 +2346,7 @@ html body .product-details .sgs-pdp-faq :is(.sgs-info__body, .sgs-info__body p) 
 
 /* Finish pills: two lines like the size pills (name / "from £59"), and a small "Ready to hang"
    badge on the Framed pill's top edge, in the same style as "Most popular" on the sizes */
-.sgs-finish .sgs-finish__card {
+html body .sgs-finish .sgs-finish__options .sgs-finish__card {
   flex-direction: column;
   gap: 2px;
   height: auto;
@@ -2456,4 +2456,20 @@ html body .sgs-getby__icon {
 :is(.sgs-finish__card, .variant-option.sgs-size-pills .variant-option__button-label, .sgs-bw__add, .sgs-trio__tier, .sgs-trio__add, button[ref='addToCartButton']) {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Drawers and pop-ups: scrolling to the end of the cart or a pop-up doesn't scroll the page behind
+   it (iPhone), and their native controls and scrollbars follow the dark look */
+.theme-drawer__dialog,
+.cart-drawer__content,
+.quick-add-modal,
+.search-modal__content,
+.dialog-modal,
+.menu-drawer {
+  overscroll-behavior: contain;
+  color-scheme: dark;
+}
+
+.sgs-bw__meta {
+  white-space: nowrap;
 }

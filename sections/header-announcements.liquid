@@ -5,8 +5,9 @@
   endcapture
   assign sgs_sale_win = sgs_sale_win | strip
   assign sgs_sale_message = ''
-  # Can be switched off so the bar keeps to one quiet message
-  if sgs_sale_win != blank and section.settings.sgs_show_sale != false
+  # Can be switched off so the bar keeps to one quiet message. Never on product pages: there the
+  # offer shows once, under Add to cart (and framed prints, which aren't in it, don't claim it)
+  if sgs_sale_win != blank and section.settings.sgs_show_sale != false and template.name != 'product'
     assign sgs_sale_message_key = 'sgs_sale' | append: sgs_sale_win | append: '_message'
     assign sgs_sale_message = settings[sgs_sale_message_key] | strip
   endif

@@ -3200,20 +3200,27 @@
       },
       {
         "type": "header",
-        "content": "Christmas returns"
+        "content": "Returns"
+      },
+      {
+        "type": "text",
+        "id": "sgs_returns_text",
+        "label": "Returns line by Add to cart",
+        "default": "14-day returns",
+        "info": "Shown under the delivery date. The Christmas wording below is added after it while its switch is on."
       },
       {
         "type": "checkbox",
         "id": "sgs_xmas_returns_enabled",
-        "label": "Show the Christmas returns line",
+        "label": "Add the Christmas returns wording",
         "default": true,
-        "info": "Under the delivery date by Add to cart. Switch off on 1 Feb, once the extended returns period has ended."
+        "info": "Switch off on 1 Feb, once the extended returns period has ended."
       },
       {
         "type": "text",
         "id": "sgs_xmas_returns_text",
         "label": "Christmas returns wording",
-        "default": "Christmas gifts can be returned until 31 January."
+        "default": "Christmas gifts returnable until 31 Jan"
       }
     ]
   },

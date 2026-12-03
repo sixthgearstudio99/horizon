@@ -147,13 +147,14 @@
   -%}
 
   {%- comment -%}
-    One line per pill: "Framed · from £55.99" (the sale price while an offer is open). The chosen
-    finish's short line ("Ready to hang · black frame") sits under the row.
+    Two lines per pill, like the size pills: the name, then "from £59" (the live starting price).
+    The Framed pill carries a small "Ready to hang" badge on its top edge (block setting). The
+    chosen finish's short line, if set, sits under the row.
   {%- endcomment -%}
   {%- assign from_word = bs.from_label | default: 'from' -%}
   {%- capture unframed_price -%}
     {%- if bs.show_prices -%}
-      <span class="sgs-finish__price">&nbsp;· {{ from_word | escape }} <span class="sgs-tile-price">
+      <span class="sgs-finish__price">{{ from_word | escape }} <span class="sgs-tile-price">
         {%- if sgs_sale_win != blank -%}{% render 'sgs-sale-price', product_resource: unframed_product, window: sgs_sale_win, amount: unframed_product.price_min, part: 'now' %}{%- endif -%}
         <span class="sgs-tile-price__normal">{{ unframed_product.price_min | money_without_trailing_zeros }}</span>
       </span></span>
@@ -161,7 +162,7 @@
   {%- endcapture -%}
   {%- capture framed_price -%}
     {%- if bs.show_prices -%}
-      <span class="sgs-finish__price">&nbsp;· {{ from_word | escape }} <span class="sgs-tile-price">
+      <span class="sgs-finish__price">{{ from_word | escape }} <span class="sgs-tile-price">
         {%- if sgs_sale_win != blank -%}{% render 'sgs-sale-price', product_resource: framed_product, window: sgs_sale_win, amount: framed_product.price_min, part: 'now' %}{%- endif -%}
         <span class="sgs-tile-price__normal">{{ framed_product.price_min | money_without_trailing_zeros }}</span>
       </span></span>
@@ -172,6 +173,8 @@
   {%- endcapture -%}
   {%- capture framed_inner -%}
     <span class="sgs-finish__name">{{ bs.framed_label | escape }}</span>{{- framed_price -}}
+    {%- comment -%} Sits on the pill's top edge, like "Most popular" on the sizes: adds no height {%- endcomment -%}
+    {%- if bs.framed_badge != blank -%}<span class="sgs-finish__badge">{{ bs.framed_badge | escape }}</span>{%- endif -%}
   {%- endcapture -%}
   {%- liquid
     if is_framed == 'true'
@@ -347,6 +350,13 @@
       "label": "Framed description",
       "default": "Ready to hang · black frame",
       "info": "One line of small grey text under the pills while framed is chosen. Leave empty to hide."
+    },
+    {
+      "type": "text",
+      "id": "framed_badge",
+      "label": "Badge on the Framed option",
+      "default": "Ready to hang",
+      "info": "A small label on the Framed pill. Leave empty to hide."
     },
     {
       "type": "checkbox",

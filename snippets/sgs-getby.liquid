@@ -4,7 +4,7 @@
   estimate (today plus the working days set, skipping weekends and the bank holidays listed), so it
   is always the end of the range, never the hopeful start. Worked out on Shopify's clock and again
   in the visitor's browser (snippets/sgs-delivery-dates.liquid). The Christmas last-order line
-  follows while it applies. Not shown on custom posters (their date depends on the proof) or gift
+  follows while it applies, then the returns line. Not shown on custom posters (their date depends on the proof) or gift
   cards. Set in Theme settings > SixthGear: delivery date by Add to cart.
 
   @param {product} product_resource - The product
@@ -43,10 +43,24 @@
       {%- render 'sgs-delivery-dates', min_days: days, max_days: days, holidays: holidays, text: date_text -%}
     </p>
     {%- render 'sgs-xmas-line', class: 'sgs-getby__xmas' -%}
-    {%- comment -%} Theme settings > SixthGear: Christmas > Christmas returns (switch off on 1 Feb) {%- endcomment -%}
-    {%- assign xmas_returns = settings.sgs_xmas_returns_text | strip -%}
-    {%- if settings.sgs_xmas_returns_enabled and xmas_returns != blank -%}
-      <span class="sgs-getby__returns">{{ xmas_returns | escape }}</span>
+    {%- comment -%}
+      Returns in one line: "14-day returns · Christmas gifts returnable until 31 Jan". Both parts are
+      wording from Theme settings > SixthGear: Christmas > Returns; the Christmas part shows only
+      while its switch is on (switch it off on 1 Feb).
+    {%- endcomment -%}
+    {%- liquid
+      assign returns_line = settings.sgs_returns_text | strip
+      assign xmas_returns = settings.sgs_xmas_returns_text | strip
+      if settings.sgs_xmas_returns_enabled and xmas_returns != blank
+        if returns_line != blank
+          assign returns_line = returns_line | append: ' · ' | append: xmas_returns
+        else
+          assign returns_line = xmas_returns
+        endif
+      endif
+    -%}
+    {%- if returns_line != blank -%}
+      <span class="sgs-getby__returns">{{ returns_line | escape }}</span>
     {%- endif -%}
   </div>
 {%- endif -%}

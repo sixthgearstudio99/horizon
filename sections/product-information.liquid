@@ -109,12 +109,31 @@
         >
           {% unless product.has_only_default_variant %}
             {% if current_variant != blank %}
-              {%- capture variant_title -%}{% render 'sgs-variant-label', variant: current_variant, product_resource: product, skip_single: true %}{%- endcapture -%}
               {%- comment -%}
                 SixthGear: the size in inches and the live price on one line, e.g. "12×18 in · £25"
-                (the cm size stays on the page; the bar has no room for both)
+                (the cm size stays on the page; the bar has no room for both). Taken from the Size
+                option itself, so a print that also has a Paper option never shows the paper here.
               {%- endcomment -%}
-              {%- assign variant_title = variant_title | strip | split: ' / ' | first | replace: ' × ', '×' | strip -%}
+              {%- liquid
+                assign sticky_size_index = -1
+                for option in product.options_with_values
+                  assign option_name = option.name | downcase
+                  if option_name contains 'size'
+                    assign sticky_size_index = forloop.index0
+                    break
+                  endif
+                endfor
+                if sticky_size_index >= 0
+                  capture variant_title
+                    render 'sgs-size-label', value: current_variant.options[sticky_size_index]
+                  endcapture
+                else
+                  capture variant_title
+                    render 'sgs-variant-label', variant: current_variant, product_resource: product, skip_single: true
+                  endcapture
+                endif
+                assign variant_title = variant_title | strip | split: ' / ' | first | replace: ' × ', '×' | strip
+              -%}
             {% endif %}
             <span class="sgs-sticky-size">{{ variant_title }}</span>
             {%- if current_variant != blank -%}

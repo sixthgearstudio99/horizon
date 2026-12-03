@@ -1,0 +1,51 @@
+{%- doc -%}
+  SixthGear: preloads the product page's first gallery picture so the browser starts fetching it as
+  soon as it reads the head, not when it reaches the picture ~250 KB further down the page.
+
+  Rendered from layout/theme.liquid on product pages only, early in <head>.
+
+  The preload has to describe exactly the same file as the <img> it stands in for, or the browser
+  downloads the picture twice. So:
+  - the picture is the one the gallery puts first (the selected variant's own picture, else the
+    product's first), see snippets/product-media-gallery-content.liquid
+  - imagesrcset is cut out of the same image_tag call snippets/product-media.liquid makes (same
+    image_url width and the same widths list), so the URLs match character for character
+  - imagesizes is the same string the gallery puts on its images: the phone clause set in
+    product-media-gallery-content.liquid, then what util-product-media-sizes-attr produces for the
+    product template's gallery (one column, unequal columns, centre-aligned, extended media, page
+    width normal, section gap 48). If those gallery settings change, change the desktop clauses
+    here to match.
+
+  Nothing is printed when the first picture is not an image (a video or 3D model leads), or the
+  product has no media.
+{%- enddoc -%}
+
+{%- if template.name == 'product' and product != blank -%}
+  {%- liquid
+    assign hero_media = product.selected_or_first_available_variant.featured_media
+    if hero_media == blank
+      assign hero_media = product.featured_media
+    endif
+
+    if hero_media != blank and hero_media.media_type == 'image' and hero_media.preview_image != blank
+      assign hero_widths = '240, 352, 640, 832, 1200, 1600, 1920, 2560, 3840'
+      assign hero_sizes = '(max-width: 749px) calc(100vw - 52px), (min-width: 125rem) calc(95rem + (100vw - 125rem)), (min-width: 750px) calc(100vw - 25rem - 40px - 24px), 100vw'
+      capture hero_tag
+        echo hero_media.preview_image | image_url: width: 3840 | image_tag: widths: hero_widths, sizes: hero_sizes
+      endcapture
+      # href is only used by browsers that ignore imagesrcset, so keep it to a modest size
+      assign hero_src = hero_media.preview_image | image_url: width: 832
+      assign hero_srcset = hero_tag | split: ' srcset="' | last | split: '"' | first
+    endif
+  -%}
+  {%- if hero_srcset != blank -%}
+    <link
+      rel="preload"
+      as="image"
+      href="{{ hero_src }}"
+      imagesrcset="{{ hero_srcset }}"
+      imagesizes="{{ hero_sizes }}"
+      fetchpriority="high"
+    >
+  {%- endif -%}
+{%- endif -%}

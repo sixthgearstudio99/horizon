@@ -2474,7 +2474,7 @@ html body .sgs-getby__icon {
   white-space: nowrap;
 }
 
-/* ---------- Theme sale price on tagged prints (snippets/sgs-theme-sale.liquid) ----------
+/* ---------- Theme sale price on unframed prints (snippets/sgs-theme-sale.liquid) ----------
    The normal price struck through, the price you pay in Bone, and a Vermilion badge: white, bold,
    19px. The struck price has its own class because .compare-at-price is hidden further up. The cart
    shows Shopify's own discounted prices (.sgs-cart-was), never one worked out here. */

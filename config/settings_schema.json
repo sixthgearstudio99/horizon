@@ -2482,16 +2482,16 @@
       },
       {
         "type": "header",
-        "content": "Sale price on tagged prints"
+        "content": "Sale price on unframed prints"
       },
       {
         "type": "paragraph",
-        "content": "Shows the normal price struck through, the price after the discount and a badge, on product pages (and when the size changes), product cards, search results and the sticky bar. Only on products with the sale tag (Theme settings > SixthGear: cart spend offer, default \"sale eligible\"), never on framed prints or untagged products. Display only: the percentage must match an automatic discount in Shopify that applies to these prints, so what shows here is what checkout charges. The cart and cart drawer always show Shopify's own price. Turn this off when that discount ends."
+        "content": "Shows the normal price struck through, the price after the discount and a badge, on product pages (and when the size changes), product cards, search results and the sticky bar. On every unframed print, never on framed prints. Display only: the percentage must match an automatic discount in Shopify that applies to these prints, so what shows here is what checkout charges. The cart and cart drawer always show Shopify's own price. Turn this off when that discount ends."
       },
       {
         "type": "checkbox",
         "id": "sgs_discount_enabled",
-        "label": "Show sale price on tagged prints",
+        "label": "Show sale price on unframed prints",
         "default": true
       },
       {

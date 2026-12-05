@@ -137,7 +137,7 @@
             {% endif %}
             <span class="sgs-sticky-size">{{ variant_title }}</span>
             {%- if current_variant != blank -%}
-              {%- comment -%} SixthGear: the price you pay, i.e. the discounted price on tagged prints (snippets/sgs-theme-sale.liquid) {%- endcomment -%}
+              {%- comment -%} SixthGear: the price you pay, i.e. the discounted price on unframed prints (snippets/sgs-theme-sale.liquid) {%- endcomment -%}
               {%- capture sticky_pay -%}{% render 'sgs-theme-sale', product_resource: product, variant: current_variant, part: 'price' %}{%- endcapture -%}
               {%- assign sticky_pay = sticky_pay | strip -%}
               {%- if sticky_pay == blank -%}{%- assign sticky_pay = current_variant.price -%}{%- endif -%}

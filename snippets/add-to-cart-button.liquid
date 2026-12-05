@@ -61,7 +61,7 @@
         endcapture
         assign sgs_sale_win = sgs_sale_win | strip
       -%}
-      {%- comment -%} SixthGear: tagged unframed prints show the price after the discount (snippets/sgs-theme-sale.liquid) {%- endcomment -%}
+      {%- comment -%} SixthGear: unframed prints show the price after the discount (snippets/sgs-theme-sale.liquid) {%- endcomment -%}
       {%- capture sgs_pay -%}{%- render 'sgs-theme-sale', product_resource: product, variant: sgs_variant, part: 'price' -%}{%- endcapture -%}
       {%- assign sgs_pay = sgs_pay | strip -%}
       {%- if sgs_pay == blank -%}{%- assign sgs_pay = sgs_variant.price -%}{%- endif -%}

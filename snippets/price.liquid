@@ -62,6 +62,37 @@
     endif
   endif
 
+  # SixthGear: theme-driven sale price (snippets/sgs-theme-sale.liquid). Only tagged, unframed prints,
+  # and never on top of a genuine compare-at price set in Shopify. Raw pence here; formatted below.
+  assign sgs_theme_pct = ''
+  assign sgs_theme_badge = ''
+  assign sgs_was_raw = 0
+  assign sgs_now_raw = 0
+  unless has_volume_pricing or show_compare_price or product_resource == blank
+    capture sgs_theme_pct
+      render 'sgs-theme-sale', product_resource: product_resource
+    endcapture
+    assign sgs_theme_pct = sgs_theme_pct | strip
+    if sgs_theme_pct != blank
+      assign sgs_was_raw = selected_variant.price
+      if is_product_card and product_resource.price_varies
+        assign sgs_was_raw = product_resource.price_min
+      endif
+      capture sgs_now_raw
+        render 'sgs-theme-sale', product_resource: product_resource, part: 'price', amount: sgs_was_raw
+      endcapture
+      assign sgs_now_raw = sgs_now_raw | strip | plus: 0
+      capture sgs_theme_badge
+        render 'sgs-theme-sale', product_resource: product_resource, part: 'badge'
+      endcapture
+      assign sgs_theme_badge = sgs_theme_badge | strip
+      # Nothing sensible to show (zero price, or no saving after rounding): leave the normal price
+      if sgs_was_raw <= 0 or sgs_now_raw >= sgs_was_raw
+        assign sgs_theme_pct = ''
+      endif
+    endif
+  endunless
+
   # Determine if currency code should be shown
   assign use_currency = false
   if product.handle == product_resource.handle
@@ -78,11 +109,15 @@
     assign compare_at_price = compare_at_price | money_with_currency | replace: '.00 ', ' '
     assign price_min = price_min | money_with_currency | replace: '.00 ', ' '
     assign price_max = price_max | money_with_currency | replace: '.00 ', ' '
+    assign sgs_was = sgs_was_raw | money_with_currency | replace: '.00 ', ' '
+    assign sgs_now = sgs_now_raw | money_with_currency | replace: '.00 ', ' '
   else
     assign price = price | money_without_trailing_zeros
     assign compare_at_price = compare_at_price | money_without_trailing_zeros
     assign price_min = price_min | money_without_trailing_zeros
     assign price_max = price_max | money_without_trailing_zeros
+    assign sgs_was = sgs_was_raw | money_without_trailing_zeros
+    assign sgs_now = sgs_now_raw | money_without_trailing_zeros
   endif
 -%}
 
@@ -135,7 +170,40 @@
       endif
     -%}
     {% comment %} Standard pricing display: render only the active branch (regular or sale) {% endcomment %}
-    {% if show_compare_price %}
+    {% if sgs_theme_pct != blank %}
+      {%- comment -%}
+        SixthGear theme sale: the normal price struck through, the price after the discount (which is
+        what Shopify's automatic discount charges) and the badge. Product cards that show a range say
+        "From" before the price you pay.
+      {%- endcomment -%}
+      {%- if is_product_card and product_resource.price_varies -%}
+        {%- assign sgs_now_text = 'content.price_from' | t: price: sgs_now -%}
+      {%- else -%}
+        {%- assign sgs_now_text = sgs_now -%}
+      {%- endif -%}
+      {% if show_sale_price_first %}
+        <span class="price-item__group price sgs-theme-sale__now">
+          <span class="visually-hidden">{{ 'content.price_sale' | t }}&nbsp;</span>
+          <bdi>{{ sgs_now_text }}</bdi>
+        </span>
+        <span class="price-item__group sgs-theme-sale__was">
+          <span class="visually-hidden">{{ 'content.price_regular' | t }}&nbsp;</span>
+          <bdi>{{ sgs_was }}</bdi>
+        </span>
+      {% else %}
+        <span class="price-item__group sgs-theme-sale__was">
+          <span class="visually-hidden">{{ 'content.price_regular' | t }}&nbsp;</span>
+          <bdi>{{ sgs_was }}</bdi>
+        </span>
+        <span class="price-item__group price sgs-theme-sale__now">
+          <span class="visually-hidden">{{ 'content.price_sale' | t }}&nbsp;</span>
+          <bdi>{{ sgs_now_text }}</bdi>
+        </span>
+      {% endif %}
+      {%- if sgs_theme_badge != blank -%}
+        <span class="sgs-sale-badge">{{ sgs_theme_badge }}</span>
+      {%- endif -%}
+    {% elsif show_compare_price %}
       {% if show_sale_price_first %}
         <span class="price-item__group price">
           <span class="visually-hidden">{{ 'content.price_sale' | t }}&nbsp;</span>

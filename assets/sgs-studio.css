@@ -2473,3 +2473,62 @@ html body .sgs-getby__icon {
 .sgs-bw__meta {
   white-space: nowrap;
 }
+
+/* ---------- Theme sale price on tagged prints (snippets/sgs-theme-sale.liquid) ----------
+   The normal price struck through, the price you pay in Bone, and a Vermilion badge: white, bold,
+   19px. The struck price has its own class because .compare-at-price is hidden further up. The cart
+   shows Shopify's own discounted prices (.sgs-cart-was), never one worked out here. */
+.sgs-theme-sale__was {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--sgs-text-2, #B8B0A3);
+  text-decoration-line: line-through;
+  text-decoration-thickness: 1.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sgs-sale-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: var(--sgs-accent, #E8392B);
+  color: #fff;
+  font-family: var(--sgs-font-body, Inter, sans-serif);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+/* Wherever a price block carries the badge, let it wrap onto its own line instead of overflowing */
+[ref='priceContainer']:has(.sgs-sale-badge) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.product-details product-price .sgs-theme-sale__was {
+  order: 2;
+}
+
+.product-details product-price .sgs-sale-badge {
+  order: 3;
+}
+
+/* Custom product cards (home, recommendations) */
+.sgs-card__price-sale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+/* A cart line Shopify has discounted: the real normal price, struck through, beside what is charged */
+.cart-items__unit-price-wrapper .compare-at-price.sgs-cart-was {
+  display: inline !important;
+  margin-inline-start: 6px;
+  font-weight: 400;
+}

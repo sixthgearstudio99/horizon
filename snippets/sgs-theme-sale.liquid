@@ -1,0 +1,66 @@
+{%- doc -%}
+  SixthGear Studios: the theme-driven sale price (Theme settings > SixthGear: offers > Sale price on
+  tagged prints). Display only: Shopify's automatic discount does the real taking-off at checkout, and
+  the percentage here is set to match it.
+
+  A product is in the sale when the setting is on, the percent is 1 to 90, the product carries the sale
+  tag (Theme settings > SixthGear: cart spend offer, default "sale eligible"; any case, "-" or "_" read as
+  spaces) and it is not framed (snippets/sgs-is-framed.liquid). Only the tag counts: no collection
+  fallback, so a product without the tag is never shown reduced. Gift cards never are.
+
+  @param {product} product_resource - The product
+  @param {string} [part] - 'percent' (default): the percent as a number, or nothing when the product is
+    not in the sale. 'price': the amount after the discount, in pence, rounded to the nearest penny
+    (amount in pence, else the variant's price). 'badge': the badge text, e.g. "10% OFF" ({percent} in the setting becomes the
+    percent), or nothing when the product is not in the sale.
+  @param {number} [amount] - Price in pence (part 'price'); defaults to the variant's price
+  @param {variant} [variant] - The variant being shown. A variant that has a genuine compare-at price
+    set in Shopify is left alone (that shows as Shopify's own sale), so the two never stack.
+
+  @example
+  {%- capture sgs_pct -%}{% render 'sgs-theme-sale', product_resource: product %}{%- endcapture -%}
+  {%- capture sgs_now -%}{% render 'sgs-theme-sale', product_resource: product, part: 'price', amount: 2500 %}{%- endcapture -%}
+{%- enddoc -%}
+
+{%- liquid
+  assign part = part | default: 'percent'
+  assign pct = settings.sgs_discount_percent | plus: 0
+  assign in_sale = false
+  assign genuine_compare_at = false
+  if variant != blank and variant.compare_at_price > variant.price
+    assign genuine_compare_at = true
+  endif
+
+  if settings.sgs_discount_enabled and pct >= 1 and pct <= 90 and product_resource != blank and genuine_compare_at == false
+    unless product_resource.gift_card?
+      assign want_tag = settings.sgs_spend_tag | default: 'sale eligible' | downcase | replace: '-', ' ' | replace: '_', ' ' | strip
+      assign item_tags = product_resource.tags | join: '|' | downcase | replace: '-', ' ' | replace: '_', ' ' | split: '|'
+      if want_tag != blank and item_tags contains want_tag
+        capture sgs_framed
+          render 'sgs-is-framed', product_resource: product_resource
+        endcapture
+        unless sgs_framed contains 'true'
+          assign in_sale = true
+        endunless
+      endif
+    endunless
+  endif
+
+  if in_sale
+    case part
+      when 'price'
+        assign remaining = 100 | minus: pct
+        assign base = amount | default: variant.price
+        echo base | times: remaining | divided_by: 100.0 | round
+      when 'badge'
+        assign badge = settings.sgs_discount_badge | strip | default: '{percent}% OFF'
+        # The shipped default text follows the percent slider, so it can never disagree with the price
+        if badge == '10% OFF'
+          assign badge = '{percent}% OFF'
+        endif
+        echo badge | replace: '{percent}', pct | escape
+      else
+        echo pct
+    endcase
+  endif
+-%}

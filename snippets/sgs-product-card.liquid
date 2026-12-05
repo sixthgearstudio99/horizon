@@ -57,6 +57,32 @@
       assign on_sale = true
     endif
 
+    # SixthGear: theme-driven sale price on tagged unframed prints (snippets/sgs-theme-sale.liquid):
+    # struck normal price, price after the discount, badge. Not on top of a genuine compare-at sale.
+    assign sgs_theme_pct = ''
+    assign sgs_theme_badge = ''
+    assign sgs_was_raw = product.price_min
+    assign sgs_now_raw = 0
+    unless on_sale
+      capture sgs_theme_pct
+        render 'sgs-theme-sale', product_resource: product, variant: product.selected_or_first_available_variant
+      endcapture
+      assign sgs_theme_pct = sgs_theme_pct | strip
+      if sgs_theme_pct != blank
+        capture sgs_now_raw
+          render 'sgs-theme-sale', product_resource: product, part: 'price', amount: sgs_was_raw
+        endcapture
+        assign sgs_now_raw = sgs_now_raw | strip | plus: 0
+        capture sgs_theme_badge
+          render 'sgs-theme-sale', product_resource: product, part: 'badge'
+        endcapture
+        assign sgs_theme_badge = sgs_theme_badge | strip
+        if sgs_was_raw <= 0 or sgs_now_raw >= sgs_was_raw
+          assign sgs_theme_pct = ''
+        endif
+      endif
+    endunless
+
     # Car make (small grey label) above the short display name
     capture card_make
       render 'sgs-product-make', product_resource: product
@@ -142,6 +168,24 @@
                 save: true
               %}
             {%- endif -%}
+            {%- if sgs_theme_pct != blank -%}
+              <span class="sgs-card__price-sale">
+                <span class="visually-hidden">{{ 'content.price_regular' | t }}&nbsp;</span>
+                <s class="sgs-theme-sale__was"><bdi>{{ sgs_was_raw | money_without_trailing_zeros }}</bdi></s>
+                <span class="visually-hidden">{{ 'content.price_sale' | t }}&nbsp;</span>
+                <span class="sgs-theme-sale__now">
+                  {%- if product.price_varies -%}
+                    {%- assign sgs_now_text = sgs_now_raw | money_without_trailing_zeros -%}
+                    {{ 'content.price_from' | t: price: sgs_now_text }}
+                  {%- else -%}
+                    {{ sgs_now_raw | money_without_trailing_zeros }}
+                  {%- endif -%}
+                </span>
+                {%- if sgs_theme_badge != blank -%}
+                  <span class="sgs-sale-badge">{{ sgs_theme_badge }}</span>
+                {%- endif -%}
+              </span>
+            {%- else -%}
             <span class="sgs-card__price-normal">
               {%- if product.price_varies -%}
                 {%- assign from_price = product.price_min | money_without_trailing_zeros -%}
@@ -153,6 +197,7 @@
                 <s class="sgs-card__compare">{{ product.compare_at_price | money_without_trailing_zeros }}</s>
               {%- endif -%}
             </span>
+            {%- endif -%}
           </span>
 
         </span>

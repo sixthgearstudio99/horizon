@@ -2479,6 +2479,37 @@
         "id": "sgs_sale4_panel_note",
         "label": "Product page panel: small print",
         "default": "Framed prints aren't part of this offer."
+      },
+      {
+        "type": "header",
+        "content": "Sale price on tagged prints"
+      },
+      {
+        "type": "paragraph",
+        "content": "Shows the normal price struck through, the price after the discount and a badge, on product pages (and when the size changes), product cards, search results and the sticky bar. Only on products with the sale tag (Theme settings > SixthGear: cart spend offer, default \"sale eligible\"), never on framed prints or untagged products. Display only: the percentage must match an automatic discount in Shopify that applies to these prints, so what shows here is what checkout charges. The cart and cart drawer always show Shopify's own price. Turn this off when that discount ends."
+      },
+      {
+        "type": "checkbox",
+        "id": "sgs_discount_enabled",
+        "label": "Show sale price on tagged prints",
+        "default": true
+      },
+      {
+        "type": "range",
+        "id": "sgs_discount_percent",
+        "label": "Discount percent",
+        "min": 1,
+        "max": 90,
+        "step": 1,
+        "unit": "%",
+        "default": 10
+      },
+      {
+        "type": "text",
+        "id": "sgs_discount_badge",
+        "label": "Badge text",
+        "info": "Use {percent} for the discount percent, so the badge follows the slider, e.g. {percent}% OFF. The default text \"10% OFF\" also follows the slider. If you write your own text with a number, keep it the same as the discount percent.",
+        "default": "10% OFF"
       }
     ]
   },

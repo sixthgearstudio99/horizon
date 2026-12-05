@@ -61,12 +61,16 @@
         endcapture
         assign sgs_sale_win = sgs_sale_win | strip
       -%}
+      {%- comment -%} SixthGear: tagged unframed prints show the price after the discount (snippets/sgs-theme-sale.liquid) {%- endcomment -%}
+      {%- capture sgs_pay -%}{%- render 'sgs-theme-sale', product_resource: product, variant: sgs_variant, part: 'price' -%}{%- endcapture -%}
+      {%- assign sgs_pay = sgs_pay | strip -%}
+      {%- if sgs_pay == blank -%}{%- assign sgs_pay = sgs_variant.price -%}{%- endif -%}
       <span class="sgs-atc-price">
         <span aria-hidden="true">&nbsp;—&nbsp;</span>
         {%- if sgs_sale_win != blank -%}
           {%- render 'sgs-sale-price', product_resource: product, window: sgs_sale_win, amount: sgs_variant.price, part: 'now' -%}
         {%- endif -%}
-        <span class="sgs-atc-price__normal">{{ sgs_variant.price | money_without_trailing_zeros }}</span>
+        <span class="sgs-atc-price__normal">{{ sgs_pay | money_without_trailing_zeros }}</span>
       </span>
     {%- endif -%}
     {% comment %} checkmark burst markup {% endcomment %}

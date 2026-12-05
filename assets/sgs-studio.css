@@ -2128,6 +2128,12 @@ html body .sgs-getby__returns {
   color: var(--sgs-text-2, #B8B0A3);
 }
 
+/* The Christmas gift line sits on its own line under the returns line, a touch brighter */
+html body .sgs-getby__gift {
+  margin-top: 2px;
+  color: var(--sgs-text, #EFE7DA);
+}
+
 /* Sticky add-to-cart bar: the size and price in full ("12×18 in · £25"); the separate price is
    left out because it is in that line. On phones the title makes room for it. */
 .sticky-add-to-cart__bar .sticky-add-to-cart__price {

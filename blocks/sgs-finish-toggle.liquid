@@ -156,7 +156,9 @@
     {%- if bs.show_prices -%}
       <span class="sgs-finish__price">{{ from_word | escape }} <span class="sgs-tile-price">
         {%- if sgs_sale_win != blank -%}{% render 'sgs-sale-price', product_resource: unframed_product, window: sgs_sale_win, amount: unframed_product.price_min, part: 'now' %}{%- endif -%}
-        <span class="sgs-tile-price__normal">{{ unframed_product.price_min | money_without_trailing_zeros }}</span>
+        {%- comment -%} The price the headline shows: after the discount on unframed prints (snippets/sgs-theme-sale.liquid) {%- endcomment -%}
+        {%- capture sgs_finish_pay -%}{% render 'sgs-pay-price', product_resource: unframed_product, amount: unframed_product.price_min, sale_win: sgs_sale_win %}{%- endcapture -%}
+        <span class="sgs-tile-price__normal">{{ sgs_finish_pay | money_without_trailing_zeros }}</span>
       </span></span>
     {%- endif -%}
   {%- endcapture -%}

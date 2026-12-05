@@ -44,23 +44,22 @@
     </p>
     {%- render 'sgs-xmas-line', class: 'sgs-getby__xmas' -%}
     {%- comment -%}
-      Returns in one line: "14-day returns · Christmas gifts returnable until 31 Jan". Both parts are
-      wording from Theme settings > SixthGear: Christmas > Returns; the Christmas part shows only
-      while its switch is on (switch it off on 1 Feb).
+      Returns, then the Christmas gift line on its own line under it: "14-day returns", then "Buying for
+      him? Christmas gifts returnable until 31 Jan." Both are wording from Theme settings > SixthGear:
+      Christmas > Returns; the gift line shows only while its switch is on (switch it off on 1 Feb).
     {%- endcomment -%}
     {%- liquid
       assign returns_line = settings.sgs_returns_text | strip
-      assign xmas_returns = settings.sgs_xmas_returns_text | strip
-      if settings.sgs_xmas_returns_enabled and xmas_returns != blank
-        if returns_line != blank
-          assign returns_line = returns_line | append: ' · ' | append: xmas_returns
-        else
-          assign returns_line = xmas_returns
-        endif
-      endif
+      assign gift_returns = settings.sgs_xmas_returns_text | strip
+      unless settings.sgs_xmas_returns_enabled
+        assign gift_returns = ''
+      endunless
     -%}
     {%- if returns_line != blank -%}
       <span class="sgs-getby__returns">{{ returns_line | escape }}</span>
+    {%- endif -%}
+    {%- if gift_returns != blank -%}
+      <span class="sgs-getby__returns sgs-getby__gift">{{ gift_returns | escape }}</span>
     {%- endif -%}
   </div>
 {%- endif -%}

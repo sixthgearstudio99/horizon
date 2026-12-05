@@ -1,0 +1,187 @@
+{%- doc -%}
+  SixthGear Studios: "Why SixthGear", three short points with simple line icons, under the trust row
+  on product pages. Heading and all text from Theme settings > SixthGear: product page argument. On an
+  unframed print that has a framed version, the third point links to it (the same page as the Framed
+  finish button, kept on the chosen size). Not on gift cards.
+{%- enddoc -%}
+
+{%- liquid
+  assign p = closest.product
+  assign show = settings.sgs_why_enabled
+  if p == blank or p.gift_card?
+    assign show = false
+  endif
+  assign t1 = settings.sgs_why_1_title | strip
+  assign t2 = settings.sgs_why_2_title | strip
+  assign t3 = settings.sgs_why_3_title | strip
+  if t1 == blank and t2 == blank and t3 == blank
+    assign show = false
+  endif
+
+  # Point 3 links to the framed version from an unframed print (custom.framed_version, like the Finish button)
+  capture sgs_framed
+    render 'sgs-is-framed', product_resource: p
+  endcapture
+  assign framed_href = ''
+  unless sgs_framed contains 'true'
+    assign framed_ref = p.metafields.custom.framed_version.value
+    if framed_ref != blank and framed_ref.url != blank and framed_ref.id != p.id
+      assign framed_href = framed_ref.url
+    endif
+  endunless
+  assign heading = settings.sgs_why_heading | strip
+-%}
+
+{%- if show -%}
+  <section class="sgs-why" aria-labelledby="SgsWhy-{{ block.id }}" {{ block.shopify_attributes }}>
+    {%- if heading != blank -%}
+      <h2 class="sgs-why__heading sgs-label" id="SgsWhy-{{ block.id }}">{{ heading | escape }}</h2>
+    {%- else -%}
+      <h2 class="visually-hidden" id="SgsWhy-{{ block.id }}">Why SixthGear</h2>
+    {%- endif -%}
+    <ul class="sgs-why__list" role="list">
+      {%- for i in (1..3) -%}
+        {%- liquid
+          assign title_key = 'sgs_why_' | append: i | append: '_title'
+          assign text_key = 'sgs_why_' | append: i | append: '_text'
+          assign title = settings[title_key] | strip
+          assign text = settings[text_key] | strip
+        -%}
+        {%- if title != blank -%}
+          <li class="sgs-why__item">
+            {%- case i -%}
+              {%- when 1 -%}
+                {%- comment -%} Pencil and ruler: designed {%- endcomment -%}
+                <svg class="sgs-why__icon" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.5L16.5 4a2 2 0 013 3L8 18.5 4 20z"/><path d="M14.5 6l3.5 3.5"/><path d="M13 20h7"/></svg>
+              {%- when 2 -%}
+                {%- comment -%} Picture on a wall: made for a real wall {%- endcomment -%}
+                <svg class="sgs-why__icon" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="1"/><path d="M3 14l5-4 4 3 3-2 6 4"/><path d="M8 21h8"/></svg>
+              {%- else -%}
+                {%- comment -%} Frame hanging on a nail: framed and ready to hang {%- endcomment -%}
+                <svg class="sgs-why__icon" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5v3"/><path d="M12 5.5l-6 4.5M12 5.5l6 4.5"/><rect x="4" y="10" width="16" height="11" rx="1"/><rect x="7" y="13" width="10" height="5" rx=".5"/></svg>
+            {%- endcase -%}
+            <span class="sgs-why__copy">
+              {%- if i == 3 and framed_href != blank -%}
+                <a class="sgs-why__title sgs-why__link" href="{{ framed_href }}" data-sgs-why-link>{{ title | escape }}</a>
+              {%- else -%}
+                <span class="sgs-why__title">{{ title | escape }}</span>
+              {%- endif -%}
+              {%- if text != blank -%}
+                <span class="sgs-why__text">{{ text | escape }}</span>
+              {%- endif -%}
+            </span>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+    {%- if framed_href != blank -%}
+      <script>
+        (function () {
+          // Same page as the Framed finish button, so it keeps the size chosen above
+          var link = document.currentScript.parentElement.querySelector('[data-sgs-why-link]');
+          if (!link) return;
+          var sync = function () {
+            var pill = document.querySelector('[data-sgs-finish-link]');
+            if (pill && pill.href) link.href = pill.href;
+          };
+          ['pointerdown', 'focus', 'click'].forEach(function (ev) { link.addEventListener(ev, sync); });
+        })();
+      </script>
+    {%- endif -%}
+  </section>
+{%- elsif request.design_mode -%}
+  <p class="sgs-why sgs-why--editor" {{ block.shopify_attributes }}>Why SixthGear: switched off or empty in Theme settings > SixthGear: product page argument.</p>
+{%- endif -%}
+
+{% stylesheet %}
+  .sgs-why {
+    width: 100%;
+    padding-top: 18px;
+    border-top: 1px solid var(--sgs-line, #164A3A);
+  }
+
+  .sgs-why__heading {
+    margin: 0 0 14px;
+    color: var(--sgs-text-2, #B8B0A3);
+  }
+
+  .sgs-why__list {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sgs-why__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .sgs-why__icon {
+    flex-shrink: 0;
+    margin-top: 1px;
+    color: var(--sgs-text, #EFE7DA);
+  }
+
+  .sgs-why__copy {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .sgs-why__title {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--sgs-text, #EFE7DA);
+  }
+
+  .sgs-why__text {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--sgs-text-2, #B8B0A3);
+  }
+
+  .sgs-why__link {
+    justify-self: start;
+    text-decoration: underline;
+    text-decoration-color: rgb(var(--sgs-text-rgb, 239 231 218) / 0.35);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.3s ease;
+  }
+
+  .sgs-why__link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .sgs-why__link:focus-visible {
+    outline: 1px solid var(--sgs-text, #EFE7DA);
+    outline-offset: 3px;
+  }
+
+  .sgs-why--editor {
+    font-size: 12px;
+    color: var(--sgs-text-2, #B8B0A3);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Why SixthGear",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Heading and the three points are in Theme settings > SixthGear: product page argument."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Why SixthGear"
+    }
+  ]
+}
+{% endschema %}

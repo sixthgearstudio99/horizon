@@ -79,6 +79,14 @@
     endif
   -%}
   <h1 class="sgs-pdp-header__title">{{ display_title | escape }}</h1>
+  {%- comment -%}
+    The argument line: one short sentence in small type under the title (Theme settings > SixthGear:
+    product page argument). Plain text, not a banner.
+  {%- endcomment -%}
+  {%- assign sgs_argument = settings.sgs_argument_text | strip -%}
+  {%- if settings.sgs_argument_enabled and sgs_argument != blank and product_resource.gift_card? == false -%}
+    <p class="sgs-pdp-header__argument">{{ sgs_argument | escape }}</p>
+  {%- endif -%}
   {%- liquid
     # Line under the title, e.g. "Lineage · SixthGear Studios": [collection] is the print's first
     # style collection; with none, that part is left out
@@ -137,6 +145,19 @@
     line-height: 1.04;
     letter-spacing: 0.01em;
     text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  /* The argument line: small Bone type on the green, not a banner */
+  .sgs-pdp-header__argument {
+    margin: 10px 0 0;
+    max-width: 40ch;
+    font-family: var(--sgs-font-body, Inter, sans-serif);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.45;
+    letter-spacing: 0.005em;
+    color: var(--sgs-text, #EFE7DA);
     text-wrap: balance;
   }
 

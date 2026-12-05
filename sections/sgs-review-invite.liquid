@@ -1,0 +1,124 @@
+{%- comment -%}
+  SixthGear Studios: one line under the review summary on product pages, inviting real customers to
+  send a photo of the print on their wall: "Bought one? Send us a photo of it on your wall." The words
+  in [square brackets] link to Judge.me's Write a review form (which has a picture upload field), set in
+  Theme settings > SixthGear: reviews. Nothing is made up and no review is shown here.
+
+  Shown only where the review summary is: on a print that already has reviews of its own, once the
+  store has the number of reviews set for the review sections (snippets/sgs-reviews-gate.liquid).
+{%- endcomment -%}
+
+{%- liquid
+  assign text = settings.sgs_review_invite_text | strip
+  assign jm = shop.metafields.judgeme
+  assign store_count = jm.all_reviews_count.value | default: jm.all_reviews_count | plus: 0
+  assign min = settings.sgs_reviews_min | default: 5 | plus: 0
+  assign product_count = 0
+  if product != blank
+    capture product_count
+      render 'sgs-product-review-count', product_resource: product
+    endcapture
+    assign product_count = product_count | strip | plus: 0
+  endif
+  assign show = false
+  if text != blank and product_count > 0 and store_count >= min
+    assign show = true
+  endif
+  assign parts = text | split: '['
+  assign before = parts.first
+  assign link_text = ''
+  assign after = ''
+  if parts.size > 1
+    assign rest = parts[1] | split: ']'
+    assign link_text = rest.first
+    assign after = rest | slice: 1, 99 | join: ']'
+  else
+    assign before = ''
+    assign link_text = text
+  endif
+-%}
+
+{%- if show -%}
+  <div class="sgs-review-invite page-width">
+    <p class="sgs-review-invite__text">
+      {{- before | escape -}}
+      <a class="sgs-review-invite__link" href="#judgeme_product_reviews" data-sgs-write-review>{{ link_text | escape }}</a>
+      {{- after | escape -}}
+    </p>
+  </div>
+  <script>
+    (function () {
+      var link = document.currentScript.previousElementSibling.querySelector('[data-sgs-write-review]');
+      if (!link) return;
+      link.addEventListener('click', function (event) {
+        // Opens Judge.me's own Write a review form (it has the photo upload). If the widget
+        // hasn't loaded, the link still jumps to the reviews.
+        var widget = document.getElementById('judgeme_product_reviews');
+        var button = widget && widget.querySelector('.jdgm-write-rev-link');
+        if (!button) return;
+        event.preventDefault();
+        widget.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        window.setTimeout(function () { button.click(); }, 350);
+      });
+    })();
+  </script>
+{%- elsif request.design_mode -%}
+  <p class="sgs-review-invite__editor page-width">Photo invitation: shown under the review summary on prints that have reviews (Theme settings > SixthGear: reviews).</p>
+{%- endif -%}
+
+{% stylesheet %}
+  .sgs-review-invite {
+    padding-block: 4px 20px;
+    text-align: center;
+  }
+
+  .sgs-review-invite__text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--sgs-text, #EFE7DA);
+    text-wrap: balance;
+  }
+
+  .sgs-review-invite__link {
+    display: inline-block;
+    min-height: 24px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: rgb(var(--sgs-text-rgb, 239 231 218) / 0.4);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.3s ease;
+  }
+
+  .sgs-review-invite__link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .sgs-review-invite__link:focus-visible {
+    outline: 1px solid var(--sgs-text, #EFE7DA);
+    outline-offset: 3px;
+  }
+
+  .sgs-review-invite__editor {
+    font-size: 12px;
+    color: var(--sgs-text-2, #B8B0A3);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Review photo invite",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "The wording is in Theme settings > SixthGear: reviews."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Review photo invite"
+    }
+  ]
+}
+{% endschema %}

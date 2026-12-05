@@ -374,6 +374,11 @@
               },
               "blocks": {}
             },
+            "sgs_why": {
+              "type": "sgs-why",
+              "settings": {},
+              "blocks": {}
+            },
             "sgs_maker_line": {
               "type": "sgs-maker-line",
               "settings": {},
@@ -610,8 +615,8 @@
                   "type": "_sgs-pdp-faq-item",
                   "settings": {
                     "question": "Is the frame included?",
-                    "answer": "Unframed prints are print only, rolled in a tube. Framed options arrive ready to hang.",
-                    "answer_framed": "",
+                    "answer": "Unframed prints arrive rolled in a protective tube, ready for your own frame. Want it done for you? Choose [Framed] and it arrives ready to hang.",
+                    "answer_framed": "Yes. Framed prints arrive in a black wooden frame with a clear Perspex front, ready to hang.",
                     "answer_unframed": "",
                     "answer_unframed_no_version": "",
                     "answer_custom": "",
@@ -701,6 +706,7 @@
             "sgs_personalise",
             "sgs_payment_row",
             "sgs_delivery_line",
+            "sgs_why",
             "sgs_maker_line",
             "sgs_featured_review",
             "sgs_key_specs",
@@ -869,6 +875,10 @@
         "padding-block-start": 48,
         "padding-block-end": 48
       }
+    },
+    "sgs_review_invite": {
+      "type": "sgs-review-invite",
+      "settings": {}
     },
     "sgs_wall_videos": {
       "type": "sgs-proof",
@@ -1164,6 +1174,7 @@
     "sgs_benefit_3",
     "sgs_reviews_anchor",
     "sgs_reviews_carousel",
+    "sgs_review_invite",
     "sgs_wall_videos",
     "sgs_arrival",
     "sgs_proof",

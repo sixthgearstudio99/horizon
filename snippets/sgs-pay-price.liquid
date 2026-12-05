@@ -1,0 +1,26 @@
+{%- doc -%}
+  SixthGear Studios: the price a size or finish button shows, in pence: the price after the discount on
+  an unframed print (snippets/sgs-theme-sale.liquid), so it matches the headline, the sticky bar and
+  checkout; the variant's own price on framed prints, while an offer window is open (that shows its own
+  sale price) and wherever there is no discount.
+
+  @param {product} product_resource - The product
+  @param {variant} [variant] - The variant the button stands for
+  @param {number} [amount] - Price in pence when there is no single variant (a "from" price)
+  @param {string} [sale_win] - The open offer window, if any (snippets/sgs-sale-window)
+
+  @example
+  {%- capture pay -%}{% render 'sgs-pay-price', product_resource: product, variant: tile_variant, sale_win: sgs_sale_win %}{%- endcapture -%}
+{%- enddoc -%}
+
+{%- liquid
+  assign list_price = amount | default: variant.price
+  assign pay = ''
+  if sale_win == blank
+    capture pay
+      render 'sgs-theme-sale', product_resource: product_resource, variant: variant, part: 'price', amount: list_price
+    endcapture
+    assign pay = pay | strip
+  endif
+  echo pay | default: list_price
+-%}

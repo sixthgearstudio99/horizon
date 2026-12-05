@@ -3206,6 +3206,13 @@
         "label": "Product review widget section (section ID)",
         "default": "17937299023bbff9d5",
         "info": "Hidden on products that have no reviews of their own."
+      },
+      {
+        "type": "text",
+        "id": "sgs_review_invite_text",
+        "label": "Photo invitation under the review summary",
+        "default": "Bought one? [Send us a photo of it on your wall.]",
+        "info": "The words in [square brackets] link to the Write a review form (Judge.me), where customers can add a photo. Shown only on prints that already have reviews. Leave empty to hide."
       }
     ]
   },
@@ -3238,7 +3245,7 @@
         "id": "sgs_returns_text",
         "label": "Returns line by Add to cart",
         "default": "14-day returns",
-        "info": "Shown under the delivery date. The Christmas wording below is added after it while its switch is on."
+        "info": "Shown under the delivery date. The Christmas gift line below sits on the line after it while its switch is on."
       },
       {
         "type": "checkbox",
@@ -3251,7 +3258,8 @@
         "type": "text",
         "id": "sgs_xmas_returns_text",
         "label": "Christmas returns wording",
-        "default": "Christmas gifts returnable until 31 Jan"
+        "default": "Buying for him? Christmas gifts returnable until 31 Jan.",
+        "info": "Shown on its own line under the returns line."
       }
     ]
   },
@@ -3297,6 +3305,83 @@
         "label": "Collections that list framed prints",
         "default": "framed-prints",
         "info": "Collection handles, separated by commas. Framed prints (tag framed) are left out of every other listing; these collections, and any with \"framed\" in the handle (not \"unframed\"), show them."
+      }
+    ]
+  },
+  {
+    "name": "SixthGear: product page argument",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Argument line (under the product title)"
+      },
+      {
+        "type": "checkbox",
+        "id": "sgs_argument_enabled",
+        "label": "Show the argument line",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "sgs_argument_text",
+        "label": "Line",
+        "default": "Car art made by car people, not print shops.",
+        "info": "One short sentence in small type under the title. Leave empty to hide."
+      },
+      {
+        "type": "header",
+        "content": "Why SixthGear (under the trust row)"
+      },
+      {
+        "type": "checkbox",
+        "id": "sgs_why_enabled",
+        "label": "Show the Why SixthGear block",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "sgs_why_heading",
+        "label": "Heading",
+        "default": "Why SixthGear",
+        "info": "Leave empty to show the three points without a heading."
+      },
+      {
+        "type": "text",
+        "id": "sgs_why_1_title",
+        "label": "Point 1: title",
+        "default": "Designed by a car guy in Bristol"
+      },
+      {
+        "type": "text",
+        "id": "sgs_why_1_text",
+        "label": "Point 1: text",
+        "default": "Every car checked for the right lines, wheels and details."
+      },
+      {
+        "type": "text",
+        "id": "sgs_why_2_title",
+        "label": "Point 2: title",
+        "default": "Made for a real wall"
+      },
+      {
+        "type": "text",
+        "id": "sgs_why_2_text",
+        "label": "Point 2: text",
+        "default": "Sizes up to 24x36 in, shot like a film still.",
+        "info": "Shown on every print, so keep it true for all of them."
+      },
+      {
+        "type": "text",
+        "id": "sgs_why_3_title",
+        "label": "Point 3: title",
+        "default": "Framed and ready to hang",
+        "info": "On unframed prints that have a framed version, this point links to it (the same page as the Framed finish button)."
+      },
+      {
+        "type": "text",
+        "id": "sgs_why_3_text",
+        "label": "Point 3: text",
+        "default": "No frame hunting. Hang it the day it arrives."
       }
     ]
   },

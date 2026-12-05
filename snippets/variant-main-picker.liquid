@@ -328,9 +328,14 @@
                       endcapture
                       assign sgs_captions = sgs_captions | append: sgs_caption_one
                     -%}
+                    {%- comment -%}
+                      The pill shows the price the headline shows: on unframed prints the price after the
+                      discount (snippets/sgs-theme-sale.liquid), else the variant's own price.
+                    {%- endcomment -%}
+                    {%- capture sgs_pill_pay -%}{% render 'sgs-pay-price', product_resource: product_resource, variant: tile_variant, sale_win: sgs_sale_win %}{%- endcapture -%}
                     <span class="variant-option__button-label__text sgs-pill" data-key="variant-option-text">
                       <span class="sgs-pill__in">{{ pill_text }}</span>
-                      <span class="sgs-pill__price">{{ tile_variant.price | money_without_trailing_zeros }}</span>
+                      <span class="sgs-pill__price">{{ sgs_pill_pay | money_without_trailing_zeros }}</span>
                     </span>
                     {%- if sgs_popular != blank and value_lower == sgs_popular -%}
                       {%- comment -%} Sits on the pill's top edge, so it adds no height {%- endcomment -%}
@@ -348,6 +353,7 @@
                   </span>
                   {%- endif -%}
                   {%- if show_tile_price and tile_variant != blank and sgs_pills == false -%}
+                    {%- capture sgs_tile_pay -%}{% render 'sgs-pay-price', product_resource: product_resource, variant: tile_variant, sale_win: sgs_sale_win %}{%- endcapture -%}
                     <span class="sgs-tile-price" aria-hidden="true">
                       {%- if sgs_sale_win != blank -%}
                         {% render 'sgs-sale-price',
@@ -356,7 +362,7 @@
                           amount: tile_variant.price
                         %}
                       {%- endif -%}
-                      <span class="sgs-tile-price__normal">{{ tile_variant.price | money_without_trailing_zeros }}</span>
+                      <span class="sgs-tile-price__normal">{{ sgs_tile_pay | money_without_trailing_zeros }}</span>
                     </span>
                   {%- endif -%}
                 {% endif %}
@@ -448,6 +454,10 @@
                       assign option_variant = product_option_value.variant
                       if show_option_price and option_variant != blank
                         assign option_price = option_variant.price | money_without_trailing_zeros
+                        capture sgs_opt_pay
+                          render 'sgs-pay-price', product_resource: product_resource, variant: option_variant, sale_win: sgs_sale_win
+                        endcapture
+                        assign option_price = sgs_opt_pay | money_without_trailing_zeros
                         if sgs_sale_win != blank
                           capture sale_now
                             render 'sgs-sale-price', product_resource: product_resource, window: sgs_sale_win, amount: option_variant.price, part: 'now'

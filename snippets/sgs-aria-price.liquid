@@ -1,6 +1,7 @@
 {%- doc -%}
   SixthGear Studios: the price read out for a size button in the variant picker: the variant's
-  price, or "sale price, was price" for a size pill while an offer window gives a reduced price.
+  price, or "sale price, was price" while an offer window, or the discount on unframed prints
+  (snippets/sgs-pay-price.liquid), gives a reduced price.
   Outputs nothing when there is no variant.
 
   @param {product} product_resource - The product
@@ -23,6 +24,14 @@
       if aria_sale != blank
         assign aria_price = aria_sale | append: ', was ' | append: aria_price
       endif
+    endif
+    capture aria_pay
+      render 'sgs-pay-price', product_resource: product_resource, variant: variant, sale_win: sale_win
+    endcapture
+    assign aria_pay = aria_pay | strip | plus: 0
+    if aria_pay != variant.price
+      assign aria_list = variant.price | money_without_trailing_zeros
+      assign aria_price = aria_pay | money_without_trailing_zeros | append: ', was ' | append: aria_list
     endif
     echo aria_price
   endif

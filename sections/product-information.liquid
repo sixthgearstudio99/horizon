@@ -141,7 +141,7 @@
               {%- capture sticky_pay -%}{% render 'sgs-theme-sale', product_resource: product, variant: current_variant, part: 'price' %}{%- endcapture -%}
               {%- assign sticky_pay = sticky_pay | strip -%}
               {%- if sticky_pay == blank -%}{%- assign sticky_pay = current_variant.price -%}{%- endif -%}
-              <span class="sgs-sticky-price"> · {{ sticky_pay | money_without_trailing_zeros }}</span>
+              <span class="sgs-sticky-price"><span class="sgs-sticky-sep" aria-hidden="true"> · </span>{{ sticky_pay | money_without_trailing_zeros }}</span>
             {%- endif -%}
           {% endunless %}
         </div>

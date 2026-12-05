@@ -147,6 +147,9 @@
 
   .sgs-why__link {
     justify-self: start;
+    /* 44px to tap, without adding height to the list */
+    padding-block: 12px;
+    margin-block: -12px;
     text-decoration: underline;
     text-decoration-color: rgb(var(--sgs-text-rgb, 239 231 218) / 0.35);
     text-underline-offset: 3px;
@@ -165,6 +168,12 @@
   .sgs-why--editor {
     font-size: 12px;
     color: var(--sgs-text-2, #B8B0A3);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sgs-why__link {
+      transition: none;
+    }
   }
 {% endstylesheet %}
 

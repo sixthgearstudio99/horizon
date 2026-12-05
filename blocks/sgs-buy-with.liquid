@@ -146,7 +146,11 @@
     endcapture
     assign size_label = size_label | strip | split: ' / ' | first | replace: ' × ', '×' | strip
     assign short_name = pick.title | split: ' – ' | first | split: ',' | first | remove: ' Poster' | replace: 'Mclaren', 'McLaren' | strip
-    assign price = pick_variant.price | money_without_trailing_zeros
+    # The price Shopify takes at checkout: after the discount on an unframed print (snippets/sgs-pay-price.liquid)
+    capture pay_pence
+      render 'sgs-pay-price', product_resource: pick, variant: pick_variant
+    endcapture
+    assign price = pay_pence | strip | money_without_trailing_zeros
     assign img = pick_variant.featured_image | default: pick.featured_image
     capture img_alt
       render 'sgs-image-alt', title: pick.title, alt: img.alt, position: 1, total: 1

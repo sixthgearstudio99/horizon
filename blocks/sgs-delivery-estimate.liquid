@@ -3,18 +3,6 @@
   assign bs = block.settings
   assign uid = 'SgsDelivery-' | append: block.id
 
-  # The Christmas message links its [bracketed] words to the gift card, but only if that product exists
-  assign gift_card = nil
-  if bs.gift_card_handle != blank
-    assign gift_card_product = all_products[bs.gift_card_handle]
-    if gift_card_product.id != blank
-      assign gift_card = gift_card_product
-    endif
-  endif
-
-  # Gift line under the estimate. Custom posters take longer to make, so they get their own line and date.
-  assign gift_line = bs.christmas_line
-  assign gift_line_until = bs.christmas_line_until | strip
   # Custom prints: tagged "custom", listed below, or the framed/unframed version of one
   capture sgs_custom
     render 'sgs-is-custom', product_resource: closest.product, handles: bs.custom_handles
@@ -22,24 +10,6 @@
   assign is_custom = false
   if sgs_custom contains 'true'
     assign is_custom = true
-  endif
-  if is_custom
-    if bs.custom_line != blank
-      assign gift_line = bs.custom_line
-    endif
-    if bs.custom_line_until != blank
-      assign gift_line_until = bs.custom_line_until | strip
-    endif
-  endif
-
-  assign christmas_parts = bs.christmas_message | split: '['
-  assign christmas_before = christmas_parts.first
-  assign christmas_link_text = ''
-  assign christmas_after = ''
-  if christmas_parts.size > 1
-    assign christmas_rest = christmas_parts[1] | split: ']'
-    assign christmas_link_text = christmas_rest.first
-    assign christmas_after = christmas_rest | slice: 1, 99 | join: ']'
   endif
 
   # Delivery window, worked out here so the dates are always in the page: earliest = shortest
@@ -98,29 +68,6 @@
     assign range_text = last_text
   endif
 
-  # Christmas: after the last delivery date the estimate gives way to the gift card message
-  assign today_mmdd = 'now' | date: '%m-%d'
-  assign christmas_from = bs.christmas_from | default: '12-10'
-  # Theme settings > SixthGear: Christmas > Last order date, when set: the swap starts the day after it
-  assign xmas_last = settings.sgs_xmas_last_order | strip
-  if xmas_last.size == 10
-    assign christmas_from = xmas_last | append: ' 12:00' | date: '%s' | plus: 86400 | date: '%m-%d'
-  endif
-  assign christmas_to = bs.christmas_to | default: '12-24'
-  assign in_christmas = false
-  if today_mmdd >= christmas_from and today_mmdd <= christmas_to
-    assign in_christmas = true
-  endif
-  # Seasonal line only inside its window: from "Show gift line from" (if set) to its last day
-  assign gift_line_from = bs.christmas_line_from | strip
-  assign show_gift_line = false
-  if gift_line_until != blank and today_ymd <= gift_line_until
-    assign show_gift_line = true
-  endif
-  if gift_line_from != blank and today_ymd < gift_line_from
-    assign show_gift_line = false
-  endif
-
   # "Line" layout: one short line under the price, e.g. "Free UK delivery · Arrives by Fri 20 Nov ·
   # 14-day returns". Custom posters are made to order and can't be returned, so they get their own text.
   assign is_line = false
@@ -135,36 +82,24 @@
 -%}
 
 {%- comment -%}
-  The estimate itself (hooks data-standard / data-christmas / data-range for the visitor's-date
-  update below), shared by the details and trust layouts
+  The estimate itself (hook data-range for the visitor's-date update below), shared by the details and trust layouts
 {%- endcomment -%}
 {%- capture estimate_html -%}
         {%- if custom_estimate != blank -%}
           {%- assign estimate_parts = custom_estimate | escape | split: '[range]' -%}
-          <span data-standard{% if in_christmas %} hidden{% endif %}>
+          <span data-standard>
             {{- estimate_parts[0] -}}
             {%- if custom_estimate contains '[range]' -%}<strong data-range>{{ range_text }}</strong>{%- endif -%}
             {{- estimate_parts[1] -}}
           </span>
         {%- elsif bs.details_estimate_text != blank -%}
           {%- comment -%} "Order today, arrives between Tue 1 Dec and Fri 11 Dec", kept current in the browser {%- endcomment -%}
-          <span data-standard{% if in_christmas %} hidden{% endif %}>
+          <span data-standard>
             {%- render 'sgs-delivery-dates', min_days: min_days, max_days: max_days, holidays: holidays, text: bs.details_estimate_text -%}
           </span>
         {%- else -%}
-          <span data-standard{% if in_christmas %} hidden{% endif %}>{{ bs.details_estimate_label | escape }} <strong data-range>{{ range_text }}</strong></span>
+          <span data-standard>{{ bs.details_estimate_label | escape }} <strong data-range>{{ range_text }}</strong></span>
         {%- endif -%}
-        <span data-christmas{% unless in_christmas %} hidden{% endunless %}>
-          {{- christmas_before | escape -}}
-          {%- if christmas_link_text != blank -%}
-            {%- if gift_card -%}<a href="{{ gift_card.url }}">{{ christmas_link_text | escape }}</a>{%- else -%}{{ christmas_link_text | escape }}{%- endif -%}
-          {%- endif -%}
-          {{- christmas_after | escape -}}
-        </span>
-        {%- if gift_line != blank -%}
-          <span class="sgs-dinfo__gift" id="{{ uid }}-xmas"{% unless show_gift_line %} hidden{% endunless %}>{{ gift_line | escape }}</span>
-        {%- endif -%}
-        {%- unless is_custom -%}{%- render 'sgs-xmas-line', class: 'sgs-dinfo__gift sgs-dinfo__xmasdate' -%}{%- endunless -%}
 {%- endcapture -%}
 
 {%- unless closest.product.gift_card? -%}
@@ -211,7 +146,7 @@
 {%- elsif bs.layout == 'details' -%}
 {%- comment -%}
   Details layout: quiet rows after Add to cart. The estimate row keeps the same markup hooks
-  (data-standard / data-christmas / data-range) so the visitor's-date update below still runs.
+  (data-standard / data-range) so the visitor's-date update below still runs.
 {%- endcomment -%}
 <div class="sgs-dinfo" id="{{ uid }}" {{ block.shopify_attributes }}>
   {%- if bs.wyg_heading != blank -%}
@@ -252,7 +187,7 @@
   <svg class="sgs-delivery__icon" aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><path d="M1.5 5.5h10v8h-10zM11.5 8.5h3.6l2.4 2.6v2.4h-6z"/><circle cx="5" cy="14.5" r="1.6" fill="var(--color-background, #0F372B)"/><circle cx="14.5" cy="14.5" r="1.6" fill="var(--color-background, #0F372B)"/></svg>
 
   <div class="sgs-delivery__body">
-  <p class="sgs-delivery__text" data-standard{% if in_christmas %} hidden{% endif %}>
+  <p class="sgs-delivery__text" data-standard>
     {%- if custom_estimate != blank -%}
       {%- assign estimate_parts = custom_estimate | escape | split: '[range]' -%}
       {{- estimate_parts[0] -}}
@@ -263,21 +198,6 @@
     {%- endif -%}
   </p>
 
-  <p class="sgs-delivery__text" data-christmas{% unless in_christmas %} hidden{% endunless %}>
-    {{- christmas_before | escape -}}
-    {%- if christmas_link_text != blank -%}
-      {%- if gift_card -%}
-        <a href="{{ gift_card.url }}">{{ christmas_link_text | escape }}</a>
-      {%- else -%}
-        {{- christmas_link_text | escape -}}
-      {%- endif -%}
-    {%- endif -%}
-    {{- christmas_after | escape -}}
-  </p>
-  {%- if gift_line != blank -%}
-    <p class="sgs-delivery__xmas" id="{{ uid }}-xmas"{% unless show_gift_line %} hidden{% endunless %}>{{ gift_line | escape }}</p>
-  {%- endif -%}
-  {%- unless is_custom -%}<p class="sgs-delivery__xmas sgs-delivery__xmasdate">{%- render 'sgs-xmas-line', class: 'sgs-xmas-line' -%}</p>{%- endunless -%}
   {%- if bs.footnote != blank -%}
     <p class="sgs-delivery__foot">{{ bs.footnote | escape }}</p>
   {%- endif -%}
@@ -299,14 +219,11 @@
       var minDays = {{ min_days }};
       var maxDays = {{ max_days }};
       var holidays = {{ holidays | json }};
-      var start = {{ christmas_from | json }};
-      var end = {{ christmas_to | json }};
 
       var parts = {};
       new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' })
         .formatToParts(new Date()).forEach(function (p) { parts[p.type] = p.value; });
       var ymd = parts.year + '-' + parts.month + '-' + parts.day;
-      var mmdd = parts.month + '-' + parts.day;
       // Midday UTC on the UK date: whole-day steps from here never change the calendar date
       var today = new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day, 12));
       var iso = function (d) { return d.toISOString().slice(0, 10); };
@@ -325,25 +242,11 @@
       var dayText = function (d) { return fmt(d, { weekday: 'short' }) + ' ' + d.getUTCDate(); };
       var monthText = function (d) { return fmt(d, { month: 'short' }); };
 
-      // Gift line: shown up to and including its last day
-      var xmas = document.getElementById({{ uid | append: '-xmas' | json }});
-      var xmasUntil = {{ gift_line_until | json }};
-      var xmasFrom = {{ gift_line_from | json }};
-      if (xmas) xmas.hidden = !(xmasUntil && ymd <= xmasUntil && (!xmasFrom || ymd >= xmasFrom));
-
       var first = addWorkingDays(minDays);
       var last = addWorkingDays(maxDays);
       var lastText = dayText(last) + ' ' + monthText(last);
       // Line layout: just the latest date
       root.querySelectorAll('[data-last]').forEach(function (el) { el.textContent = lastText; });
-
-      var standard = root.querySelector('[data-standard]');
-      var christmasText = root.querySelector('[data-christmas]');
-      if (!standard || !christmasText) return;
-      var christmas = mmdd >= start && mmdd <= end;
-      standard.hidden = christmas;
-      christmasText.hidden = !christmas;
-      if (christmas) return;
 
       var range = minDays === maxDays
         ? lastText
@@ -381,34 +284,12 @@
     line-height: 1.5;
   }
 
-  .sgs-delivery__text[hidden],
-  .sgs-delivery__xmas[hidden] {
+  .sgs-delivery__text[hidden] {
     display: none;
   }
 
   .sgs-delivery__body {
     min-width: 0;
-  }
-
-  .sgs-delivery__xmas {
-    margin: 6px 0 0;
-    font-family: var(--sgs-font-mono, monospace);
-    font-size: 13px;
-    line-height: 1.5;
-    letter-spacing: 0.02em;
-    text-transform: none;
-    text-wrap: balance;
-    color: var(--sgs-text, #EFE7DA);
-  }
-
-  .sgs-delivery__foot {
-    margin: 6px 0 0;
-    font-family: var(--sgs-font-mono, monospace);
-    font-size: 13px;
-    line-height: 1.5;
-    letter-spacing: 0.02em;
-    text-transform: none;
-    color: var(--sgs-text-2, #B8B0A3);
   }
 
   .sgs-delivery__text strong {
@@ -539,20 +420,6 @@
     color: var(--sgs-text, #EFE7DA);
   }
 
-  .sgs-dinfo__xmasdate {
-    font-weight: 500;
-    color: var(--sgs-text, #EFE7DA);
-  }
-
-  .sgs-delivery__xmasdate:not(:has(.sgs-xmas-line:not([hidden]))) {
-    display: none;
-  }
-
-  .sgs-dinfo__gift {
-    font-size: 13px;
-    color: var(--sgs-text-2, #B8B0A3);
-  }
-
   /* Line layout: one small line tucked under the price */
   .sgs-delivery-line {
     width: 100%;
@@ -677,7 +544,7 @@
     },
     {
       "type": "paragraph",
-      "content": "The fourth item is the delivery estimate (with the Christmas order-by line when Theme settings > SixthGear: Christmas has a date)."
+      "content": "The fourth item is the delivery estimate."
     },
     {
       "type": "header",
@@ -799,29 +666,6 @@
       "info": "Arrival dates are counted from today, Monday to Friday only."
     },
     {
-      "type": "header",
-      "content": "Christmas gift line"
-    },
-    {
-      "type": "text",
-      "id": "christmas_line",
-      "label": "Gift line",
-      "default": "🎁 Gift it · Order by Wed 9 Dec for Christmas",
-      "info": "Small line under the delivery estimate. Leave empty to hide."
-    },
-    {
-      "type": "text",
-      "id": "christmas_line_from",
-      "label": "Show gift line from (YYYY-MM-DD)",
-      "info": "Empty: shown straight away, until the date below."
-    },
-    {
-      "type": "text",
-      "id": "christmas_line_until",
-      "label": "Show gift line until (YYYY-MM-DD)",
-      "default": "2026-12-09"
-    },
-    {
       "type": "textarea",
       "id": "custom_handles",
       "label": "Custom poster products",
@@ -845,47 +689,6 @@
       "label": "Custom posters: delivery estimate",
       "default": "Free proof within 3 working days · Estimated delivery [range] if you approve your proof the day you receive it",
       "info": "Replaces the estimate on custom posters. [range] becomes the delivery dates. Leave empty to use the standard wording."
-    },
-    {
-      "type": "text",
-      "id": "custom_line",
-      "label": "Custom poster gift line",
-      "default": "🎁 Gift it · Order by Wed 2 Dec for Christmas"
-    },
-    {
-      "type": "text",
-      "id": "custom_line_until",
-      "label": "Show custom poster line until (YYYY-MM-DD)",
-      "default": "2026-12-02"
-    },
-    {
-      "type": "header",
-      "content": "After the Christmas cut-off"
-    },
-    {
-      "type": "text",
-      "id": "christmas_from",
-      "label": "Show from (MM-DD)",
-      "default": "12-10"
-    },
-    {
-      "type": "text",
-      "id": "christmas_to",
-      "label": "Show until (MM-DD)",
-      "default": "12-24"
-    },
-    {
-      "type": "text",
-      "id": "christmas_message",
-      "label": "Message",
-      "default": "Too late for Christmas delivery – send a [digital gift card] instead",
-      "info": "Words in [brackets] link to the gift card product, if it exists."
-    },
-    {
-      "type": "text",
-      "id": "gift_card_handle",
-      "label": "Gift card product handle",
-      "default": "gift-card"
     }
   ],
   "presets": [

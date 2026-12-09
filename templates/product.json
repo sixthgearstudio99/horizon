@@ -359,18 +359,9 @@
                 "production_max": 5,
                 "delivery_min": 2,
                 "delivery_max": 4,
-                "christmas_line": "",
-                "christmas_line_from": "2026-11-23",
-                "christmas_line_until": "2026-12-09",
                 "custom_handles": "custom-car-poster-personalized-car-print-with-your-own-car-name-plate-cinematic-garage-wall-art-multiple-sizes, custom-car-poster-personalized-car-print-with-your-own-car",
                 "custom_proof_days": 3,
-                "custom_estimate_text": "Free proof within 3 working days · Estimated delivery [range] if you approve your proof the day you receive it",
-                "custom_line": "Custom posters: order by Wed 2 Dec for Christmas delivery",
-                "custom_line_until": "2026-12-02",
-                "christmas_from": "12-10",
-                "christmas_to": "12-24",
-                "christmas_message": "Too late for Christmas delivery – send a [digital gift card] instead",
-                "gift_card_handle": "gift-card"
+                "custom_estimate_text": "Free proof within 3 working days · Estimated delivery [range] if you approve your proof the day you receive it"
               },
               "blocks": {}
             },
@@ -441,18 +432,9 @@
                 "production_max": 5,
                 "delivery_min": 2,
                 "delivery_max": 4,
-                "christmas_line": "",
-                "christmas_line_from": "2026-11-23",
-                "christmas_line_until": "2026-12-09",
                 "custom_handles": "custom-car-poster-personalized-car-print-with-your-own-car-name-plate-cinematic-garage-wall-art-multiple-sizes, custom-car-poster-personalized-car-print-with-your-own-car",
                 "custom_proof_days": 3,
-                "custom_estimate_text": "Free proof within 3 working days · Estimated delivery [range] if you approve your proof the day you receive it",
-                "custom_line": "Custom posters: order by Wed 2 Dec for Christmas delivery",
-                "custom_line_until": "2026-12-02",
-                "christmas_from": "12-10",
-                "christmas_to": "12-24",
-                "christmas_message": "Too late for Christmas delivery – send a [digital gift card] instead",
-                "gift_card_handle": "gift-card"
+                "custom_estimate_text": "Free proof within 3 working days · Estimated delivery [range] if you approve your proof the day you receive it"
               },
               "blocks": {}
             },
@@ -751,7 +733,6 @@
         "eyebrow": "",
         "heading": "Built for the garage, office or man cave",
         "text": "<p>Bold, cinematic car art designed to own a wall, not blend into it.</p>",
-        "christmas_line": "",
         "link_label": "",
         "link": "",
         "background_color": "",
@@ -769,7 +750,6 @@
         "eyebrow": "",
         "heading": "Printed in the UK, made to last",
         "text": "<p>Fade-resistant inks on premium paper, printed and shipped from the UK.</p>",
-        "christmas_line": "",
         "link_label": "",
         "link": "",
         "background_color": "",
@@ -787,7 +767,6 @@
         "eyebrow": "",
         "heading": "The gift he’ll actually put up",
         "text": "<p>Framed and ready to hang, or rolled in a tube for his own frame.</p>",
-        "christmas_line": "Order by [date] for Christmas.",
         "link_label": "",
         "link": "",
         "background_color": "",
@@ -984,18 +963,9 @@
             "production_max": 5,
             "delivery_min": 2,
             "delivery_max": 4,
-            "christmas_line": "🎁 Gift it · Order by Wed 9 Dec for Christmas",
-            "christmas_line_from": "",
-            "christmas_line_until": "2026-12-09",
             "custom_handles": "custom-car-poster-personalized-car-print-with-your-own-car-name-plate-cinematic-garage-wall-art-multiple-sizes, custom-car-poster-personalized-car-print-with-your-own-car",
             "custom_proof_days": 3,
-            "custom_estimate_text": "Free proof within 3 working days · Estimated delivery [range] if you approve your proof the day you receive it",
-            "custom_line": "🎁 Gift it · Order by Wed 2 Dec for Christmas",
-            "custom_line_until": "2026-12-02",
-            "christmas_from": "12-10",
-            "christmas_to": "12-24",
-            "christmas_message": "Too late for Christmas delivery – send a [digital gift card] instead",
-            "gift_card_handle": "gift-card"
+            "custom_estimate_text": "Free proof within 3 working days · Estimated delivery [range] if you approve your proof the day you receive it"
           },
           "blocks": {}
         }

@@ -1,7 +1,7 @@
 {%- liquid
   # SixthGear: the product page offer box, as a scrolling strip (a ticker) under the price. It loops
   # right to left: the offer for the current phase first, in the accent colour, then the trust
-  # points and, while Theme settings > SixthGear: Christmas has a date, the order-by line.
+  # points.
   #
   # The offer comes from the same phase settings as the cart line (Theme settings > SixthGear: cart
   # spend offer): phase 1 and 2 ("Pre Black Friday · 20% off unframed over £50 · Ends Thursday
@@ -14,7 +14,6 @@
   assign bs = block.settings
   assign product_resource = closest.product
   assign now = 'now' | date: '%Y-%m-%d %H:%M'
-  assign today = 'now' | date: '%Y-%m-%d'
 
   capture eligible
     render 'sgs-spend-eligible', product_resource: product_resource
@@ -105,14 +104,6 @@
     endfor
   endcapture
 
-  # Christmas order-by line, while the date is set and not past (UK)
-  assign xmas_day = settings.sgs_xmas_last_order | strip
-  assign xmas_text = ''
-  if xmas_day.size == 10 and today <= xmas_day
-    assign xmas_date = xmas_day | append: ' 12:00' | date: '%a %-d %b'
-    assign xmas_text = settings.sgs_xmas_text | default: 'Order by [date] for Christmas delivery' | replace: '[date]', xmas_date
-  endif
-
   capture group
     echo offers
     for i in (1..4)
@@ -123,11 +114,6 @@
         echo '<span class="sgs-ticker__item">' | append: point_safe | append: '</span>'
       endif
     endfor
-    if xmas_text != blank
-      assign xmas_safe = xmas_text | escape
-      assign xmas_day_safe = xmas_day | escape
-      echo '<span class="sgs-ticker__item" data-sgs-xmas-until="' | append: xmas_day_safe | append: '">' | append: xmas_safe | append: '</span>'
-    endif
   endcapture
   assign group = group | strip
 
@@ -169,16 +155,6 @@
       root.addEventListener('touchstart', pause, { passive: true });
       root.addEventListener('touchend', play);
       root.addEventListener('touchcancel', play);
-      // The Christmas line goes once its date has passed on the visitor's UK clock
-      try {
-        var p = {};
-        new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' })
-          .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
-        var today = p.year + '-' + p.month + '-' + p.day;
-        root.querySelectorAll('[data-sgs-xmas-until]').forEach(function (el) {
-          if (today > el.getAttribute('data-sgs-xmas-until')) el.remove();
-        });
-      } catch (e) {}
     })();
   </script>
 {%- endif -%}

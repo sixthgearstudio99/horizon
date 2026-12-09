@@ -11,20 +11,6 @@
   "type": "header",
   "name": "t:names.header",
   "sections": {
-    "sgs_countdown": {
-      "type": "sgs-countdown",
-      "settings": {
-        "enabled": false,
-        "cutoff_date": "2026-12-09",
-        "cutoff_time": "23:59",
-        "text_before": "Order by",
-        "text_after": "for Christmas delivery",
-        "show_countdown": true,
-        "link": "",
-        "background_color": "#0f372b",
-        "text_color": "#efe7da"
-      }
-    },
     "header_announcements_9jGBFp": {
       "type": "header-announcements",
       "blocks": {
@@ -164,7 +150,6 @@
     }
   },
   "order": [
-    "sgs_countdown",
     "header_announcements_9jGBFp",
     "header_section"
   ]

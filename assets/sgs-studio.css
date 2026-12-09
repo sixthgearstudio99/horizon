@@ -1594,7 +1594,7 @@ html body .sgs-trustrow .sgs-trustrow__item--estimate {
   }
 }
 
-/* ---------- Delivery date right under Add to cart (snippets/sgs-getby.liquid) ---------- */
+/* ---------- Delivery line right under Add to cart (snippets/sgs-getby.liquid) ---------- */
 html body .product-form-buttons > .sgs-getby {
   flex: 0 0 100%;
   min-width: 0;
@@ -1620,19 +1620,6 @@ html body .sgs-getby__icon {
   display: block !important;
   flex-shrink: 0;
   color: var(--sgs-text, #EFE7DA);
-}
-
-html body .sgs-getby__line strong {
-  font-weight: 700;
-  color: var(--sgs-getby-date, #EFE7DA);
-}
-
-html body .sgs-getby__xmas {
-  display: block;
-  font-size: 12px;
-  line-height: 1.4;
-  text-align: center;
-  color: var(--sgs-text-2, #B8B0A3);
 }
 
 /* The delivery date shows once: under Add to cart. The trust row's date range stays only where there
@@ -2119,7 +2106,7 @@ html body .sgs-info__summary .sgs-label {
   }
 }
 
-/* Christmas returns line, under the delivery date (Theme settings > SixthGear: Christmas) */
+/* Returns line, under the delivery line */
 html body .sgs-getby__returns {
   display: block;
   font-size: 12px;
@@ -2542,13 +2529,8 @@ html body .sgs-getby__icon {
 }
 
 /* ==========================================================================
-   Product page argument: the Christmas gift line, and the sticky bar's size and price
+   Product page argument: the sticky bar's size and price
    ========================================================================== */
-/* The Christmas gift line sits on its own line under the returns line, a touch brighter */
-html body .sgs-getby__gift {
-  margin-top: 2px;
-  color: var(--sgs-text, #EFE7DA);
-}
 
 /* Phones: the size and the price stack, so a longer price ("£31.50") never runs under the button */
 @media screen and (max-width: 749px) {

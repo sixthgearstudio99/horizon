@@ -1,11 +1,7 @@
 {%- doc -%}
-  SixthGear Studios: the delivery line right under Add to cart, e.g. "Free UK delivery · Get it by
-  Thu 10 Dec at the latest", with the date in green. The date is the latest day of the delivery
-  estimate (today plus the working days set, skipping weekends and the bank holidays listed), so it
-  is always the end of the range, never the hopeful start. Worked out on Shopify's clock and again
-  in the visitor's browser (snippets/sgs-delivery-dates.liquid). The Christmas last-order line
-  follows while it applies, then the returns line. Not shown on custom posters (their date depends on the proof) or gift
-  cards. Set in Theme settings > SixthGear: delivery date by Add to cart.
+  SixthGear Studios: the delivery line right under Add to cart, "Free UK delivery", then the returns
+  line ("14-day returns"). Plain wording only: no dates. Not shown on custom posters (their date
+  depends on the proof) or gift cards. Set in Theme settings > SixthGear: delivery line by Add to cart.
 
   @param {product} product_resource - The product
 
@@ -27,39 +23,17 @@
       assign show = false
     endif
   endif
-  if show
-    assign days = settings.sgs_getby_days | default: 9 | plus: 0
-    assign holidays = settings.sgs_getby_holidays | strip_newlines | remove: ' ' | split: ','
-    # The snippet's [start] is used for the one date: with the same number of days for both ends,
-    # it's the latest day of the range
-    assign date_text = text | replace: '[date]', '[start]'
-  endif
+  assign returns_line = settings.sgs_returns_text | strip
 -%}
 
 {%- if show -%}
-  <div class="sgs-getby" style="--sgs-getby-date: {{ settings.sgs_getby_colour | default: '#EFE7DA' }};">
+  <div class="sgs-getby">
     <p class="sgs-getby__line">
       <svg class="sgs-getby__icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M1.5 5.5h10v8h-10zM11.5 8.5h3.6l2.4 2.6v2.4h-6z"/><circle cx="5" cy="14.5" r="1.6" fill="#0F372B"/><circle cx="14.5" cy="14.5" r="1.6" fill="#0F372B"/></svg>
-      {%- render 'sgs-delivery-dates', min_days: days, max_days: days, holidays: holidays, text: date_text -%}
+      <span>{{ text | escape }}</span>
     </p>
-    {%- render 'sgs-xmas-line', class: 'sgs-getby__xmas' -%}
-    {%- comment -%}
-      Returns, then the Christmas gift line on its own line under it: "14-day returns", then "Buying for
-      him? Christmas gifts returnable until 31 Jan." Both are wording from Theme settings > SixthGear:
-      Christmas > Returns; the gift line shows only while its switch is on (switch it off on 1 Feb).
-    {%- endcomment -%}
-    {%- liquid
-      assign returns_line = settings.sgs_returns_text | strip
-      assign gift_returns = settings.sgs_xmas_returns_text | strip
-      unless settings.sgs_xmas_returns_enabled
-        assign gift_returns = ''
-      endunless
-    -%}
     {%- if returns_line != blank -%}
       <span class="sgs-getby__returns">{{ returns_line | escape }}</span>
-    {%- endif -%}
-    {%- if gift_returns != blank -%}
-      <span class="sgs-getby__returns sgs-getby__gift">{{ gift_returns | escape }}</span>
     {%- endif -%}
   </div>
 {%- endif -%}

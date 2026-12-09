@@ -21,76 +21,62 @@
         "text_after": "for Christmas delivery",
         "show_countdown": true,
         "link": "",
-        "background_color": "#0F372B",
-        "text_color": "#EFE7DA"
+        "background_color": "#0f372b",
+        "text_color": "#efe7da"
       }
     },
     "header_announcements_9jGBFp": {
       "type": "header-announcements",
       "blocks": {
-        "announcement_gifts": {
-          "type": "_announcement",
-          "settings": {
-            "text": "CHRISTMAS GIFTS FOR CAR LOVERS →",
-            "link": "/collections/gifts-for-car-lovers",
-            "font": "var(--font-body--family)",
-            "font_size": "0.625rem",
-            "weight": "500",
-            "letter_spacing": "loose",
-            "case": "uppercase",
-            "text_color": "#ffffff",
-            "hide_after": "2026-12-24"
-          },
-          "blocks": {},
-          "disabled": true
-        },
         "announcement_BxgCk9": {
           "type": "_announcement",
           "settings": {
-            "text": "Complimentary UK Delivery",
+            "text": "FREE UK Delivery",
             "link": "",
+            "hide_after": "",
+            "sgs_wall_message": false,
             "font": "var(--font-body--family)",
             "font_size": "0.75rem",
             "weight": "500",
             "letter_spacing": "normal",
             "case": "none",
-            "text_color": "#EFE7DA"
+            "text_color": "#efe7da"
           },
           "blocks": {}
         },
-        "announcement_christmas": {
+        "announcement_gifts": {
           "type": "_announcement",
+          "disabled": true,
           "settings": {
-            "text": "ORDER BY WED 9 DEC FOR CHRISTMAS",
-            "link": "",
+            "text": "CHRISTMAS GIFTS FOR CAR LOVERS →",
+            "link": "/collections/gifts-for-car-lovers",
+            "hide_after": "2026-12-24",
+            "sgs_wall_message": false,
             "font": "var(--font-body--family)",
             "font_size": "0.625rem",
             "weight": "500",
             "letter_spacing": "loose",
             "case": "uppercase",
-            "text_color": "#ffffff",
-            "hide_after": "2026-12-09"
+            "text_color": "#ffffff"
           },
-          "blocks": {},
-          "disabled": true
+          "blocks": {}
         }
       },
       "block_order": [
         "announcement_BxgCk9",
-        "announcement_gifts",
-        "announcement_christmas"
+        "announcement_gifts"
       ],
       "name": "t:names.announcement_bar",
       "settings": {
+        "sgs_bold": true,
+        "sgs_show_sale": true,
         "speed": 4,
         "section_width": "page-width",
-        "background_color": "#0F372B",
+        "background_color": "#0f372b",
         "divider_width": 0,
         "divider_color": "",
         "padding-block-start": 8,
-        "padding-block-end": 8,
-        "sgs_show_sale": true,
-        "sgs_bold": true
+        "padding-block-end": 8
       }
     },
     "header_section": {
@@ -111,7 +97,7 @@
           "static": true,
           "settings": {
             "menu": "main-menu",
-            "background_color": "#0F372B",
+            "background_color": "#0f372b",
             "text_color": "",
             "type_font_primary_size": "0.75rem",
             "menu_font_style": "inverse",
@@ -122,7 +108,7 @@
             "featured_collections_aspect_ratio": "16 / 9",
             "image_border_radius": 0,
             "navigation_bar": false,
-            "background_color_navigation_bar": "#0F372B",
+            "background_color_navigation_bar": "#0f372b",
             "text_color_navigation_bar": "",
             "drawer_accordion": false,
             "drawer_accordion_expand_first": false,
@@ -153,7 +139,7 @@
         "divider_size": "page-width",
         "divider_color": "",
         "border_width": 1,
-        "bottom_border_color": "#164A3A",
+        "bottom_border_color": "#164a3a",
         "actions_display_style": "icon",
         "actions_font_size": "0.875rem",
         "actions_font": "body",
@@ -163,11 +149,11 @@
         "background_color_bottom": "",
         "text_color_bottom": "",
         "bubble_style": "custom",
-        "bubble_background_color": "#EFE7DA",
-        "bubble_text_color": "#0F372B",
+        "bubble_background_color": "#efe7da",
+        "bubble_text_color": "#0f372b",
         "enable_transparent_header_home": true,
         "home_inverse_logo": true,
-        "text_color_transparent_home": "#EFE7DA",
+        "text_color_transparent_home": "#efe7da",
         "enable_transparent_header_product": false,
         "product_inverse_logo": false,
         "text_color_transparent_product": "",

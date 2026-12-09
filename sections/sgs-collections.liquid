@@ -68,6 +68,7 @@
               assign tile_image = c_first.featured_image
             endif
             assign tile_url = c.url | default: routes.collections_url
+            assign tile_alt = tile_image.alt | default: ''
             assign tile_number = forloop.index | prepend: '0'
           -%}
           <li class="sgs-cols__feature" data-sgs-reveal {{ block.shopify_attributes }}>
@@ -82,7 +83,7 @@
                       sizes: '(max-width: 749px) and (-webkit-min-device-pixel-ratio: 2.5) 51vw, (min-width: 990px) 25vw, (min-width: 750px) 50vw, 75vw',
                       loading: 'lazy',
                       class: 'sgs-tile__img',
-                      alt: tile_image.alt
+                      alt: tile_alt
                   }}
                 {%- else -%}
                   {%- assign placeholder_name = 'collection-' | append: forloop.index -%}

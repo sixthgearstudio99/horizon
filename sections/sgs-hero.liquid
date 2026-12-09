@@ -97,6 +97,8 @@
     assign layout = 'split'
     assign has_video = false
   endif
+  # The backdrop's alt is the image's own alt (Content > Files), empty when none is set
+  assign poster_alt = video_poster.alt | default: ''
 -%}
 
 <section
@@ -124,7 +126,7 @@
           loading: 'eager',
           fetchpriority: 'high',
           class: 'sgs-hero__backdrop-img',
-          alt: video_poster.alt
+          alt: poster_alt
       }}
       {%- if has_video -%}
         <video

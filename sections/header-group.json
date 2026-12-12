@@ -29,28 +29,10 @@
             "text_color": "#efe7da"
           },
           "blocks": {}
-        },
-        "announcement_gifts": {
-          "type": "_announcement",
-          "disabled": true,
-          "settings": {
-            "text": "CHRISTMAS GIFTS FOR CAR LOVERS →",
-            "link": "/collections/gifts-for-car-lovers",
-            "hide_after": "2026-12-24",
-            "sgs_wall_message": false,
-            "font": "var(--font-body--family)",
-            "font_size": "0.625rem",
-            "weight": "500",
-            "letter_spacing": "loose",
-            "case": "uppercase",
-            "text_color": "#ffffff"
-          },
-          "blocks": {}
         }
       },
       "block_order": [
-        "announcement_BxgCk9",
-        "announcement_gifts"
+        "announcement_BxgCk9"
       ],
       "name": "t:names.announcement_bar",
       "settings": {

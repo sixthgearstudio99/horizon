@@ -54,6 +54,8 @@ def combined_score(virality: int, relevance: int, boost: float, settings: Settin
 def passes_threshold(item: ContentItem, thresholds: dict[str, Any]) -> bool:
     if item.platform in ("YouTube", "YouTube Shorts"):
         return (item.views or 0) >= thresholds.get("youtube_min_views", 2000)
+    if item.platform == "Instagram":
+        return item.engagement >= thresholds.get("instagram_min_likes", 300)
     if item.platform == "LinkedIn":
         return item.engagement >= thresholds.get("linkedin_min_engagement", 50)
     return True  # web trends and team ideas carry no metrics; Claude judges them

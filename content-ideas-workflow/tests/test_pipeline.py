@@ -12,10 +12,11 @@ from pathlib import Path
 
 import pytest
 
-from content_ideas import analytics, blueprint, feedback, generation, pipeline, publishing, scoring, storage
+from content_ideas import (analytics, blueprint, feedback, generation, pipeline, products, publishing, scoring,
+                           storage)
 from content_ideas.config import ConfigError, load_settings
 from content_ideas.models import ContentItem
-from content_ideas.sources import linkedin, perplexity, tavily, youtube
+from content_ideas.sources import instagram, linkedin, perplexity, tavily, youtube
 from content_ideas.sources._util import to_int
 
 from fakes import TOPIC, FakeAirtable, FakeBlotato, FakeClaude, FakeKie, FakeNotion
@@ -37,10 +38,17 @@ def settings(tmp_path, monkeypatch):
     monkeypatch.setenv("BLOTATO_LINKEDIN_ACCOUNT_ID", "acc-li")
     monkeypatch.setenv("BLOTATO_YOUTUBE_ACCOUNT_ID", "acc-yt")
     monkeypatch.setenv("BLOTATO_TWITTER_ACCOUNT_ID", "acc-x")
+    monkeypatch.setenv("BLOTATO_TIKTOK_ACCOUNT_ID", "acc-tt")
+    for var in ("NOTION_API_KEY", "NOTION_PARENT_PAGE_ID"):
+        monkeypatch.setenv(var, "")
     s = load_settings()
+    # Exercise every format the machine supports, not just the ones config.toml enables.
+    s.raw["generation"]["formats"] = list(generation.FORMATS)
     s.raw["report"]["output_dir"] = str(tmp_path / "output")
     s.raw["storage"]["sqlite_path"] = str(tmp_path / "db.sqlite3")
     s.raw["feedback"]["profile_path"] = str(tmp_path / "profile.json")
+    s.raw["products"]["enabled"] = False  # tests that need a catalogue use the `catalogue` fixture
+    s.raw["video"]["enabled"] = False     # the automatic-video test turns it on
     return s
 
 
@@ -183,9 +191,40 @@ def test_manual_ideas_released_when_scoring_fails(settings, monkeypatch):
 
 
 # ======================================== Stage 1-2 + digest end to end
+IG_RAW = [
+    {"shortCode": "TREND1", "url": "https://www.instagram.com/p/TREND1/", "type": "Sidecar",
+     "caption": "Every generation of the 911, ranked\nWhich is yours?", "ownerUsername": "aircooled.daily",
+     "likesCount": 5400, "commentsCount": 310, "displayUrl": "https://cdn.ig/1.jpg",
+     "timestamp": "2026-12-11T09:00:00.000Z"},
+    {"shortCode": "QUIET1", "url": "https://www.instagram.com/p/QUIET1/", "type": "Image",
+     "caption": "My car", "ownerUsername": "someone", "likesCount": 12, "commentsCount": 1},
+    {"error": "no_items", "errorDescription": "Empty or private data"},
+]
+
+
+def test_instagram_hashtag_source(settings, monkeypatch):
+    calls = []
+    monkeypatch.setenv("APIFY_API_TOKEN", "t")
+    monkeypatch.setattr(instagram, "run_actor", lambda token, actor, run_input: calls.append((actor, run_input)) or IG_RAW)
+    items = instagram.fetch(settings)
+    actor, run_input = calls[0]
+    assert actor == "apify/instagram-scraper" and run_input["resultsType"] == "posts"
+    assert "https://www.instagram.com/explore/tags/porsche911/" in run_input["directUrls"]
+    assert [i.platform for i in items] == ["Instagram", "Instagram"]
+    top = items[0]
+    assert top.title == "Every generation of the 911, ranked" and top.author == "@aircooled.daily"
+    assert top.engagement == 5710 and top.description.startswith("[Carousel]")
+    kept = scoring.apply_thresholds(items, settings)
+    assert [i.url for i in kept] == ["https://www.instagram.com/p/TREND1/"]
+
+
 def test_daily_then_digest(settings, monkeypatch):
+    settings.raw["web"]["enabled"] = True  # off in the shipped config to save cost
+    settings.raw["linkedin"]["enabled"] = True  # off in the shipped config; still supported
     monkeypatch.setitem(pipeline.SOURCES, "youtube", ("youtube", lambda s: yt_items()))
     monkeypatch.setitem(pipeline.SOURCES, "linkedin", ("linkedin", lambda s: li_items()))
+    monkeypatch.setitem(pipeline.SOURCES, "instagram", ("instagram", lambda s: [
+        i for i in (instagram.normalise(r) for r in IG_RAW if not r.get("error")) if i]))
 
     def broken(_s):
         raise RuntimeError("tavily down")
@@ -196,7 +235,7 @@ def test_daily_then_digest(settings, monkeypatch):
 
     fc = FakeClaude()
     out = pipeline.run_daily(settings, claude=fc, run_date=date(2026, 12, 13))
-    assert out["relevant"] == 4 and any("tavily down" in w for w in out["warnings"])
+    assert out["relevant"] == 5 and any("tavily down" in w for w in out["warnings"])
     with pytest.raises(pipeline.NothingToDo):  # same items again -> already seen
         pipeline.run_daily(settings, claude=fc, run_date=date(2026, 12, 13))
 
@@ -204,6 +243,7 @@ def test_daily_then_digest(settings, monkeypatch):
     html = Path(digest["report"]).read_text()
     assert "AI-assisted lean shoots are winning" in html
     assert "How We Shot a £50k Car Commercial" in html and "Jane Producer" in html
+    assert "Trending on Instagram" in html and "@aircooled.daily" in html
     assert "Concept 1 &lt;b&gt;&amp;&lt;/b&gt;" in html
     assert "Score 9/10" in html
 
@@ -219,29 +259,34 @@ def test_create_posts_and_media(settings):
     at = FakeAirtable()
     trend_id = seeded_trend(at)
     summary = generation.create_posts(settings, FakeClaude(), at=at)
-    assert summary == {"trends": 1, "posts": 7, "failed": [], "trend_ids": [trend_id]}
+    assert summary == {"trends": 1, "posts": 9, "failed": [], "trend_ids": [trend_id]}
     assert at.get(TRENDS, trend_id)["fields"]["Status"] == "Generated"
 
     queue = {r["fields"]["Format"]: r for r in at.list(QUEUE)}
     carousel = queue["instagram_carousel"]["fields"]
     tags = carousel["Hashtags"].split()
-    assert tags[:3] == ["#VideoProduction", "#Filmmaking", "#CreativeAgency"]
-    assert "#BTS" in tags and "#lightingsetup" in tags and tags.count("#Filmmaking") == 1
-    assert "[0-3s] VISUAL: Wide" in queue["instagram_reel"]["fields"]["Video Script"]
+    assert tags[:3] == ["#SixthGearStudios", "#ArtForTheDriven", "#AutomotiveArt"]
+    assert "#aircooled" in tags and "#carart" in tags and len([t for t in tags if t.lower() == "#automotiveart"]) == 1
+    assert "Featured Products" not in carousel  # no catalogue in this test
+    assert "[0-3s] VISUAL: Wide  [AI image: a 993 at dawn]" in queue["instagram_reel"]["fields"]["Video Script"]
     assert carousel["Hook Structure"] == "Contrarian take"
     assert queue["twitter_thread"]["fields"]["Thread"].count("---") == 2
     assert queue["youtube_long"]["fields"]["YouTube Title"]
 
     kie = FakeKie()
     media = generation.generate_media(settings, at=at, kie=kie)
-    assert media["images"] == 3 + 1 + 1 and not media["failed"]
+    assert media["images"] == 3 + 3 + 1 + 1 and not media["failed"]
     slide_prompts = [j.prompt for j in kie.calls[0][0]]
     assert 'reading exactly "Slide 1"' in slide_prompts[0] and "Style:" in slide_prompts[0]
     after = {r["fields"]["Format"]: r["fields"] for r in at.list(QUEUE)}
     assert after["instagram_carousel"]["Status"] == "Ready for Review"
-    assert len(after["instagram_carousel"]["Media"]) == 3
+    assert len(after["instagram_carousel"]["Media"]) == 3 and after["instagram_carousel"]["AI Images"] == 3
+    assert after["tiktok_slideshow"]["Status"] == "Ready for Review"
+    slideshow_jobs = next(jobs for jobs, _ in kie.calls if jobs[0].aspect_ratio == "9:16")
+    assert len(slideshow_jobs) == 3
     assert after["instagram_reel"]["Status"] == "Needs Video"
     assert after["youtube_long"]["Status"] == "Needs Video"
+    assert after["tiktok_video"]["Status"] == "Needs Video"
     assert after["linkedin_post"]["Status"] == "Ready for Review"
     assert after["twitter_thread"]["Status"] == "Ready for Review"  # text only, no render
 
@@ -375,7 +420,7 @@ def test_publish_only_post_now_records(settings):
     assert ig["post"]["accountId"] == "acc-ig" and ig["post"]["target"] == {"targetType": "instagram"}
     assert len(ig["post"]["content"]["mediaUrls"]) == 3
     assert "scheduledTime" not in ig and "useNextFreeSlot" not in ig  # POST_NOW means now
-    assert ig["post"]["content"]["text"].endswith("#lightingsetup")
+    assert ig["post"]["content"]["text"].endswith("#carart")
     assert len(li["post"]["content"]["text"].split("\n\n")[-1].split()) == 5  # LinkedIn hashtag cap
 
     assert x["post"]["accountId"] == "acc-x" and x["post"]["target"] == {"targetType": "twitter"}
@@ -410,6 +455,44 @@ def test_tweet_too_long_fails_cleanly(settings):
         publishing.build_body(fields, [], settings)
 
 
+def test_tiktok_body(settings):
+    body = publishing.build_body({"Format": "tiktok_video", "Caption": "Three people, one car ad.",
+                                  "Hashtags": "#a #b #c #d #e #f #g"}, ["https://v.mp4"], settings)
+    post = body["post"]
+    assert post["accountId"] == "acc-tt" and post["content"]["platform"] == "tiktok"
+    assert post["target"]["targetType"] == "tiktok" and post["target"]["privacyLevel"] == "PUBLIC_TO_EVERYONE"
+    assert post["target"]["isYourBrand"] is True and post["target"]["isDraft"] is False
+    assert post["content"]["text"].endswith("#a #b #c #d #e")  # TikTok hashtag cap
+    with pytest.raises(ValueError, match="Video URL"):
+        publishing.build_body({"Format": "tiktok_video", "Caption": "c"}, [], settings)
+
+
+def test_shipped_config_is_instagram_and_tiktok():
+    cfg = load_settings()
+    assert set(cfg.section("generation")["formats"]) <= {k for k, v in generation.FORMATS.items()
+                                                         if v["platform"] in ("instagram", "tiktok")}
+    assert cfg.section("analytics")["platforms"] == ["instagram"]
+
+
+def test_notion_is_optional(settings):
+    with pytest.raises(pipeline.NothingToDo, match="Notion"):
+        pipeline.run_blueprints(settings, claude=FakeClaude())
+
+
+def test_kie_payload_for_budget_model(monkeypatch):
+    from content_ideas import media
+    kie = media.KieAI("key")
+    sent = []
+    monkeypatch.setattr(kie, "create_task", lambda model, inputs: sent.append((model, inputs)) or "t1")
+    monkeypatch.setattr(kie, "task_status", lambda tid: ("success", ["https://img/1.png"], None))
+    monkeypatch.setattr(media.time, "sleep", lambda s: None)
+    jobs = kie.run([media.ImageJob("image", "x" * 1500, "4:5")], model="google/nano-banana", extra_input={},
+                   resolution="", output_format="png", max_prompt_chars=1000)
+    model, inputs = sent[0]
+    assert model == "google/nano-banana" and "resolution" not in inputs and len(inputs["prompt"]) == 1000
+    assert jobs[0].urls == ["https://img/1.png"]
+
+
 def test_youtube_bodies(settings):
     for fmt in ("youtube_short", "youtube_long"):
         body = publishing.build_body({"Format": fmt, "Caption": "c", "Hashtags": "#a",
@@ -433,9 +516,9 @@ def test_analytics_feedback_loop(settings):
     at.create(QUEUE, [
         {"Format": "instagram_carousel", "Topic": TOPIC, "Status": "Published",
          "Post URL": "https://www.instagram.com/p/MACHINE1/"},
-        {"Format": "twitter_thread", "Topic": "studio_business", "Status": "Published",
+        {"Format": "twitter_thread", "Topic": "gifting", "Status": "Published",
          "Post URL": "https://x.com/sixthgear/status/1800000000000000001"},
-        {"Format": "linkedin_post", "Topic": "client_case_study", "Status": "Published",
+        {"Format": "linkedin_post", "Topic": "motorsport_heritage", "Status": "Published",
          "Caption": "We lost a £40k pitch last month. Here is what we changed.",
          "Post URL": "https://www.linkedin.com/feed/update/urn:li:share:7100000000000000001/"},
     ])
@@ -466,18 +549,19 @@ def test_analytics_feedback_loop(settings):
     assert out["by_platform"] == {"instagram": 2, "twitter": 1, "linkedin": 1}
     rows = {r["fields"]["Post ID"]: r["fields"] for r in at.list("Analytics")}
     assert rows["MACHINE1"]["Source"] == "Content Machine" and rows["MACHINE1"]["Topic"] == TOPIC
-    assert rows["ORGANIC1"]["Topic"] == "ai_video_tools" and rows["ORGANIC1"]["Views"] == 30000
+    assert rows["ORGANIC1"]["Topic"] == "car_culture_and_scene" and rows["ORGANIC1"]["Views"] == 30000
     tweet = rows["1800000000000000001"]
     assert tweet["Platform"] == "X" and tweet["Reposts"] == 7 and tweet["Shares"] == 2
-    assert tweet["Engagement"] == 40 + 5 + 2 + 7 and tweet["Topic"] == "studio_business"
+    assert tweet["Engagement"] == 40 + 5 + 2 + 7 and tweet["Topic"] == "gifting"
     li = rows["7100000000000000999"]  # matched by caption: share and activity ids differ
     assert li["Source"] == "Content Machine" and li["Reposts"] == 9 and li["Engagement"] == 159
     profile = feedback.load_profile(settings)
-    assert set(profile["topics"]) == {TOPIC, "ai_video_tools", "studio_business", "client_case_study"}
+    assert set(profile["topics"]) == {TOPIC, "car_culture_and_scene", "gifting", "motorsport_heritage"}
     assert set(profile["platforms"]) == {"instagram", "twitter", "linkedin"}
 
 
 def test_analytics_skips_unconfigured_platforms(settings, monkeypatch):
+    settings.raw["analytics"]["platforms"] = ["instagram", "linkedin", "twitter"]
     monkeypatch.setenv("APIFY_API_TOKEN", "apify_test")
     monkeypatch.setenv("INSTAGRAM_USERNAME", "sixthgear")
     monkeypatch.setenv("LINKEDIN_PROFILE_URL", "")
@@ -583,9 +667,249 @@ def test_cli_exit_codes(settings, monkeypatch):
     assert cli.main(["publish"]) == cli.EXIT_PARTIAL
 
 
+def test_setup_airtable_adds_only_missing(settings):
+    from content_ideas import airtable_setup
+
+    class Resp:
+        def __init__(self, data):
+            self.status_code, self._data, self.text, self.content = 200, data, "", b"{}"
+
+        def json(self):
+            return self._data
+
+    class Http:
+        def __init__(self):
+            self.posts = []
+
+        def get(self, url, timeout=None):
+            return Resp({"tables": [{"id": "tblQ", "name": "Content Queue",
+                                     "fields": [{"name": "Name"}, {"name": "Caption"}, {"name": "ready_to_post"}]}]})
+
+        def post(self, url, json=None, timeout=None):
+            self.posts.append((url, json))
+            return Resp({"id": "x"})
+
+    class At:
+        base_id, http = "appX", Http()
+
+        def _throttle(self):
+            pass
+
+    at = At()
+    out = airtable_setup.setup(settings, at=at)
+    assert set(out["tables_created"]) == {"Ideas", "Ideas & Trends", "Analytics"}
+    assert "Content Queue.Caption" not in out["fields_added"] and "Content Queue.Post Date" in out["fields_added"]
+    assert "next_step" not in out  # formula already there
+    table_posts = [b for u, b in at.http.posts if u.endswith("/tables")]
+    ideas = next(b for b in table_posts if b["name"] == "Ideas")
+    assert ideas["fields"][0] == {"name": "Idea", "type": "singleLineText"}  # primary field first
+    queue_fields = [b for u, b in at.http.posts if "/tables/tblQ/fields" in u]
+    post_date = next(f for f in queue_fields if f["name"] == "Post Date")
+    assert post_date["type"] == "dateTime" and post_date["options"]["timeZone"] == "Europe/London"
+    fmt = next(f for f in queue_fields if f["name"] == "Format")
+    assert {"name": "tiktok_video"} in fmt["options"]["choices"]
+
+
+def test_accounts_lists_enabled_platforms(settings, monkeypatch, capsys):
+    from content_ideas import cli, publishing
+    settings.raw["generation"]["formats"] = ["instagram_reel", "tiktok_video"]
+    monkeypatch.setattr(cli, "load_settings", lambda _p=None: settings)
+
+    class Bl:
+        def accounts(self, platform):
+            return [{"id": f"{platform}-1", "username": "sixthgear"}] if platform == "instagram" else []
+    monkeypatch.setattr(publishing, "client", lambda s: Bl())
+    assert cli.main(["accounts"]) == cli.EXIT_OK
+    out = capsys.readouterr().out
+    assert "BLOTATO_INSTAGRAM_ACCOUNT_ID = instagram-1" in out and "No tiktok account connected" in out
+
+
 def test_raw_roundtrip(tmp_path):
     item = yt_items()[0]
     path = tmp_path / "raw.json"
     path.write_text(json.dumps([item.model_dump(mode="json")]))
     [back] = pipeline.load_raw(str(path))
     assert isinstance(back, ContentItem) and back.views == item.views and back.published_at == item.published_at
+
+
+# ====================================================== product catalogue
+SHOPIFY_PAGE = {"products": [
+    {"handle": "porsche-911-lineage", "title": "Porsche 911 Lineage Print", "product_type": "Art Print",
+     "tags": ["Porsche", "911", "Air-cooled", "Lineage"], "body_html": "<p>From the <b>original</b> to the 993.</p>",
+     "variants": [{"price": "45.00"}, {"price": "30.00"}],
+     "images": [{"src": "https://cdn.shopify.com/911-flat.jpg"}, {"src": "https://cdn.shopify.com/911-room.jpg"}]},
+    {"handle": "le-mans-legends", "title": "Le Mans Legends", "product_type": "Art Print",
+     "tags": "Motorsport, Le Mans", "body_html": "", "variants": [{"price": "35.00"}],
+     "images": [{"src": "https://cdn.shopify.com/lemans.jpg"}]},
+    {"handle": "no-photo", "title": "Gift card", "images": [], "variants": []},
+]}
+
+
+@pytest.fixture
+def catalogue(settings, monkeypatch, tmp_path):
+    """The store feed, served by a fake HTTP session; the cache goes to tmp_path."""
+    requested = []
+
+    class Resp:
+        status_code, text = 200, ""
+        content = b"{}"
+
+        def __init__(self, body):
+            self.body = body
+
+        def json(self):
+            return self.body
+
+    class Http:
+        def get(self, url, params=None, timeout=None):
+            requested.append((url, params))
+            return Resp(SHOPIFY_PAGE if params["page"] == 1 else {"products": []})
+
+    settings.raw["products"]["enabled"] = True
+    monkeypatch.setattr(products, "session", lambda: Http())
+    monkeypatch.setattr(products, "cache_path", lambda s: tmp_path / "products.json")
+    return requested
+
+
+def test_product_feed_and_cache(settings, catalogue, monkeypatch):
+    got = products.load(settings)
+    assert catalogue == [("https://sixthgearstudios.co.uk/products.json", {"limit": 250, "page": 1})]
+    assert [p.handle for p in got] == ["porsche-911-lineage", "le-mans-legends"]  # no-photo dropped
+    p911 = got[0]
+    assert p911.url == "https://sixthgearstudios.co.uk/products/porsche-911-lineage"
+    assert p911.price == "30.00" and p911.summary == "From the original to the 993."
+    assert got[1].tags == ["Motorsport", "Le Mans"]
+    assert products.load(settings) == got and len(catalogue) == 1  # served from the cache
+    # store unreachable + stale cache: the cached catalogue is still used
+    settings.raw["products"]["cache_hours"] = 0
+    monkeypatch.setattr(products, "fetch", lambda s: (_ for _ in ()).throw(RuntimeError("down")))
+    assert [p.handle for p in products.load(settings)] == ["porsche-911-lineage", "le-mans-legends"]
+    ranked = products.shortlist(got, "Le Mans 1970 Gulf 917 motorsport", 5)
+    assert ranked[0].handle == "le-mans-legends"
+
+
+def test_posts_feature_real_products(settings, catalogue):
+    at = FakeAirtable()
+    trend_id = at.create(TRENDS, [{"Title": "Every generation of the 911", "Status": "Approved", "Score": 9,
+                                   "Platform": "Instagram", "Key Summary": "Porsche 911 lineage carousel",
+                                   "Content Angle": "Lineage reveal"}])[0]["id"]
+    fc = FakeClaude()
+    formats = ["instagram_carousel", "instagram_single", "tiktok_slideshow"]
+    generation.create_posts(settings, fc, at=at, trend_record_id=trend_id, formats=formats)
+    assert fc.catalogue_handles[0] == "porsche-911-lineage"  # closest product listed first
+    system = fc.calls[-1][2]
+    assert "SixthGear Studios" in system and "video studio" not in system and "link in bio" in system
+
+    queue = {r["fields"]["Format"]: r["fields"] for r in at.list(QUEUE)}
+    carousel = queue["instagram_carousel"]
+    assert carousel["Featured Products"] == "Porsche 911 Lineage Print\nLe Mans Legends"
+    assert carousel["Product URLs"].splitlines()[0] == "https://sixthgearstudios.co.uk/products/porsche-911-lineage"
+    slides = json.loads(carousel["Slides"])
+    assert slides[0]["product_image_url"] == "https://cdn.shopify.com/911-flat.jpg"
+    assert "product_image_url" not in slides[1]
+    assert queue["instagram_single"]["Product Image URL"] == "https://cdn.shopify.com/911-flat.jpg"
+
+    kie = FakeKie()
+    out = generation.generate_media(settings, at=at, kie=kie)
+    assert not out["failed"]
+    after = {r["fields"]["Format"]: r["fields"] for r in at.list(QUEUE)}
+    # slide 1 is the real product photo; only slides 2-3 went to Kie.ai
+    assert after["instagram_carousel"]["Media URLs"].splitlines()[0] == "https://cdn.shopify.com/911-flat.jpg"
+    assert after["instagram_carousel"]["AI Images"] == 2
+    assert after["instagram_single"]["AI Images"] == 0  # the product photo, nothing rendered
+    assert all(j.is_ai for jobs, _ in kie.calls for j in jobs)
+    assert sum(len(jobs) for jobs, _ in kie.calls) == 4
+
+    # TikTok slideshow: photo carousel with a title, music, and the AI label (it has AI slides)
+    show = after["tiktok_slideshow"]
+    body = publishing.build_body(show, show["Media URLs"].splitlines(), settings)["post"]
+    assert len(body["content"]["mediaUrls"]) == 3
+    assert body["target"]["title"] == "Hook for tiktok_slideshow"
+    assert body["target"]["autoAddMusic"] is True and body["target"]["isAiGenerated"] is True
+    single_body = publishing.build_body({**after["instagram_single"]}, ["https://x/1.jpg"], settings)["post"]
+    assert single_body["target"]["targetType"] == "instagram"
+
+
+def test_prompts_are_brand_driven(settings):
+    from content_ideas import prompts
+    brief = prompts.brand_brief(settings)
+    assert "automotive art print" in brief and "Tom, 36" in brief
+    assert "Free UK delivery" in brief and "never imply a car maker" in brief
+    for text in (prompts.scoring_system(settings), prompts.synthesis_system(settings),
+                 generation.copy_system(settings), blueprint.blueprint_system(settings)):
+        assert "SixthGear Studios" in text
+        assert "video studio" not in text and "video production studio" not in text
+    # an older config with client_persona still works
+    settings.raw["business"].pop("customer_persona")
+    settings.raw["business"]["client_persona"] = "Sarah"
+    assert "Target customer persona: Sarah" in prompts.brand_brief(settings)
+
+
+# ====================================================== automatic videos
+def test_reels_are_built_automatically(settings, catalogue, tmp_path, monkeypatch):
+    """Real ffmpeg: product photo + AI scenes -> MP4 -> uploaded to Blotato -> Ready for Review."""
+    pytest.importorskip("shutil").which("ffmpeg") or pytest.skip("ffmpeg not installed")
+    import subprocess
+    from content_ideas import video
+    settings.raw["video"]["enabled"] = True
+    imgs = {}
+    for name, size in (("product", "600x900"), ("ai", "540x960")):
+        imgs[name] = tmp_path / f"{name}.png"
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", f"testsrc2=s={size}",
+                        "-frames:v", "1", str(imgs[name])], check=True)
+    music = tmp_path / "music"
+    music.mkdir()
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=330:d=4",
+                    str(music / "track.mp3")], check=True)
+    settings.raw["video"]["music_dir"] = str(music)
+    # product photos and Kie results are served from local files
+    def download(url, dest):
+        dest.write_bytes(imgs["product" if "shopify" in url else "ai"].read_bytes())
+        return dest
+    monkeypatch.setattr(video, "download", download)
+
+    at = FakeAirtable()
+    trend_id = at.create(TRENDS, [{"Title": "Every generation of the 911", "Status": "Approved", "Score": 9,
+                                   "Key Summary": "Porsche 911 lineage", "Content Angle": "Lineage reveal"}])[0]["id"]
+    fc = FakeClaude()
+    generation.create_posts(settings, fc, at=at, trend_record_id=trend_id, formats=["instagram_reel", "tiktok_video"])
+    assert "BUILDS these videos automatically" in fc.calls[-1][2]
+    reel = next(r for r in at.list(QUEUE) if r["fields"]["Format"] == "instagram_reel")
+    scenes = json.loads(reel["fields"]["Video Scenes"])
+    assert scenes[0]["product_image_url"] == "https://cdn.shopify.com/911-flat.jpg"
+
+    uploads = []
+
+    class Bl(FakeBlotato):
+        def upload_media(self, url):
+            uploads.append(url)
+            return f"https://database.blotato.com/v{len(uploads)}.mp4"
+
+    kie = FakeKie()
+    out = generation.generate_media(settings, at=at, kie=kie, blotato=Bl())
+    assert out["videos"] == 2 and not out["failed"], at.list(QUEUE)
+    assert all(u.startswith("data:video/mp4;base64,") for u in uploads)
+    import base64
+    mp4 = tmp_path / "check.mp4"
+    mp4.write_bytes(base64.b64decode(uploads[0].split(",", 1)[1]))
+    probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height",
+                            "-of", "csv=p=0", str(mp4)], capture_output=True, text=True).stdout
+    assert "video,1080,1920" in probe and "audio" in probe
+    after = at.get(QUEUE, reel["id"])["fields"]
+    assert after["Status"] == "Ready for Review" and after["Video URL"] == "https://database.blotato.com/v1.mp4"
+    assert after["AI Images"] == 2 and after["Media"] == [{"url": after["Video URL"]}]
+    assert sum(len(jobs) for jobs, _ in kie.calls) == 4  # product scenes never go to Kie
+
+    # publishing reuses the Blotato-hosted video instead of uploading it again
+    blot = Bl()
+    approve(at, reel["id"])
+    publishing.publish(settings, content_record_id=reel["id"], at=at, blotato=blot)
+    assert blot.posts[0]["post"]["content"]["mediaUrls"] == ["https://database.blotato.com/v1.mp4"]
+    assert len(uploads) == 2
+
+
+def test_scene_timing():
+    from content_ideas import video
+    assert video.scene_seconds([{"seconds": 3}] * 4, 12) == [3.0] * 4
+    assert sum(video.scene_seconds([{"seconds": 10}] * 6, 20)) == pytest.approx(20, abs=0.1)
+    assert video.wrap("every 911 generation, in order", 16) == ["EVERY 911", "GENERATION, IN", "ORDER"]

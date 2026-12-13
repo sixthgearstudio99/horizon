@@ -117,7 +117,7 @@ class FakeBlotato:
         return {"status": self.status, "publicUrl": f"https://www.instagram.com/p/CODE{sid[-1]}/"}
 
 
-TOPIC = "behind_the_scenes"
+TOPIC = "behind_the_print"
 
 
 class FakeClaude:
@@ -132,13 +132,13 @@ class FakeClaude:
             return {"scores": [{"id": i, "virality_score": 8, "relevance_score": 9, "topic": TOPIC,
                                 "key_summary": f"Summary {i}", "content_angle": "Do a BTS version"} for i in ids]}
         if "concepts" in props:
-            fmt = ["short_form_hook", "linkedin_thought_leadership", "youtube_tutorial", "newsletter_highlight",
-                   "short_form_hook"]
+            enum = props["concepts"]["items"]["properties"]["format"]["enum"]
+            fmt = (enum * 5)[:5]
             return {
                 "week_headline": "AI-assisted lean shoots are winning",
                 "executive_summary": "Lean crews + AI edit tools dominate attention this week.",
                 "youtube_insights": ["BTS breakdowns of lean shoots outperform."],
-                "linkedin_insights": ["Lost-pitch stories drive comments."],
+                "social_insights": ["Lineage carousels drive saves."],
                 "concepts": [{
                     "format": f, "working_title": f"Concept {n} <b>&</b>", "platforms": ["LinkedIn"],
                     "hook": "We shot this with three people.", "concept": "A concept.",
@@ -147,28 +147,40 @@ class FakeClaude:
                 } for n, f in enumerate(fmt, 1)],
             }
         if "angle" in props:  # copy package
-            formats = props["posts"]["items"]["properties"]["format"]["enum"]
+            post_props = props["posts"]["items"]["properties"]
+            formats = post_props["format"]["enum"]
+            handles = [h for h in post_props["product_handles"]["items"]["enum"] if h]
+            self.catalogue_handles = handles
             posts = []
             for f in formats:
                 posts.append({
                     "format": f, "hook_structure": "Contrarian take", "hook": f"Hook for {f}",
                     "caption": f"Hook for {f}\n\nBody copy.",
                     "thread": [f"Tweet {i} about lean crews." for i in range(1, 4)] if f == "twitter_thread" else [],
-                    "hashtags": ["#Filmmaking", "BTS", "lighting setup"], "call_to_action": "DM us",
-                    "slides": [{"headline": f"Slide {i}", "body": "b", "image_prompt": f"prompt {i}"}
-                               for i in range(1, 4)] if f == "instagram_carousel" else [],
-                    "image_prompt": "A gaffer adjusting a softbox" if f in ("instagram_single", "linkedin_post") else "",
+                    "hashtags": ["#Porsche911", "aircooled", "car art", "#automotiveart"], "call_to_action": "Link in bio",
+                    "product_handles": handles[:2],
+                    # slide 1 shows the first product (if any); the rest are AI images
+                    "slides": [{"headline": f"Slide {i}", "body": "b",
+                                "product_handle": handles[0] if handles and i == 1 else "",
+                                "image_prompt": "" if handles and i == 1 else f"prompt {i}"}
+                               for i in range(1, 4)] if f in ("instagram_carousel", "tiktok_slideshow") else [],
+                    "image_product_handle": handles[0] if handles and f == "instagram_single" else "",
+                    "image_prompt": "A 993 on a wet B-road at dusk" if f in ("instagram_single", "linkedin_post") else "",
                     "video_script": {"title": "Three-person shoot", "duration_seconds": 30,
-                                     "scenes": [{"timestamp": "0-3s", "visual": "Wide", "voiceover": "VO",
-                                                 "on_screen_text": "3 people"}],
+                                     "scenes": [{"timestamp": f"{i * 3}-{i * 3 + 3}s", "seconds": 3,
+                                                 "visual": "Wide", "voiceover": "",
+                                                 "on_screen_text": f"Scene {i} text",
+                                                 "product_handle": handles[0] if handles and i in (0, 3) else "",
+                                                 "image_prompt": "" if handles and i in (0, 3) else "a 993 at dawn"}
+                                                for i in range(4)],
                                      "video_prompt": "b-roll", "shot_list": ["Wide"]}
-                    if f in ("instagram_reel", "youtube_short", "youtube_long") else
+                    if f in ("instagram_reel", "tiktok_video", "youtube_short", "youtube_long") else
                     {"title": "", "duration_seconds": 0, "scenes": [], "video_prompt": "", "shot_list": []},
                 })
             return {"topic": TOPIC, "angle": "Lean crews", "posts": posts}
         if "posts" in props:  # analytics topic classification
             refs = [p["ref"] for p in json.loads(prompt.split("<posts>")[1].split("</posts>")[0])]
-            return {"posts": [{"ref": r, "topic": "ai_video_tools"} for r in refs]}
+            return {"posts": [{"ref": r, "topic": "car_culture_and_scene"} for r in refs]}
         if "logline" in props:  # Notion production blueprint
             return blueprint_fixture()
         raise AssertionError(f"unexpected schema {sorted(props)}")

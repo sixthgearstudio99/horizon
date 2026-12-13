@@ -1,4 +1,4 @@
-# Sixth Gear Studios content machine - suggested schedule (machine local time).
+# SixthGear Studios content machine - suggested schedule (machine local time).
 # Replace /path/to/horizon, then install with `crontab -e`.
 # Minutes are deliberately off the hour to avoid API rush-hour slowdowns.
 CM=/path/to/horizon/content-ideas-workflow/run.sh

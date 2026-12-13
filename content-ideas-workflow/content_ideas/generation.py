@@ -2,10 +2,14 @@
 
 create_posts():   Approved rows in "Ideas & Trends" -> Claude writes a content
                   package -> one "Content Queue" record per format (Status Draft).
-generate_media(): Draft queue records -> Kie.ai renders single images and
-                  carousel slides -> Status "Ready for Review". Text-only posts
-                  (X threads) go straight to "Ready for Review"; Reels, Shorts and
-                  long-form YouTube go to "Needs Video" (the studio films them).
+generate_media(): Draft queue records -> single images and carousel / slideshow
+                  slides: real product photos from the store where Claude chose a
+                  product, Kie.ai renders the rest -> Status "Ready for Review".
+                  Reels, TikTok videos and Shorts are built automatically from
+                  per-scene stills (video.py, ffmpeg) -> "Ready for Review".
+                  Text-only posts (X threads) go straight to "Ready for Review";
+                  long-form YouTube (or any video when [video] is off) goes to
+                  "Needs Video" (you film it).
 """
 
 from __future__ import annotations
@@ -13,24 +17,28 @@ from __future__ import annotations
 import json
 import logging
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
-from . import feedback, media
+from . import feedback, media, products, video
 from .airtable import Airtable, formula_str
 from .config import ConfigError, Settings
 from .llm import Claude
-from .prompts import brand_brief
+from .prompts import a_kind, brand_brief, business_goal
 from .scoring import topics
 
 log = logging.getLogger(__name__)
 
-# media: "slides" | "single" = Kie.ai renders it; "video" = studio films it; None = text only
+# media: "slides" | "single" = images (product photos or Kie.ai); "video" = built from stills
+# (video.py) or filmed by you; None = text only
 FORMATS = {
     "instagram_carousel": {"platform": "instagram", "label": "Instagram Carousel", "media": "slides"},
     "instagram_single": {"platform": "instagram", "label": "Instagram Single Image", "media": "single"},
     "instagram_reel": {"platform": "instagram", "label": "Instagram Reel", "media": "video"},
     "linkedin_post": {"platform": "linkedin", "label": "LinkedIn Post", "media": "single"},
     "twitter_thread": {"platform": "twitter", "label": "X Thread", "media": None},
+    "tiktok_slideshow": {"platform": "tiktok", "label": "TikTok Photo Slideshow", "media": "slides"},
+    "tiktok_video": {"platform": "tiktok", "label": "TikTok Video", "media": "video"},
     "youtube_short": {"platform": "youtube", "label": "YouTube Short", "media": "video"},
     "youtube_long": {"platform": "youtube", "label": "YouTube Long-form", "media": "video"},
 }
@@ -41,17 +49,27 @@ DRAFT, READY, NEEDS_VIDEO, APPROVED, FAILED = "Draft", "Ready for Review", "Need
 _S = {"type": "string"}
 
 
-def package_schema(settings: Settings, formats: list[str]) -> dict[str, Any]:
+def _handle_enum(handles: list[str], blank: bool) -> dict[str, Any]:
+    return {"type": "string", "enum": ([""] if blank else []) + list(handles) or [""]}
+
+
+def package_schema(settings: Settings, formats: list[str], handles: list[str] | None = None) -> dict[str, Any]:
+    """handles: the catalogue products Claude may feature (constrained so it can't invent one)."""
+    handles = handles or []
     scene = {"type": "object", "additionalProperties": False,
-             "required": ["timestamp", "visual", "voiceover", "on_screen_text"],
-             "properties": {"timestamp": _S, "visual": _S, "voiceover": _S, "on_screen_text": _S}}
+             "required": ["timestamp", "seconds", "visual", "voiceover", "on_screen_text", "product_handle",
+                          "image_prompt"],
+             "properties": {"timestamp": _S, "seconds": {"type": "integer"}, "visual": _S, "voiceover": _S,
+                            "on_screen_text": _S, "product_handle": _handle_enum(handles, True),
+                            "image_prompt": _S}}
     slide = {"type": "object", "additionalProperties": False,
-             "required": ["headline", "body", "image_prompt"],
-             "properties": {"headline": _S, "body": _S, "image_prompt": _S}}
+             "required": ["headline", "body", "product_handle", "image_prompt"],
+             "properties": {"headline": _S, "body": _S, "product_handle": _handle_enum(handles, True),
+                            "image_prompt": _S}}
     post = {
         "type": "object", "additionalProperties": False,
         "required": ["format", "hook_structure", "hook", "caption", "thread", "hashtags", "call_to_action",
-                     "slides", "image_prompt", "video_script"],
+                     "product_handles", "slides", "image_product_handle", "image_prompt", "video_script"],
         "properties": {
             "format": {"type": "string", "enum": formats},
             "hook_structure": _S,
@@ -60,7 +78,9 @@ def package_schema(settings: Settings, formats: list[str]) -> dict[str, Any]:
             "caption": _S,
             "hashtags": {"type": "array", "items": _S},
             "call_to_action": _S,
+            "product_handles": {"type": "array", "items": _handle_enum(handles, not handles)},
             "slides": {"type": "array", "items": slide},
+            "image_product_handle": _handle_enum(handles, True),
             "image_prompt": _S,
             "video_script": {
                 "type": "object", "additionalProperties": False,
@@ -82,50 +102,97 @@ def package_schema(settings: Settings, formats: list[str]) -> dict[str, Any]:
 def copy_system(settings: Settings) -> str:
     gen = settings.section("generation")
     perf = feedback.prompt_block(feedback.load_profile(settings))
-    return f"""You are the senior social copywriter and creative director for a UK video production studio.
-You turn a trending topic into ready-to-publish posts that position the studio as the expert, show its craft,
-and drive enquiries.
+    name = settings.business.get("name", "the brand")
+    return f"""You are the senior social copywriter and creative director for {name}, {a_kind(settings)}.
+You turn a trending topic or a team idea into ready-to-publish posts that the brand's audience wants to save, \
+share and comment on, and that lead naturally to its products. Goal: {business_goal(settings)}
 
 {brand_brief(settings)}
 {perf}
 
 Rules for every post:
-- British English, brand tone. No clichés ("in today's fast-paced world", "game-changer", "let's dive in").
+- British English, brand tone. No clichés ("in today's fast-paced world", "game-changer", "let's dive in", \
+"petrolheads assemble"). Enthusiast to enthusiast: the facts and details must be right.
 - hook_structure: name the viral hook structure you used, chosen from: {', '.join(gen.get('hook_structures', []))}. \
 Vary structures across the posts.
-- hook: the first line / first 2 seconds, written to that structure. Specific, curiosity- or tension-led, under \
-15 words.
-- caption: platform-native. It must open with the hook. Instagram: short paragraphs, line breaks, ends with the \
-call to action. LinkedIn: 120-250 words, insight-led, a clear point of view from a studio that does this work daily, \
-no emojis in the first line; structure it as hook line, a one-line "re-hook" that raises the stakes, short \
-skimmable body (3-5 one-sentence paragraphs or a numbered breakdown), a takeaway, then a question that invites \
-comments. YouTube: the video description (2-4 sentences). X thread: the caption is the first tweet.
-- hashtags: {gen.get('hashtags_per_post', 8)} niche hashtags without spaces, mixing broad and specific. Do not repeat \
-these, they are added automatically: {', '.join(gen.get('brand_hashtags', []))}.
-- call_to_action: one line pointing to {settings.business.get('website')} or a DM, never pushy.
-- Never invent statistics, client names or results. Reference the trend's source only if it is public news.
+- hook: the first line / first slide / first 2 seconds, written to that structure. Specific, curiosity-, \
+nostalgia- or tension-led, under 15 words.
+- caption: platform-native. It must open with the hook. Instagram: short paragraphs, line breaks, a line of \
+story or detail a fan would appreciate, ends with the call to action. TikTok: 1-3 short lines, conversational, \
+under 300 characters, ending with a question or the call to action. LinkedIn: 120-250 words, insight-led. \
+YouTube: the video description (2-4 sentences). X thread: the caption is the first tweet.
+- hashtags: {gen.get('hashtags_per_post', 8)} niche hashtags without spaces, mixing broad car-culture tags and \
+specific ones (model, generation, race, era). Do not repeat these, they are added automatically: \
+{', '.join(gen.get('brand_hashtags', []))}.
+- product_handles: the 0-3 products from <catalogue> this post features or links to, best match first. Only \
+feature a product that genuinely fits the post (the same car, era, race or theme); an empty list is fine for a \
+pure story post. Never claim the store sells something that is not in the catalogue.
+- call_to_action: one line. Instagram and TikTok captions can't hold links, so point to "the link in bio" and \
+name the featured print or collection (or the newsletter offer). Never pushy, and only offers from the brief.
+- Never invent statistics, prices, reviews or customer stories. Reference the source only if it is public news.
+
+Images. Carousel slides, slideshow slides and single images are either a real product photo or an AI image:
+- product_handle / image_product_handle = a handle from <catalogue> to use that product's real photo (best for \
+the reveal, "the print", room and gift slides; at least one slide of every carousel and slideshow should show a \
+featured product when there is one). Leave it "" for an AI image and write image_prompt.
+- image_prompt (under 60 words, when the image is AI): a striking visual in the brand style (subject, setting, \
+light, composition) that leaves clean negative space for a headline. Cars must be described accurately by make, \
+model and generation, with no logos, badges or liveries. Keep one consistent look across slides. When a product \
+photo is used, image_prompt may be "".
 
 Format-specific fields (use empty values for fields that do not apply to a format):
-- instagram_carousel: slides = {gen.get('carousel_slides', 7)} slides. Slide 1 is the hook, the last slide is the CTA. \
-headline <= 8 words, body <= 25 words. image_prompt describes a striking 4:5 visual for that slide (subject, setting, \
-lighting, lens, composition) that leaves clean negative space for the headline. Keep a consistent look across slides.
-- instagram_single and linkedin_post: image_prompt = one premium, photographic 4:5 (Instagram) or 1.91:1-safe \
-(LinkedIn) image concept. No text in the image unless essential.
-- instagram_reel and youtube_short: video_script for a {gen.get('reel_seconds', 30)}-second vertical video the studio \
-films itself: scenes with timestamps, what is on screen, voiceover and on-screen text; shot_list = the camera setups \
-to film; video_prompt = a single text-to-video prompt for an AI b-roll generator to supplement the footage. \
-title = the YouTube Shorts title (under 70 characters).
-- twitter_thread: thread = {gen.get('thread_tweets', 6)} tweets AFTER the first one (the caption). Each tweet under 270 \
-characters, one idea per tweet, no hashtags except at most 2 in the last tweet, last tweet = CTA. No "1/" numbering.
-- youtube_long: a {gen.get('long_form_minutes', 8)}-minute tutorial or breakdown. video_script.title = the YouTube \
-title (under 70 characters, curiosity + keyword); scenes = the outline sections in order (timestamp like "00:00-00:45", \
-visual = what is on screen / b-roll, voiceover = the talking points, on_screen_text = chapter title); start with a cold \
-open hook and a promise, end with a CTA; shot_list = A-roll and B-roll setups; caption = the description.
+- instagram_carousel: slides = {gen.get('carousel_slides', 6)} slides (4:5). Slide 1 is the hook, the last slide \
+is the CTA (usually the featured print). headline <= 8 words, body <= 25 words.
+- tiktok_slideshow: slides = {gen.get('slideshow_slides', 5)} vertical 9:16 photos for a TikTok photo \
+slideshow: slide 1 = the hook as a bold headline, then one beat per slide (e.g. one generation or one moment per \
+slide), last slide = the print or the CTA. headline <= 6 words, body <= 15 words (shown as on-screen text).
+- instagram_single and linkedin_post: one image: image_product_handle or image_prompt (4:5 for Instagram, \
+1.91:1-safe for LinkedIn). No text in an AI image unless essential.
+{video_rules(settings)}
+- twitter_thread: thread = {gen.get('thread_tweets', 6)} tweets AFTER the first one (the caption). Each tweet under \
+270 characters, one idea per tweet, no hashtags except at most 2 in the last tweet, last tweet = CTA.
+- youtube_long: a {gen.get('long_form_minutes', 8)}-minute story or breakdown. video_script.title = the YouTube \
+title (under 70 characters); scenes = the outline sections in order (timestamp like "00:00-00:45", visual, \
+voiceover, on_screen_text = chapter title); shot_list = A-roll and B-roll; caption = the description.
 Leave thread empty except for twitter_thread.
 Write one post for each requested format, in the order requested."""
 
 
-def copy_prompt(trend: dict[str, Any], formats: list[str], extra_context: str) -> str:
+def video_rules(settings: Settings) -> str:
+    gen = settings.section("generation")
+    secs = gen.get("reel_seconds", 30)
+    if video.enabled(settings):
+        return f"""- instagram_reel, tiktok_video and youtube_short: the machine BUILDS these videos automatically, so \
+write the video_script as {gen.get('reel_scenes', 7)} scenes for a ~{secs}-second vertical (9:16) video. Each scene \
+is ONE still image shown with a slow push-in and its on-screen text, crossfading to the next, set to music. \
+There is no voiceover, so on_screen_text carries the whole story: <= 7 words per scene, punchy, scene 1 is a \
+pattern-break hook, the last scene is the payoff + CTA (the featured print). Per scene: seconds (2-5; the hook \
+2-3), the image = product_handle (a real product photo from <catalogue>: use it for the print reveal and CTA \
+scenes) or "" with image_prompt (an AI image, under 60 words, vertical composition, no text in the image, \
+leave the top third calm for the on-screen text); visual = a short description of the image; voiceover = "". \
+timestamp like "0-3s". shot_list = [] and video_prompt = "". title = the YouTube Shorts title (under 70 \
+characters), empty for Reels and TikTok. If an idea has both an instagram_reel and a tiktok_video, vary the \
+hook and order so they are not identical, and write platform-specific captions."""
+    return f"""- instagram_reel and youtube_short: video_script for a {secs}-second vertical video you can film on a \
+phone (e.g. unboxing a print, hanging it, a room reveal, the print next to the real car): scenes with timestamps \
+and seconds, what is on screen, voiceover and on-screen text (product_handle "" and image_prompt ""); \
+shot_list = the shots to film; video_prompt = a single text-to-video prompt for optional AI b-roll. \
+title = the YouTube Shorts title (under 70 characters).
+- tiktok_video: as instagram_reel but TikTok-native: a pattern-break hook in the first second, fast cuts, \
+on-screen text on every beat; title empty. If the idea also has an instagram_reel, make the script work for \
+both (film once, post to both), but write a TikTok-specific caption."""
+
+
+def catalogue_block(items: list[products.Product]) -> str:
+    if not items:
+        return "<catalogue>\n(no product catalogue available: leave every product field empty)\n</catalogue>"
+    lines = "\n".join(p.prompt_line() for p in items)
+    return ("<catalogue>\nProducts in the store (handle | title | type | price | tags | description), closest to "
+            f"this idea first:\n{lines}\n</catalogue>")
+
+
+def copy_prompt(trend: dict[str, Any], formats: list[str], extra_context: str,
+                catalogue: list[products.Product] | None = None) -> str:
     return f"""Create one post for each of these formats: {', '.join(formats)}.
 
 <trend>
@@ -138,15 +205,17 @@ Topic: {trend.get('Topic', '')}
 {extra_context}
 </trend>
 
-First choose the topic label and one-sentence angle for the studio, then write the posts."""
+{catalogue_block(catalogue or [])}
+
+First choose the topic label and a one-sentence angle for the brand, then write the posts."""
 
 
 def generate_package(trend: dict[str, Any], settings: Settings, claude: Claude, formats: list[str],
-                     extra_context: str = "") -> dict[str, Any]:
+                     extra_context: str = "", catalogue: list[products.Product] | None = None) -> dict[str, Any]:
     data = claude.json_call(
         system=copy_system(settings),
-        prompt=copy_prompt(trend, formats, extra_context),
-        schema=package_schema(settings, formats),
+        prompt=copy_prompt(trend, formats, extra_context, catalogue),
+        schema=package_schema(settings, formats, [p.handle for p in catalogue or []]),
         effort=settings.section("claude").get("copy_effort", "medium"),
     )
     got = [p["format"] for p in data.get("posts", [])]
@@ -171,7 +240,9 @@ def format_script(script: dict[str, Any]) -> str:
         return ""
     lines = [f"{script.get('title', '')} ({script.get('duration_seconds', '?')}s)", ""]
     for s in script["scenes"]:
-        lines.append(f"[{s['timestamp']}] VISUAL: {s['visual']}")
+        image = (f"product photo ({s['product_handle']})" if s.get("product_handle")
+                 else f"AI image: {s['image_prompt']}" if s.get("image_prompt") else "")
+        lines.append(f"[{s['timestamp']}] VISUAL: {s['visual']}" + (f"  [{image}]" if image else ""))
         if s.get("voiceover"):
             lines.append(f"    VO: {s['voiceover']}")
         if s.get("on_screen_text"):
@@ -181,11 +252,58 @@ def format_script(script: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def resolve_products(post: dict[str, Any], catalogue: dict[str, products.Product]) -> dict[str, Any]:
+    """Featured products, and the real photo for each slide / single image that uses one.
+
+    A product used on several slides shows a different photo of it each time, where it has them.
+    Unknown handles are ignored (the slide or image falls back to its AI prompt).
+    """
+    featured: list[products.Product] = []
+    scenes_in = (post.get("video_script") or {}).get("scenes") or []
+    for handle in [*(post.get("product_handles") or []), post.get("image_product_handle") or "",
+                   *[sl.get("product_handle") or "" for sl in post.get("slides") or []],
+                   *[sc.get("product_handle") or "" for sc in scenes_in]]:
+        if handle in catalogue and catalogue[handle] not in featured:
+            featured.append(catalogue[handle])
+    used: dict[str, int] = {}
+
+    def photo(handle: str) -> str | None:
+        product = catalogue.get(handle or "")
+        if not product or not product.images:
+            return None
+        n = used.get(handle, 0)
+        used[handle] = n + 1
+        return product.images[n % len(product.images)]
+
+    slides = []
+    for sl in post.get("slides") or []:
+        sl = dict(sl)
+        url = photo(sl.get("product_handle", ""))
+        if url:
+            sl["product_image_url"] = url
+        else:
+            sl.pop("product_handle", None)
+        slides.append(sl)
+    scenes = []
+    for sc in scenes_in:
+        sc = dict(sc)
+        url = photo(sc.get("product_handle", ""))
+        if url:
+            sc["product_image_url"] = url
+        else:
+            sc.pop("product_handle", None)
+        scenes.append(sc)
+    return {"featured": featured, "slides": slides, "scenes": scenes,
+            "single_image": photo(post.get("image_product_handle", ""))}
+
+
 def queue_fields(post: dict[str, Any], package: dict[str, Any], trend_rec: dict[str, Any],
-                 settings: Settings) -> dict[str, Any]:
+                 settings: Settings, catalogue: dict[str, products.Product] | None = None) -> dict[str, Any]:
     fmt = post["format"]
     meta = FORMATS[fmt]
     script = post.get("video_script") or {}
+    prod = resolve_products(post, catalogue or {})
+    slides = prod["slides"]
     return {
         "Name": f"{meta['label']}: {post['hook'][:80]}",
         "Format": fmt,
@@ -199,8 +317,13 @@ def queue_fields(post: dict[str, Any], package: dict[str, Any], trend_rec: dict[
         "Caption": post["caption"],
         "Hashtags": " ".join(merge_hashtags(post.get("hashtags", []), settings)),
         "Call To Action": post.get("call_to_action"),
-        "Slides": json.dumps(post.get("slides") or [], ensure_ascii=False, indent=1) if post.get("slides") else None,
+        "Slides": json.dumps(slides, ensure_ascii=False, indent=1) if slides else None,
         "Image Prompt": post.get("image_prompt") or None,
+        "Product Image URL": prod["single_image"] if meta["media"] == "single" else None,
+        "Video Scenes": json.dumps(prod["scenes"], ensure_ascii=False, indent=1)
+        if meta["media"] == "video" and prod["scenes"] else None,
+        "Featured Products": "\n".join(p.title for p in prod["featured"]) or None,
+        "Product URLs": "\n".join(p.url for p in prod["featured"]) or None,
         "Video Script": format_script(script) or None,
         "Video Prompt": script.get("video_prompt") or None,
         "YouTube Title": script.get("title") if meta["platform"] == "youtube" else None,
@@ -245,6 +368,9 @@ def create_posts(settings: Settings, claude: Claude, *, trend_record_id: str | N
         trends = at.list(trends_t, formula="{Status}='Approved'", max_records=limit,
                          sort=[("Score", "desc")])
     summary: dict[str, Any] = {"trends": 0, "posts": 0, "failed": [], "trend_ids": []}
+    catalogue = products.load(settings) if trends else []
+    by_handle = products.by_handle(catalogue)
+    shortlist_size = int(settings.section("products").get("max_in_prompt", 40))
     for rec in trends:
         rid = rec["id"]
         at.update(trends_t, rid, {"Status": "Generating"})  # claim it so a parallel run skips it
@@ -259,8 +385,12 @@ def create_posts(settings: Settings, claude: Claude, *, trend_record_id: str | N
             extra = "\n".join(context)
             # A team idea's Preferred Formats win, unless formats were passed explicitly.
             chosen = formats or preferred_formats(rec["fields"]) or default_formats
-            package = generate_package(rec["fields"], settings, claude, chosen, extra)
-            fields = [queue_fields(p, package, rec, settings) for p in package.get("posts", [])
+            f = rec["fields"]
+            idea_text = " ".join(str(f.get(k) or "") for k in ("Title", "Key Summary", "Content Angle", "Topic",
+                                                                "Description")) + " " + extra
+            shortlist = products.shortlist(catalogue, idea_text, shortlist_size)
+            package = generate_package(f, settings, claude, chosen, extra, shortlist)
+            fields = [queue_fields(p, package, rec, settings, by_handle) for p in package.get("posts", [])
                       if p.get("format") in FORMATS]
             at.create(queue_t, fields)
             at.update(trends_t, rid, {"Status": "Generated", "Topic": package.get("topic")})
@@ -277,43 +407,157 @@ def create_posts(settings: Settings, claude: Claude, *, trend_record_id: str | N
 
 def _image_jobs(fields: dict[str, Any], settings: Settings) -> list[media.ImageJob]:
     cfg = settings.section("media")
-    kind = FORMATS[fields["Format"]]["media"]
+    fmt = fields["Format"]
+    kind = FORMATS[fmt]["media"]
     if kind == "slides":
+        ratio = cfg.get("slideshow_aspect_ratio", "9:16") if fmt == "tiktok_slideshow" \
+            else cfg.get("carousel_aspect_ratio", "4:5")
         slides = json.loads(fields.get("Slides") or "[]")
         jobs = []
         for n, s in enumerate(slides, 1):
-            prompt = s["image_prompt"]
+            if s.get("product_image_url"):  # the real product photo, used as-is
+                jobs.append(media.ImageJob(f"slide-{n}", f"product photo: {s.get('product_handle', '')}", ratio,
+                                           direct_url=s["product_image_url"]))
+                continue
+            prompt = s.get("image_prompt") or ""
+            if not prompt.strip():
+                prompt = f"An editorial graphic slide for: {s.get('headline', '')}"
             if cfg.get("render_text_on_slides", True) and s.get("headline"):
-                prompt += (f"\nTypography: bold, clean sans-serif headline text reading exactly \"{s['headline']}\" "
-                           "placed in the negative space, high contrast, perfectly legible, no other text.")
-            jobs.append(media.ImageJob(f"slide-{n}", media.styled(prompt, settings),
-                                       cfg.get("carousel_aspect_ratio", "4:5")))
+                prompt += (f"\nTypography: bold, condensed, uppercase sans-serif headline reading exactly "
+                           f"\"{s['headline']}\" placed in the negative space, high contrast, perfectly legible, "
+                           "no other text.")
+            jobs.append(media.ImageJob(f"slide-{n}", media.styled(prompt, settings), ratio))
         return jobs
-    if kind == "single" and fields.get("Image Prompt"):
-        ratio = cfg.get("linkedin_aspect_ratio", "16:9") if fields["Format"] == "linkedin_post" \
+    if kind == "single":
+        ratio = cfg.get("linkedin_aspect_ratio", "16:9") if fmt == "linkedin_post" \
             else cfg.get("single_aspect_ratio", "4:5")
-        return [media.ImageJob("image", media.styled(fields["Image Prompt"], settings), ratio)]
+        if fields.get("Product Image URL"):
+            return [media.ImageJob("image", "product photo", ratio, direct_url=fields["Product Image URL"])]
+        if fields.get("Image Prompt"):
+            return [media.ImageJob("image", media.styled(fields["Image Prompt"], settings), ratio)]
     return []
 
 
+class _Clients:
+    """Kie.ai and Blotato clients, created only when a record needs them."""
+
+    def __init__(self, settings: Settings, kie=None, blotato=None):
+        self.settings, self._kie, self._blotato = settings, kie, blotato
+
+    @property
+    def kie(self):
+        self._kie = self._kie or media.client(self.settings)
+        return self._kie
+
+    @property
+    def blotato(self):
+        if self._blotato is None:
+            from .publishing import client  # publishing imports this module
+            self._blotato = client(self.settings)
+        return self._blotato
+
+
+def _render(jobs: list[media.ImageJob], settings: Settings, clients: _Clients) -> list[media.ImageJob]:
+    """Product photos are used as-is; AI jobs go to Kie.ai. Returns the AI jobs."""
+    cfg = settings.section("media")
+    ai_jobs = [j for j in jobs if j.is_ai]
+    for j in jobs:
+        if not j.is_ai:
+            j.urls = [j.direct_url]
+    if ai_jobs:
+        clients.kie.run(ai_jobs, model=cfg.get("model", "nano-banana-pro"), extra_input=cfg.get("extra_input", {}),
+                        resolution=cfg.get("resolution", "2K"), output_format=cfg.get("output_format", "png"),
+                        poll_interval=float(cfg.get("poll_interval_seconds", 6)),
+                        timeout=float(cfg.get("timeout_seconds", 600)),
+                        max_prompt_chars=int(cfg.get("max_prompt_chars", 0)))
+    return ai_jobs
+
+
+def _image_ext(url: str) -> str:
+    suffix = Path(url.split("?")[0]).suffix.lower()
+    return suffix if suffix in (".jpg", ".jpeg", ".png", ".webp") else ".jpg"
+
+
+def _video_jobs(scenes: list[dict[str, Any]], settings: Settings) -> list[media.ImageJob]:
+    ratio = settings.section("media").get("slideshow_aspect_ratio", "9:16")
+    jobs = []
+    for n, sc in enumerate(scenes, 1):
+        if sc.get("product_image_url"):
+            jobs.append(media.ImageJob(f"scene-{n}", f"product photo: {sc.get('product_handle', '')}", ratio,
+                                       direct_url=sc["product_image_url"]))
+        else:
+            prompt = sc.get("image_prompt") or sc.get("visual") or sc.get("on_screen_text") or "an editorial car image"
+            prompt += "\nNo text, letters or numbers in the image."
+            jobs.append(media.ImageJob(f"scene-{n}", media.styled(prompt, settings), ratio))
+    return jobs
+
+
+def _build_video(rid: str, fields: dict[str, Any], settings: Settings, clients: _Clients) -> dict[str, Any]:
+    """Scene images -> MP4 (ffmpeg) -> Blotato-hosted URL. Returns the Airtable fields to write."""
+    scenes = json.loads(fields.get("Video Scenes") or "[]")
+    jobs = _video_jobs(scenes, settings)
+    ai_jobs = _render(jobs, settings, clients)
+    errors = [f"{j.key}: {j.error}" for j in jobs if j.error]
+    if errors:
+        raise RuntimeError("; ".join(errors))
+    seconds = video.scene_seconds(scenes, float(settings.section("generation").get("reel_seconds", 30)))
+    with video.tempdir() as tmp:
+        tmp = Path(tmp)
+        shots = []
+        for n, (job, sc, secs) in enumerate(zip(jobs, scenes, seconds), 1):
+            img = video.download(job.urls[0], tmp / f"scene-{n}{_image_ext(job.urls[0])}")
+            shots.append(video.Shot(img, secs, sc.get("on_screen_text", ""), "cover" if job.is_ai else "contain"))
+        mp4 = video.build(shots, tmp / f"{rid}.mp4", settings, seed=rid)
+        hosted = clients.blotato.upload_media(video.data_uri(mp4))
+    return {
+        "Video URL": hosted,
+        "Media": [{"url": hosted}],
+        "Media URLs": "\n".join(j.urls[0] for j in jobs),
+        "Image Prompts Used": "\n\n".join(f"[{j.key}] {j.prompt}" for j in jobs),
+        "AI Images": len(ai_jobs),
+    }
+
+
+def auto_video(fields: dict[str, Any], settings: Settings) -> bool:
+    return (video.enabled(settings) and fields.get("Format") in video.auto_formats(settings)
+            and bool(fields.get("Video Scenes")))
+
+
 def generate_media(settings: Settings, *, content_record_id: str | None = None,
-                   at: Airtable | None = None, kie: media.KieAI | None = None) -> dict[str, Any]:
-    """Render images for Draft queue records (or one record)."""
+                   at: Airtable | None = None, kie: media.KieAI | None = None, blotato=None) -> dict[str, Any]:
+    """Images for Draft queue records (or one record); Reels / TikToks / Shorts are built from scene stills."""
     at = at or settings.airtable()
     queue_t = settings.table("content")
     cfg = settings.section("media")
+    clients = _Clients(settings, kie, blotato)
     if content_record_id:
         records = [at.get(queue_t, content_record_id)]
     else:
         records = at.list(queue_t, formula=f"{{Status}}={formula_str(DRAFT)}",
                           max_records=int(cfg.get("max_records_per_run", 10)))
-    summary = {"records": 0, "images": 0, "failed": []}
+    summary = {"records": 0, "images": 0, "videos": 0, "failed": []}
     for rec in records:
         rid, fields = rec["id"], rec["fields"]
         kind = FORMATS.get(fields.get("Format"), {}).get("media")
-        if kind == "video":  # Reels, Shorts, long-form: the studio films and edits these
-            at.update(queue_t, rid, {"Status": NEEDS_VIDEO})
+        if kind == "video":
+            if not auto_video(fields, settings):  # long-form, or videos switched off: you film these
+                at.update(queue_t, rid, {"Status": NEEDS_VIDEO})
+                summary["records"] += 1
+                continue
+            at.update(queue_t, rid, {"Status": "Rendering"})
+            try:
+                out = _build_video(rid, fields, settings, clients)
+            except ConfigError:
+                at.update(queue_t, rid, {"Status": DRAFT})
+                raise
+            except Exception as exc:
+                log.exception("Video build failed for %s", rid)
+                at.update(queue_t, rid, {"Status": FAILED, "Error": f"video: {exc}"[:1000]})
+                summary["failed"].append(rid)
+                continue
+            at.update(queue_t, rid, {**ready_fields(settings), **out, "Error": ""})
             summary["records"] += 1
+            summary["videos"] += 1
             continue
         if kind is None:  # text-only (X threads)
             at.update(queue_t, rid, ready_fields(settings))
@@ -325,11 +569,7 @@ def generate_media(settings: Settings, *, content_record_id: str | None = None,
             summary["failed"].append(rid)
             continue
         at.update(queue_t, rid, {"Status": "Rendering"})
-        kie = kie or media.client(settings)
-        kie.run(jobs, model=cfg.get("model", "nano-banana-pro"), extra_input=cfg.get("extra_input", {}),
-                resolution=cfg.get("resolution", "2K"), output_format=cfg.get("output_format", "png"),
-                poll_interval=float(cfg.get("poll_interval_seconds", 6)),
-                timeout=float(cfg.get("timeout_seconds", 600)))
+        ai_jobs = _render(jobs, settings, clients)
         errors = [f"{j.key}: {j.error}" for j in jobs if j.error]
         urls = [j.urls[0] for j in jobs if j.urls]
         if errors:
@@ -342,6 +582,7 @@ def generate_media(settings: Settings, *, content_record_id: str | None = None,
             "Media URLs": "\n".join(urls),
             "Media": [{"url": u} for u in urls],  # Airtable copies them, so links outlive Kie's expiry
             "Image Prompts Used": "\n\n".join(f"[{j.key}] {j.prompt}" for j in jobs),
+            "AI Images": len(ai_jobs),
             "Error": "",
         })
         summary["records"] += 1

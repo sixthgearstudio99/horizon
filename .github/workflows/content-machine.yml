@@ -1,0 +1,102 @@
+# SixthGear Studios content machine: runs every stage on GitHub's servers.
+# Keys live in Settings -> Secrets and variables -> Actions (never in files: this repo is public).
+# Times are UTC (UK winter time; an hour earlier in UK summer time). GitHub can start
+# scheduled runs a few minutes late.
+name: Content machine
+
+on:
+  schedule:
+    - cron: "17 6 * * 1,3,5"       # ideas: full scrape (Mon/Wed/Fri) + team ideas + news
+    - cron: "17 6 * * 0,2,4,6"     # ideas: team ideas + news only (other days, no Apify cost)
+    - cron: "23 9,15 * * *"        # write posts, Notion blueprints, images (twice a day)
+    - cron: "55 7,11,16,18 * * *"  # publish anything due (ready_to_post = POST_NOW)
+    - cron: "12 7 * * 1"           # weekly digest email (Mondays)
+    - cron: "37 21 * * 0"          # Instagram results -> Analytics (Sundays)
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "e.g. daily | daily --ingest-only | create-posts | generate-media | publish | digest | analytics | accounts | products"
+        required: true
+        default: daily
+
+concurrency:
+  group: content-machine-${{ github.event.schedule || inputs.command }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: content-ideas-workflow
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: content-ideas-workflow/requirements.txt
+      - run: pip install -r requirements.txt
+      # History (seen ideas, post metrics) and the performance profile persist between runs.
+      - uses: actions/cache@v4
+        with:
+          path: content-ideas-workflow/data
+          key: content-machine-data-${{ github.run_id }}
+          restore-keys: content-machine-data-
+      - name: Pick commands
+        id: pick
+        env:
+          MANUAL: ${{ inputs.command }}
+        run: |
+          case "${{ github.event.schedule }}" in
+            "17 6 * * 1,3,5")      cmds="daily" ;;
+            "17 6 * * 0,2,4,6")    cmds="daily --sources manual,tavily" ;;
+            "23 9,15 * * *")       cmds="create-posts;blueprint;generate-media" ;;
+            "55 7,11,16,18 * * *") cmds="publish" ;;
+            "12 7 * * 1")          cmds="digest" ;;
+            "37 21 * * 0")         cmds="analytics" ;;
+            *)                     cmds="$MANUAL" ;;
+          esac
+          echo "cmds=$cmds" >> "$GITHUB_OUTPUT"
+      - name: Install ffmpeg (builds the Reels and TikTok videos)
+        if: contains(steps.pick.outputs.cmds, 'generate-media')
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg)
+      - name: Run
+        env:
+          CMDS: ${{ steps.pick.outputs.cmds }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          PERPLEXITY_API_KEY: ${{ secrets.PERPLEXITY_API_KEY }}
+          KEY_AI_API_KEY: ${{ secrets.KEY_AI_API_KEY }}
+          BLOTATO_API_KEY: ${{ secrets.BLOTATO_API_KEY }}
+          BLOTATO_INSTAGRAM_ACCOUNT_ID: ${{ secrets.BLOTATO_INSTAGRAM_ACCOUNT_ID }}
+          BLOTATO_TIKTOK_ACCOUNT_ID: ${{ secrets.BLOTATO_TIKTOK_ACCOUNT_ID }}
+          AIRTABLE_API_KEY: ${{ secrets.AIRTABLE_API_KEY }}
+          AIRTABLE_BASE_ID: ${{ secrets.AIRTABLE_BASE_ID }}
+          NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
+          NOTION_PARENT_PAGE_ID: ${{ secrets.NOTION_PARENT_PAGE_ID }}
+          INSTAGRAM_USERNAME: ${{ secrets.INSTAGRAM_USERNAME }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: "587"
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          REPORT_FROM: ${{ secrets.REPORT_FROM }}
+          REPORT_TO: ${{ secrets.REPORT_TO }}
+        run: |
+          set +e
+          failed=0
+          IFS=';' read -ra list <<< "$CMDS"
+          for c in "${list[@]}"; do
+            echo "::group::$c"
+            # shellcheck disable=SC2086
+            python -m content_ideas $c; code=$?
+            echo "::endgroup::"
+            # 0 ok, 2 partly failed (see log), 3 nothing to do: only 1 fails the run
+            if [ "$code" = "1" ]; then failed=1; echo "::error::'$c' failed - open this step's log"; fi
+          done
+          exit $failed

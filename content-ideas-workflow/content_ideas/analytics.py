@@ -23,6 +23,7 @@ from . import feedback
 from .airtable import Airtable
 from .config import ConfigError, Settings
 from .llm import Claude
+from .prompts import a_kind
 from .scoring import topics
 from .sources._util import pick, run_actor, to_datetime, to_int
 from .storage import SQLiteStore
@@ -237,7 +238,8 @@ def classify_topics(posts: list[dict[str, Any]], settings: Settings, claude: Cla
     payload = json.dumps([{"ref": n, "platform": p["platform"], "caption": p["caption"][:400]}
                           for n, p in enumerate(todo)], ensure_ascii=False)
     result = claude.json_call(
-        system="You label social posts from a UK video production studio with one topic each from a fixed list.",
+        system=(f"You label social posts from {settings.business.get('name', 'a brand')}, "
+                f"{a_kind(settings)}, with one topic each from a fixed list."),
         prompt=f"Label each post's topic.\n<posts>\n{payload}\n</posts>",
         schema=schema, effort="low",
     )

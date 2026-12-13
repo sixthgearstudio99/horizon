@@ -21,7 +21,7 @@ def _csv(value: str) -> list[str]:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    p = argparse.ArgumentParser(prog="content_ideas", description="Sixth Gear Studios AI content machine")
+    p = argparse.ArgumentParser(prog="content_ideas", description="SixthGear Studios AI content machine")
     p.add_argument("--config", help="Path to config.toml (default: project config.toml)")
     p.add_argument("-v", "--verbose", action="store_true")
     sub = p.add_subparsers(dest="command", required=True)
@@ -55,7 +55,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
     sub.add_parser("analytics", help="Stage 6: scrape Instagram/LinkedIn/X metrics, update Analytics + scoring profile")
 
+    sub.add_parser("products", help="Read the Shopify product feed and list what posts can feature")
+
     sub.add_parser("accounts", help="List the social accounts connected to Blotato (to find account IDs)")
+
+    sa = sub.add_parser("setup-airtable", help="Create the four Airtable tables and their fields (safe to re-run)")
+    sa.add_argument("--dry-run", action="store_true", help="Only show what would be created")
 
     s = sub.add_parser("serve", help="Run the webhook server")
     s.add_argument("--host", default="0.0.0.0")
@@ -86,12 +91,35 @@ def dispatch(args: argparse.Namespace) -> dict:
                                    run_date=date.fromisoformat(args.date) if args.date else None)
     if cmd == "analytics":
         return pipeline.run_analytics(settings)
+    if cmd == "setup-airtable":
+        from .airtable_setup import setup
+        return setup(settings, dry_run=args.dry_run)
+    if cmd == "products":
+        from . import products
+        if not settings.section("products").get("enabled", True):
+            raise pipeline.NothingToDo("Products are turned off in config.toml [products]")
+        got = products.load(settings, refresh=True)
+        if not got:
+            raise ConfigError(f"No products read from {products.feed_url(settings)}; "
+                              "check the website address or set [products] feed_url")
+        for prod in got:
+            print(f"{prod.title}  ({len(prod.images)} photos)  {prod.url}")
+        return {"products": len(got), "feed": products.feed_url(settings)}
     if cmd == "accounts":
-        from .publishing import client
-        accounts = client(settings).accounts()
-        for a in accounts:
-            print(f"{a.get('platform', '?'):<10} {a.get('id')}  {a.get('fullname') or a.get('username')}")
-        return {"accounts": len(accounts)}
+        from .generation import FORMATS
+        from .publishing import ACCOUNT_ENV, client
+        blotato = client(settings)
+        platforms = sorted({FORMATS[f]["platform"] for f in settings.section("generation").get("formats", [])
+                            if f in FORMATS})
+        found = 0
+        for platform in platforms:
+            accounts = blotato.accounts(platform)
+            found += len(accounts)
+            for a in accounts:
+                print(f"{ACCOUNT_ENV[platform]} = {a.get('id')}   ({a.get('fullname') or a.get('username')})")
+            if not accounts:
+                print(f"No {platform} account connected in Blotato")
+        return {"accounts": found, "platforms": platforms}
     raise ConfigError(f"Unknown command {cmd}")
 
 

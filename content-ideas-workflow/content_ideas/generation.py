@@ -66,13 +66,12 @@ def package_schema(settings: Settings, formats: list[str], handles: list[str] | 
              "required": ["headline", "body", "product_handle", "image_prompt"],
              "properties": {"headline": _S, "body": _S, "product_handle": _handle_enum(handles, True),
                             "image_prompt": _S}}
-    def post(fmt: str) -> dict[str, Any]:
-        return {
+    post = {
         "type": "object", "additionalProperties": False,
         "required": ["format", "hook_structure", "hook", "caption", "thread", "hashtags", "call_to_action",
                      "product_handles", "slides", "image_product_handle", "image_prompt", "video_script"],
         "properties": {
-            "format": {"type": "string", "enum": [fmt]},
+            "format": {"type": "string", "enum": formats},
             "hook_structure": _S,
             "hook": _S,
             "thread": {"type": "array", "items": _S},
@@ -91,14 +90,12 @@ def package_schema(settings: Settings, formats: list[str], handles: list[str] | 
                                "shot_list": {"type": "array", "items": _S}},
             },
         },
-        }
-    # One required key per format, so Claude has to write every post (an array let it stop at one).
+    }
     return {
         "type": "object", "additionalProperties": False,
         "required": ["topic", "angle", "posts"],
         "properties": {"topic": {"type": "string", "enum": topics(settings)}, "angle": _S,
-                       "posts": {"type": "object", "additionalProperties": False, "required": list(formats),
-                                 "properties": {f: post(f) for f in formats}}},
+                       "posts": {"type": "array", "items": post}},
     }
 
 
@@ -233,17 +230,31 @@ First choose the topic label and a one-sentence angle for the brand, then write 
 
 def generate_package(trend: dict[str, Any], settings: Settings, claude: Claude, formats: list[str],
                      extra_context: str = "", catalogue: list[products.Product] | None = None) -> dict[str, Any]:
+    handles = [p.handle for p in catalogue or []]
+    effort = settings.section("claude").get("copy_effort", "medium")
     data = claude.json_call(
         system=copy_system(settings),
         prompt=copy_prompt(trend, formats, extra_context, catalogue),
-        schema=package_schema(settings, formats, [p.handle for p in catalogue or []]),
-        effort=settings.section("claude").get("copy_effort", "medium"),
+        schema=package_schema(settings, formats, handles),
+        effort=effort,
     )
-    posts = data.get("posts") or []
-    if isinstance(posts, dict):
-        data["posts"] = posts = [{**post, "format": fmt} for fmt, post in posts.items()]
-    got = [p["format"] for p in posts]
-    missing = set(formats) - set(got)
+    data["posts"] = [p for p in data.get("posts") or [] if p.get("format") in formats]
+    # Claude sometimes stops after one or two posts: ask again for just the formats it skipped.
+    for _ in range(int(settings.section("generation").get("missing_format_retries", 2))):
+        missing = [f for f in formats if f not in {p["format"] for p in data["posts"]}]
+        if not missing:
+            break
+        log.info("Asking again for missing formats: %s", ", ".join(missing))
+        more = claude.json_call(
+            system=copy_system(settings),
+            prompt=copy_prompt(trend, missing, extra_context, catalogue)
+            + f"\n\nYou already chose topic \"{data.get('topic')}\" and angle \"{data.get('angle')}\": keep them, "
+              f"and write one post for each of the {len(missing)} formats listed, no more and no fewer.",
+            schema=package_schema(settings, missing, handles),
+            effort=effort,
+        )
+        data["posts"] += [p for p in more.get("posts") or [] if p.get("format") in missing]
+    missing = set(formats) - {p["format"] for p in data["posts"]}
     if missing:
         log.warning("Copy package is missing formats: %s", ", ".join(sorted(missing)))
     return data

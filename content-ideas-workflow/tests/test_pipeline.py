@@ -1000,3 +1000,24 @@ def test_brand_card_renders(settings, tmp_path):
     out = cards.render("Every 911 generation, in order", "From the original to the 993.",
                        tmp_path / "card.png", settings, "4:5")
     assert out.read_bytes()[:4] == b"\x89PNG"
+
+
+def test_skipped_formats_are_asked_for_again(settings):
+    class Lazy(FakeClaude):
+        """Writes only the first requested post each time, like a model that stops early."""
+        def __init__(self):
+            super().__init__()
+            self.copy_calls = 0
+
+        def json_call(self, *, system, prompt, schema, **kw):
+            data = super().json_call(system=system, prompt=prompt, schema=schema, **kw)
+            if "angle" in schema["properties"]:
+                self.copy_calls += 1
+                data["posts"] = data["posts"][:1]
+            return data
+
+    formats = ["instagram_carousel", "instagram_single", "tiktok_slideshow"]
+    claude = Lazy()
+    package = generation.generate_package({"Title": "993 at 30"}, settings, claude, formats)
+    assert [p["format"] for p in package["posts"]] == formats
+    assert claude.copy_calls == 3

@@ -227,13 +227,13 @@ topics = [
 [generation]
 # Ideas & Trends rows scoring at least this are set to Approved automatically
 # (0 = every trend needs a human to set Status = Approved).
-auto_approve_min_score = 0
+auto_approve_min_score = 8   # the best ideas get made into posts without you approving them
 # Status given to team (form) ideas once scored. "Approved" sends them straight to copy
 # generation; "New" makes them wait for a human like automated trends.
 manual_ideas_status = "Approved"
 # After create_post (webhook), render images straight away.
 auto_generate_media = true
-max_trends_per_run = 3
+max_trends_per_run = 1      # ideas turned into posts per run (one run a day = 5 posts a day)
 # Default formats per idea. A team idea's "Preferred Formats" overrides this.
 # All five are made automatically: images, slides, and Reels / TikTok videos built from
 # your product photos and AI images (see [video]). Nothing to film.
@@ -293,6 +293,9 @@ single_aspect_ratio = "4:5"
 linkedin_aspect_ratio = "16:9"
 slideshow_aspect_ratio = "9:16"   # TikTok photo slideshows
 render_text_on_slides = true
+# false (default, free): anything without a product photo becomes a brand text card (see [cards]).
+# true: Kie.ai AI images instead (about 2p each; needs KEY_AI_API_KEY).
+ai_images = false
 poll_interval_seconds = 6
 timeout_seconds = 600
 max_records_per_run = 10
@@ -330,6 +333,16 @@ transition_seconds = 0.4
 crf = 23
 max_bitrate = "3M"
 max_mb = 14                     # Blotato's direct upload limit is 15 MB
+max_mb_airtable = 4.8           # when you post yourself, videos are stored in Airtable (5 MB limit)
+
+[cards]
+# Free brand text slides (used when ai_images = false): the site's off-white, near-black and red.
+background = "0xF5F3EF"
+text_colour = "0x0E0E0E"
+accent_colour = "0xE10600"
+headline_size = 104
+chars_per_line = 13
+show_brand = true
 
 # ---------------------------------------------------------------------------
 # Stage 3b: Notion Production Blueprints
@@ -349,6 +362,10 @@ icon = "🏁"
 # ---------------------------------------------------------------------------
 
 [publishing]
+# "manual" (default): you post from Airtable yourself. Each post gets its images / video in Media,
+# a ready-to-paste Post Text (caption + hashtags) and How To Post steps. No Blotato needed.
+# "blotato": posts go out automatically through Blotato (paid) when ready_to_post says POST_NOW.
+mode = "manual"
 base_url = "https://backend.blotato.com"
 # Records are selected by this Airtable formula. The default reads the formula field:
 #   ready_to_post = IF(AND({Status}="Approved", {Post Date}, NOT(IS_AFTER({Post Date}, NOW()))), "POST_NOW", "WAIT")

@@ -12,6 +12,8 @@ from .net import check, session
 log = logging.getLogger(__name__)
 
 API = "https://api.airtable.com/v0"
+CONTENT_API = "https://content.airtable.com/v0"  # direct file uploads (max 5 MB per file)
+UPLOAD_LIMIT = 5 * 1024 * 1024
 BATCH = 10           # Airtable's per-request record limit
 MIN_INTERVAL = 0.22  # stay under 5 requests/second per base
 
@@ -88,6 +90,25 @@ class Airtable:
         records = self._batched("PATCH", table, [{"fields": clean(f)} for f in fields_list],
                                 {"performUpsert": {"fieldsToMergeOn": merge_on}}, created)
         return records, set(created)
+
+    def upload_attachment(self, record_id: str, field: str, data: bytes, filename: str,
+                          content_type: str) -> dict[str, Any]:
+        """Upload a file straight into an attachment field (appended). Returns the new attachment
+        ({"id", "url", "filename", ...}). POST content.airtable.com/v0/{base}/{record}/{field}/uploadAttachment
+        """
+        import base64
+        if len(data) > UPLOAD_LIMIT:
+            raise ValueError(f"{filename} is {len(data) / 1e6:.1f} MB; Airtable uploads are limited to 5 MB")
+        self._throttle()
+        url = f"{CONTENT_API}/{self.base_id}/{record_id}/{quote(field, safe='')}/uploadAttachment"
+        body = {"contentType": content_type, "filename": filename, "file": base64.b64encode(data).decode()}
+        resp = check("Airtable", self.http.post(url, json=body, timeout=180))
+        # The response's fields are keyed by field id; find our file by its (unique) filename.
+        for value in (resp.get("fields") or {}).values():
+            for att in value if isinstance(value, list) else []:
+                if isinstance(att, dict) and att.get("filename") == filename:
+                    return att
+        raise RuntimeError(f"Airtable upload of {filename} returned no attachment")
 
     def update_many(self, table: str, updates: list[tuple[str, dict]]) -> list[dict]:
         return self._batched("PATCH", table, [{"id": rid, "fields": clean(f)} for rid, f in updates])

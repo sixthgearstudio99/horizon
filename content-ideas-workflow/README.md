@@ -13,6 +13,17 @@ engagement on Instagram, LinkedIn and X, and feeds the results back into scoring
 > **Setting it up for SixthGear (Instagram + TikTok)? Start with [GETTING_STARTED.md](GETTING_STARTED.md):**
 > a plain-English, browser-only guide. This README is the full technical reference.
 
+**Posting modes** (`[publishing] mode`):
+* `"manual"` (default, the cheapest): the machine makes every post and stores it in Airtable
+  ready to post by hand: images, or the video, in **Media** (files made here are uploaded with
+  Airtable's `uploadAttachment` endpoint, 5 MB max, so videos are encoded to fit), a paste-ready
+  **Post Text** and **How To Post** steps. `publish` does nothing; Blotato isn't needed. The Sunday
+  `analytics` run matches your Instagram posts to their queue records by caption and marks them Published.
+* `"blotato"`: formula-driven automatic posting through Blotato, as described in Stage 5 below.
+
+With `[media] ai_images = false` (default) anything without a product photo becomes a free brand
+text card (`cards.py`, ffmpeg) instead of a Kie.ai image.
+
 Supported channels: Instagram (Reels, Carousels, Single Images), TikTok (photo slideshows and videos), LinkedIn, YouTube (Shorts and
 long-form), Twitter/X, Notion and an email newsletter (the weekly digest). The shipped `config.toml`
 posts to **Instagram and TikTok only**, on budget settings, with formats that need no filming
@@ -153,6 +164,8 @@ next `daily` run. For instant scoring, add the automation in §4.
 | Field | Type | Notes |
 |---|---|---|
 | Name | Single line text | primary field |
+| Post Text | Long text | paste-ready caption + hashtags (platform hashtag limits applied); edit freely |
+| How To Post | Long text | step-by-step posting instructions (manual mode) |
 | Status | Single select | `Draft`, `Rendering`, `Ready for Review`, `Needs Video`, `Approved`, `Publishing`, `Scheduled`, `Published`, `Failed` |
 | Format | Single select | `instagram_carousel`, `instagram_single`, `instagram_reel`, `linkedin_post`, `twitter_thread`, `tiktok_slideshow`, `tiktok_video`, `youtube_short`, `youtube_long` |
 | Platform, Topic | Single select | |

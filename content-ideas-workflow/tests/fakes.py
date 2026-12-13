@@ -66,6 +66,16 @@ class FakeAirtable:
         self._t(table)[record_id].update({k: v for k, v in fields.items() if v is not None})
         return {"id": record_id, "fields": dict(self._t(table)[record_id])}
 
+    def upload_attachment(self, record_id, field, data, filename, content_type):
+        self.uploads = getattr(self, "uploads", [])
+        self.uploads.append((record_id, field, filename, content_type, data))
+        att = {"id": f"att{len(self.uploads)}", "url": f"https://v5.airtableusercontent.com/{filename}",
+               "filename": filename, "type": content_type, "size": len(data)}
+        for table in self.tables.values():
+            if record_id in table:
+                table[record_id].setdefault(field, []).append(att)
+        return att
+
     def update_many(self, table, updates):
         return [self.update(table, rid, f) for rid, f in updates]
 

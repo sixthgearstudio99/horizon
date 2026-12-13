@@ -47,7 +47,7 @@ class Claude:
         ) as stream:
             message = stream.get_final_message()
 
-        log.debug("Claude usage: %s (request %s)", message.usage, message._request_id)
+        log.debug("Claude usage: %s (request %s)", message.usage, getattr(message, "id", ""))
         if message.stop_reason == "refusal":
             details = getattr(message, "stop_details", None)
             raise LLMError(f"Claude declined the request: {getattr(details, 'explanation', '')}")

@@ -1,0 +1,11 @@
+[
+  {"title": "How We Shot a £50k Car Commercial With 3 People", "id": "abc123XYZ01", "url": "https://www.youtube.com/watch?v=abc123XYZ01",
+   "thumbnailUrl": "https://i.ytimg.com/vi/abc123XYZ01/hqdefault.jpg", "viewCount": 184000, "date": "2026-12-02T10:00:00.000Z",
+   "likes": 9100, "channelName": "Studio Breakdown", "commentsCount": 640, "text": "Full BTS of a lean commercial shoot.", "input": "commercial filmmaking"},
+  {"title": "I edited a client video entirely with AI tools", "id": "def456XYZ02", "url": "https://www.youtube.com/shorts/def456XYZ02",
+   "thumbnailUrl": "https://i.ytimg.com/vi/def456XYZ02/hqdefault.jpg", "viewCount": "1.2M", "date": "2026-12-08",
+   "likes": "45K", "channelName": "Edit Lab", "commentsCount": 1200, "text": "Testing AI edit tools on a real brief.", "input": "AI video editing"},
+  {"title": "Tiny channel upload", "id": "ghi789XYZ03", "url": "https://www.youtube.com/watch?v=ghi789XYZ03",
+   "viewCount": 340, "date": "2026-12-05", "channelName": "Nobody", "text": "low views", "input": "video production tips"},
+  {"title": "missing url should be skipped"}
+]

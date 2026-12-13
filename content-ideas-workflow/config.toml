@@ -1,0 +1,314 @@
+# ---------------------------------------------------------------------------
+# Sixth Gear Studios - AI Content Machine: target, niche and stage configuration
+# Edit this file to change what gets scraped, how it is scored and what
+# Claude is told about the business. Secrets live in .env, not here.
+# ---------------------------------------------------------------------------
+
+[business]
+name = "Sixth Gear Studios"
+website = "https://sixthgearstudios.co.uk"
+location = "United Kingdom"
+description = """
+Sixth Gear Studios is a UK creative studio producing commercial video, studio \
+production, video editing and media production for brands and businesses. It \
+uses modern AI video tools inside a professional creative workflow to deliver \
+high-quality video marketing faster.\
+"""
+niche = [
+  "Commercial video production",
+  "Studio production",
+  "Video editing",
+  "Media production",
+  "AI video tools",
+  "Creative studio workflows",
+  "Video marketing",
+]
+audience = """
+Marketing managers, founders and agencies at UK SMEs and mid-market brands \
+who commission video; plus creators and fellow filmmakers who follow the studio \
+for behind-the-scenes and workflow content.\
+"""
+# Stage 2 scores Relevance against this persona: "would this person stop scrolling?"
+client_persona = """
+Sarah, 38, Head of Marketing at a UK B2B or consumer brand with 50-500 staff. Owns a video budget of £10k-£80k a year and briefs 2-6 projects annually (brand films, product launches, social cutdowns, case studies). Judged on pipeline and brand reach, time-poor, burnt before by agencies that over-promise. Wants proof of results, a clear process and fast turnaround; curious but sceptical about AI. Lives on LinkedIn, watches YouTube for research, scrolls Instagram for creative references.\
+"""
+tone = "Confident, practical, behind-the-scenes, no fluff. British English."
+platforms = [
+  "Instagram (Reels, Carousels, Single Images)",
+  "LinkedIn",
+  "YouTube Shorts",
+  "YouTube long-form",
+  "Twitter/X",
+  "Notion (production blueprints)",
+  "Email newsletter",
+]
+
+[claude]
+# Override with CLAUDE_MODEL in .env if needed.
+model = "claude-opus-5-5"
+# Effort per stage: low | medium | high | xhigh | max
+scoring_effort = "low"
+copy_effort = "medium"
+synthesis_effort = "high"
+blueprint_effort = "high"
+# Items sent to Claude per scoring request.
+scoring_batch_size = 25
+
+[thresholds]
+# Step B hard filters, applied before any LLM call.
+youtube_min_views = 2000
+linkedin_min_engagement = 50       # likes + comments + reposts
+# Items Claude rates below this relevance (1-10) are dropped.
+min_relevance = 5
+# Skip items already stored in a previous run (saves tokens, avoids repeats).
+skip_previously_seen = true
+
+[scoring]
+# Combined "Virality & Relevance Score" = weight * virality + (1 - weight) * relevance
+# + performance boost (from the analytics feedback loop), clamped to 1-10.
+virality_weight = 0.4
+# Fixed topic labels so analytics can compare like with like. Add, don't rename:
+# renaming orphans the performance history of the old label.
+topics = [
+  "behind_the_scenes",
+  "ai_video_tools",
+  "camera_and_lighting",
+  "editing_and_post",
+  "client_case_study",
+  "video_marketing_strategy",
+  "brand_storytelling",
+  "industry_news",
+  "studio_business",
+  "gear_and_kit",
+  "other",
+]
+
+[feedback]
+enabled = true
+profile_path = "data/performance_profile.json"
+min_posts_per_topic = 3   # ignore topics with fewer published posts
+max_boost = 1.0           # max +/- points added to the combined score
+
+[airtable]
+# All four tables live in the "Ideas & Trends" base (AIRTABLE_BASE_ID).
+ideas_table = "Ideas"              # team submissions via the Airtable form
+trends_table = "Ideas & Trends"    # every scored idea, automated or manual
+content_table = "Content Queue"    # one row per platform post
+analytics_table = "Analytics"
+
+[report]
+top_youtube = 8
+top_linkedin = 6
+top_web = 6
+# How many of the best scored items Claude sees when writing concepts.
+synthesis_context_items = 30
+output_dir = "output"
+
+[ideas]
+# Stage 1 manual ingestion: Ideas rows with Status empty or "Submitted" are scored.
+enabled = true
+max_per_run = 50
+
+[storage]
+sqlite_path = "data/content_ideas.sqlite3"
+# "attachment" (Airtable Attachment field) or "url" (URL / text field)
+airtable_thumbnail_field_type = "attachment"
+
+# ---------------------------------------------------------------------------
+# Step A sources
+# ---------------------------------------------------------------------------
+
+[youtube]
+enabled = true
+# Apify actor: https://apify.com/streamers/youtube-scraper
+actor_id = "streamers/youtube-scraper"
+keywords = [
+  "video production tips",
+  "commercial filmmaking",
+  "AI video editing",
+  "studio behind-the-scenes",
+  "brand video production",
+  "video marketing",
+  "video marketing strategy",
+]
+max_results_per_keyword = 15
+max_shorts_per_keyword = 10
+# Extra actor input, merged over the defaults the script builds. Use it to
+# match the actor's current input schema without touching code.
+[youtube.actor_input]
+sortingOrder = "views"
+dateFilter = "month"
+
+[linkedin]
+enabled = true
+# Hashtag / keyword search actor: https://apify.com/harvestapi/linkedin-post-search
+search_actor_id = "harvestapi/linkedin-post-search"
+hashtags = ["#VideoProduction", "#Filmmaking", "#CreativeAgency", "#AIVideo", "#VideoMarketing"]
+max_posts_per_hashtag = 25
+# Profile posts actor: https://apify.com/harvestapi/linkedin-profile-posts
+profile_actor_id = "harvestapi/linkedin-profile-posts"
+# Industry voices / competitors to monitor (full profile or company URLs).
+profiles = [
+  # "https://www.linkedin.com/company/example-production-company/",
+  # "https://www.linkedin.com/in/example-creative-director/",
+]
+max_posts_per_profile = 10
+
+[linkedin.search_actor_input]
+sortBy = "relevance"
+postedLimit = "week"
+
+[linkedin.profile_actor_input]
+postedLimit = "week"
+
+[tavily]
+enabled = true
+topic = "news"           # general | news | finance
+search_depth = "advanced"
+time_range = "day"       # day | week | month | year
+max_results_per_query = 8
+min_result_score = 0.4   # Tavily relevance score (0-1)
+queries = [
+  "commercial video production industry news",
+  "AI video generation tools launch for filmmakers",
+  "creative agency video production workflow",
+  "brand video marketing campaign case study",
+  "media technology broadcast production news UK",
+]
+exclude_domains = []
+
+[web]
+# Perplexity (structured JSON trend summaries)
+enabled = true
+# Override with PERPLEXITY_MODEL in .env if needed.
+model = "sonar-pro"
+recency = "day"    # hour | day | week | month
+max_trends = 10
+topics = [
+  "commercial video production and advertising industry news",
+  "AI video generation and AI editing tools for professional studios",
+  "video marketing trends for brands on LinkedIn, YouTube and TikTok",
+  "UK creative and production industry news",
+]
+
+# ---------------------------------------------------------------------------
+# Stage 3: content & asset generation
+# ---------------------------------------------------------------------------
+
+[generation]
+# Ideas & Trends rows scoring at least this are set to Approved automatically
+# (0 = every trend needs a human to set Status = Approved).
+auto_approve_min_score = 0
+# Status given to team (form) ideas once scored. "Approved" sends them straight to copy
+# generation; "New" makes them wait for a human like automated trends.
+manual_ideas_status = "Approved"
+# After create_post (webhook), render images straight away.
+auto_generate_media = true
+max_trends_per_run = 5
+# Default formats per idea. A team idea's "Preferred Formats" overrides this.
+formats = [
+  "instagram_carousel",
+  "instagram_single",
+  "instagram_reel",
+  "linkedin_post",
+  "twitter_thread",
+  "youtube_short",
+  "youtube_long",
+]
+carousel_slides = 7
+reel_seconds = 30
+thread_tweets = 6          # tweets after the opener in an X thread
+long_form_minutes = 8      # target runtime for YouTube long-form outlines
+# Viral hook structures Claude picks from (and records in "Hook Structure").
+hook_structures = [
+  "Contrarian take (everyone says X, but...)",
+  "Numbers-led result (we did X in Y days)",
+  "Before / after transformation",
+  "Behind-the-curtain reveal",
+  "Mistake confession (the £5k mistake we made)",
+  "Myth vs reality",
+  "Step-by-step promise (how we... in 3 steps)",
+  "Question that names the pain",
+]
+hashtags_per_post = 8
+max_hashtags = 15
+brand_hashtags = ["#VideoProduction", "#Filmmaking", "#CreativeAgency"]
+
+[media]
+# Kie.ai ("Key AI") - any image model on the jobs/createTask API.
+base_url = "https://api.kie.ai/api/v1"
+model = "nano-banana-pro"      # strong text rendering for carousel headlines
+resolution = "2K"              # 1K | 2K | 4K (model dependent)
+output_format = "png"
+carousel_aspect_ratio = "4:5"
+single_aspect_ratio = "4:5"
+linkedin_aspect_ratio = "16:9"
+render_text_on_slides = true
+poll_interval_seconds = 6
+timeout_seconds = 600
+max_records_per_run = 10
+brand_style = """
+Premium commercial photography look. Cinematic studio lighting with deep shadows, charcoal and warm orange accent palette, shallow depth of field, real cinema cameras and crew where relevant, authentic UK production environment. No logos, no watermarks."""
+[media.extra_input]
+# Additional model-specific input fields, sent as-is.
+
+# ---------------------------------------------------------------------------
+# Stage 3b: Notion Production Blueprints
+# ---------------------------------------------------------------------------
+
+[notion]
+# NOTION_PARENT_PAGE_ID = the "Production Blueprints" database (or a page; blueprints
+# then become its sub-pages). Share it with your integration.
+auto_create = true            # create_post webhook also builds the blueprint
+max_per_run = 5
+status_property = "Status"    # select/status property, filled if it exists
+initial_status = "Pre-production"
+icon = "🎬"
+
+# ---------------------------------------------------------------------------
+# Stage 5: formula-driven publishing (Blotato)
+# ---------------------------------------------------------------------------
+
+[publishing]
+base_url = "https://backend.blotato.com"
+# Records are selected by this Airtable formula. The default reads the formula field:
+#   ready_to_post = IF(AND({Status}="Approved", {Post Date}, NOT(IS_AFTER({Post Date}, NOW()))), "POST_NOW", "WAIT")
+ready_formula = "{ready_to_post}='POST_NOW'"
+ready_field = "ready_to_post"
+post_date_field = "Post Date"
+# false = a human sets Status = Approved and a Post Date before anything posts.
+# true  = finished posts are set Approved with Post Date = now (they go out on the next run).
+auto_publish = false
+# false = post as soon as ready_to_post says POST_NOW (the Post Date is the schedule).
+# true  = hand the post to Blotato's next free queue slot instead.
+use_next_free_slot = false
+max_posts_per_run = 10
+youtube_privacy = "public"
+youtube_notify_subscribers = true
+youtube_contains_synthetic_media = false
+
+# ---------------------------------------------------------------------------
+# Stage 6: analytics feedback loop
+# ---------------------------------------------------------------------------
+
+[analytics]
+# Platforms without an account set are skipped with a warning.
+platforms = ["instagram", "linkedin", "twitter"]
+instagram_username = ""        # or INSTAGRAM_USERNAME in .env
+linkedin_profile_url = ""      # or LINKEDIN_PROFILE_URL (company page or profile URL)
+twitter_username = ""          # or TWITTER_USERNAME
+# Instagram actor: https://apify.com/apify/instagram-scraper
+actor_id = "apify/instagram-scraper"
+results_limit = 50
+lookback_days = 90             # re-scrape posts this recent (metrics keep growing)
+profile_window_days = 180      # posts used to build the performance profile
+classify_organic_posts = true  # Claude labels topics of posts made outside the machine
+[analytics.actor_input]
+[analytics.linkedin]
+# https://apify.com/harvestapi/linkedin-profile-posts (same actor as Stage 1 profiles)
+actor_id = "harvestapi/linkedin-profile-posts"
+[analytics.linkedin.actor_input]
+[analytics.twitter]
+# https://apify.com/apidojo/tweet-scraper - check its input schema; override fields here.
+actor_id = "apidojo/tweet-scraper"
+[analytics.twitter.actor_input]

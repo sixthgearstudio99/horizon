@@ -1,0 +1,13 @@
+[
+  {"content": "We lost a £30k pitch last month.\nHere is what the winning agency did differently with their treatment...",
+   "linkedinUrl": "https://www.linkedin.com/posts/creative-director_activity-7400000000000000001",
+   "author": {"name": "Jane Producer", "linkedinUrl": "https://www.linkedin.com/in/jane"},
+   "postedAt": {"timestamp": 1764950400000, "date": "2026-12-05T16:00:00.000Z"},
+   "engagement": {"likes": 820, "comments": 140, "shares": 33},
+   "postImages": [{"url": "https://media.licdn.com/example.jpg"}]},
+  {"text": "AI won't replace editors. Editors using AI will replace editors who don't. #AIVideo",
+   "postUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7400000000000000002",
+   "authorFirstName": "x", "author": {"firstName": "Sam", "lastName": "Cutter"},
+   "numLikes": 40, "numComments": 3, "numShares": 1, "postedDate": "2026-12-09"},
+  {"content": "no url so skipped"}
+]

@@ -1,0 +1,19 @@
+# Sixth Gear Studios content machine - suggested schedule (machine local time).
+# Replace /path/to/horizon, then install with `crontab -e`.
+# Minutes are deliberately off the hour to avoid API rush-hour slowdowns.
+CM=/path/to/horizon/content-ideas-workflow/run.sh
+LOG=/tmp/content-machine.log
+
+# Stage 1-2: scrape + team form ideas, score against the client persona -> "Ideas & Trends"
+17 6 * * *      $CM daily                                   >> $LOG 2>&1
+# Stage 1-2: pick up new form submissions during the working day (no scraping, cheap)
+47 9-18 * * 1-5 $CM daily --sources manual                  >> $LOG 2>&1
+# Stage 3-4: copy for Approved ideas, Notion blueprints, then images (every 2h, 08:00-20:00)
+23 8-20/2 * * * { $CM create-posts; $CM blueprint; $CM generate-media; } >> $LOG 2>&1
+# Stage 5: post everything whose ready_to_post = POST_NOW, refresh Published (every 15 min;
+# Airtable recalculates NOW() roughly every 5-15 minutes, so faster gains nothing)
+4,19,34,49 * * * * $CM publish                              >> $LOG 2>&1
+# Stage 5: weekly digest email (Monday 07:12)
+12 7 * * 1      $CM digest                                  >> $LOG 2>&1
+# Stage 6: Instagram / LinkedIn / X analytics -> Analytics table + scoring profile (daily 22:37)
+37 22 * * *     $CM analytics                               >> $LOG 2>&1

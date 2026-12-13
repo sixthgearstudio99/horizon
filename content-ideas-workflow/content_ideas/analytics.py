@@ -204,9 +204,11 @@ def match_queue(posts: list[dict[str, Any]], queue: list[dict[str, Any]]) -> Non
     """Attach the Content Queue record (topic, format) that published each post."""
     by_id: dict[tuple[str, str], dict] = {}
     by_caption: dict[tuple[str, str], dict] = {}
+    from .generation import FORMATS
     for rec in queue:
         url = rec["fields"].get("Post URL")
-        platform = platform_of(url)
+        # Posts you made yourself may have no Post URL yet: match them by caption on their platform.
+        platform = platform_of(url) or FORMATS.get(rec["fields"].get("Format"), {}).get("platform")
         if not platform:
             continue
         pid = post_id_of(platform, url)
@@ -278,7 +280,18 @@ def fetch_analytics(settings: Settings, claude: Claude | None = None, *, at: Air
 
     at = at if at is not None else (settings.airtable() if settings.airtable_enabled else None)
     if at is not None:
-        match_queue(posts, at.list(settings.table("content"), formula="{Post URL}!=''"))
+        queue_t = settings.table("content")
+        queue = at.list(queue_t, formula="OR({Post URL}!='',{Status}='Published',{Status}='Ready for Review',"
+                                         "{Status}='Approved')")
+        match_queue(posts, queue)
+        # Posts you published yourself: fill in the link and mark them Published.
+        by_id = {r["id"]: r["fields"] for r in queue}
+        for p in posts:
+            rec = by_id.get(p.get("content_record_id") or "")
+            if rec is not None and not rec.get("Post URL"):
+                at.update(queue_t, p["content_record_id"], {"Post URL": p["post_url"], "Status": "Published",
+                                                            "Published At": p.get("published_at")})
+                rec["Post URL"] = p["post_url"]
 
     if claude is not None and settings.section("analytics").get("classify_organic_posts", True):
         try:

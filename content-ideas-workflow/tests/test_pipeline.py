@@ -49,6 +49,9 @@ def settings(tmp_path, monkeypatch):
     s.raw["feedback"]["profile_path"] = str(tmp_path / "profile.json")
     s.raw["products"]["enabled"] = False  # tests that need a catalogue use the `catalogue` fixture
     s.raw["video"]["enabled"] = False     # the automatic-video test turns it on
+    # Most tests exercise the Blotato + AI-image path; the manual-posting tests switch these back.
+    s.raw["media"]["ai_images"] = True
+    s.raw["publishing"]["mode"] = "blotato"
     return s
 
 
@@ -913,3 +916,87 @@ def test_scene_timing():
     assert video.scene_seconds([{"seconds": 3}] * 4, 12) == [3.0] * 4
     assert sum(video.scene_seconds([{"seconds": 10}] * 6, 20)) == pytest.approx(20, abs=0.1)
     assert video.wrap("every 911 generation, in order", 16) == ["EVERY 911", "GENERATION, IN", "ORDER"]
+
+
+# ====================================================== manual posting (no Blotato, no AI images)
+def test_manual_posting_pack(settings, catalogue, tmp_path, monkeypatch):
+    """Free mode: product photos + brand text cards, videos stored in Airtable, paste-ready text."""
+    import shutil
+    if not shutil.which("ffmpeg"):
+        pytest.skip("ffmpeg not installed")
+    import subprocess
+    from content_ideas import video
+    settings.raw["media"]["ai_images"] = False
+    settings.raw["publishing"]["mode"] = "manual"
+    settings.raw["video"]["enabled"] = True
+    settings.raw["video"]["music_dir"] = str(tmp_path / "no-music")
+    photo = tmp_path / "product.png"
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=600x900",
+                    "-frames:v", "1", str(photo)], check=True)
+
+    def download(url, dest):
+        dest.write_bytes(photo.read_bytes())
+        return dest
+    monkeypatch.setattr(video, "download", download)
+
+    at = FakeAirtable()
+    trend_id = at.create(TRENDS, [{"Title": "Every generation of the 911", "Status": "Approved", "Score": 9,
+                                   "Key Summary": "Porsche 911 lineage", "Content Angle": "Lineage reveal"}])[0]["id"]
+    fc = FakeClaude()
+    generation.create_posts(settings, fc, at=at, trend_record_id=trend_id,
+                            formats=["instagram_carousel", "tiktok_slideshow", "tiktok_video"])
+    assert "no AI images are made" in fc.calls[-1][2]
+    queue = {r["fields"]["Format"]: r for r in at.list(QUEUE)}
+    carousel = queue["instagram_carousel"]["fields"]
+    assert carousel["Post Text"].startswith("Hook for instagram_carousel") and "#SixthGearStudios" in carousel["Post Text"]
+    tiktok_tags = [w for w in queue["tiktok_video"]["fields"]["Post Text"].split() if w.startswith("#")]
+    assert len(tiktok_tags) == 5  # fewer hashtags on TikTok
+
+    kie = FakeKie()
+    out = generation.generate_media(settings, at=at, kie=kie)  # no Blotato client: none is needed
+    assert not out["failed"] and out["videos"] == 1
+    assert kie.calls == []  # nothing paid for
+    after = {r["fields"]["Format"]: r["fields"] for r in at.list(QUEUE)}
+    c = after["instagram_carousel"]
+    # slide 1 = the product photo (by URL); slides 2-3 = text cards uploaded to Airtable, kept in order by id
+    assert c["Media"][0] == {"url": "https://cdn.shopify.com/911-flat.jpg"}
+    assert [m.get("id") for m in c["Media"][1:]] == ["att1", "att2"]
+    assert c["AI Images"] == 0 and c["Status"] == "Ready for Review"
+    assert "Instagram → + → Post → select all 3" in c["How To Post"]
+    assert "Published" in c["How To Post"] and "911-lineage" in c["How To Post"]
+    card_uploads = [u for u in at.uploads if u[3] == "image/png"]
+    assert card_uploads[0][4][:8] == b"\x89PNG\r\n\x1a\n"
+    show = after["tiktok_slideshow"]
+    assert "Title: Hook for tiktok_slideshow" in show["How To Post"] and "AI-generated" not in show["How To Post"]
+    vid = after["tiktok_video"]
+    mp4 = next(u for u in at.uploads if u[3] == "video/mp4")
+    assert len(mp4[4]) < 4.8 * 1024 * 1024 and mp4[4][4:8] == b"ftyp"
+    assert vid["Media"] == [{"id": f"att{at.uploads.index(mp4) + 1}"}] and "Video URL" not in vid
+
+    with pytest.raises(pipeline.NothingToDo, match="Manual posting"):
+        publishing.publish(settings, at=at)
+
+
+def test_analytics_spots_posts_you_made(settings):
+    at = FakeAirtable()
+    rid = at.create(QUEUE, [{"Format": "instagram_carousel", "Topic": TOPIC, "Status": "Ready for Review",
+                             "Caption": "Every generation of the 911, in order. Which one is yours?"}])[0]["id"]
+    raw = [{"shortCode": "MINE1", "url": "https://www.instagram.com/p/MINE1/", "type": "Sidecar",
+            "caption": "Every generation of the 911, in order. Which one is yours?\n\n#porsche911",
+            "likesCount": 500, "commentsCount": 20, "timestamp": "2026-12-12T10:00:00.000Z"}]
+    posts = [analytics.normalise_instagram(r) for r in raw]
+    out = analytics.fetch_analytics(settings, FakeClaude(), at=at, posts=posts,
+                                    store=storage.SQLiteStore(settings.sqlite_path))
+    assert out["matched"] == 1
+    rec = at.get(QUEUE, rid)["fields"]
+    assert rec["Status"] == "Published" and rec["Post URL"] == "https://www.instagram.com/p/MINE1/"
+
+
+def test_brand_card_renders(settings, tmp_path):
+    import shutil
+    if not shutil.which("ffmpeg"):
+        pytest.skip("ffmpeg not installed")
+    from content_ideas import cards
+    out = cards.render("Every 911 generation, in order", "From the original to the 993.",
+                       tmp_path / "card.png", settings, "4:5")
+    assert out.read_bytes()[:4] == b"\x89PNG"

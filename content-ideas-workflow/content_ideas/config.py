@@ -90,6 +90,11 @@ class Settings:
         return self.path(self.section("feedback").get("profile_path", "data/performance_profile.json"))
 
     @property
+    def manual_posting(self) -> bool:
+        """[publishing] mode = "manual": you post from Airtable yourself; Blotato isn't used."""
+        return str(self.section("publishing").get("mode", "manual")).lower() != "blotato"
+
+    @property
     def smtp_enabled(self) -> bool:
         return bool(self.env("SMTP_HOST") and self.env("REPORT_TO") and self.env("REPORT_FROM"))
 

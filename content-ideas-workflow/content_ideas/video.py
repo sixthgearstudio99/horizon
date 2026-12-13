@@ -135,7 +135,8 @@ def scene_filter(n: int, shot: Shot, settings: Settings, workdir: Path, font: Pa
     return chain + f",format=yuv420p[v{n}]"
 
 
-def build(shots: list[Shot], out: Path, settings: Settings, *, seed: str = "") -> Path:
+def build(shots: list[Shot], out: Path, settings: Settings, *, seed: str = "",
+          max_mb: float | None = None) -> Path:
     """Render the shots to an MP4 at `out`."""
     if not shots:
         raise ValueError("No scenes to build a video from")
@@ -180,10 +181,16 @@ def build(shots: list[Shot], out: Path, settings: Settings, *, seed: str = "") -
             raise RuntimeError(f"ffmpeg failed: {proc.stderr.strip()[-800:]}")
 
     encode(int(c.get("crf", 23)), str(c.get("max_bitrate", "3M")))
-    limit = float(c.get("max_mb", 14)) * 1024 * 1024
-    if out.stat().st_size > limit:  # Blotato's direct upload limit is 15 MB
+    # Upload limits: Blotato 15 MB, Airtable 5 MB. Re-encode smaller (twice at most) to fit.
+    limit = float(max_mb or c.get("max_mb", 14)) * 1024 * 1024
+    for crf, rate in ((28, "1800k"), (32, "1000k")):
+        if out.stat().st_size <= limit:
+            break
         log.info("Video is %.1f MB; re-encoding smaller", out.stat().st_size / 1e6)
-        encode(30, "1500k")
+        encode(crf, rate)
+    if out.stat().st_size > limit:
+        raise RuntimeError(f"Video is {out.stat().st_size / 1e6:.1f} MB, over the {limit / 1e6:.1f} MB upload "
+                           "limit; use fewer or shorter scenes")
     log.info("Built %s: %d scenes, %.1fs, %.1f MB, music: %s", out.name, len(shots), total,
              out.stat().st_size / 1e6, music.name if music else "none")
     return out

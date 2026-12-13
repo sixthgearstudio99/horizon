@@ -34,10 +34,12 @@ class ImageJob:
     urls: list[str] = field(default_factory=list)
     error: str | None = None
     direct_url: str | None = None  # an existing image (e.g. a product photo): used as-is, not rendered
+    card: dict[str, str] | None = None  # {"headline", "body"}: a free brand text card (cards.py)
+    attachment_id: str | None = None    # set once a locally made file is uploaded to Airtable
 
     @property
     def is_ai(self) -> bool:
-        return not self.direct_url
+        return not self.direct_url and not self.card
 
 
 class KieAI:
@@ -84,8 +86,9 @@ class KieAI:
         resolution "" leaves it out (models without the field); max_prompt_chars > 0 trims long prompts.
         """
         for job in jobs:
-            if job.direct_url:
-                job.urls = [job.direct_url]
+            if job.direct_url or job.card:
+                if job.direct_url:
+                    job.urls = [job.direct_url]
                 continue
             prompt =job.prompt[:max_prompt_chars] if max_prompt_chars > 0 else job.prompt
             inputs = {"prompt": prompt, "aspect_ratio": job.aspect_ratio, "output_format": output_format}

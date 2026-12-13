@@ -222,6 +222,9 @@ def build_body(fields: dict[str, Any], media_urls: list[str], settings: Settings
 def publish(settings: Settings, *, content_record_id: str | None = None, at: Airtable | None = None,
             blotato: Blotato | None = None) -> dict[str, Any]:
     """Send POST_NOW queue records to Blotato, then refresh Scheduled ones."""
+    if settings.manual_posting and blotato is None:
+        from .pipeline import NothingToDo  # pipeline imports this module
+        raise NothingToDo('Manual posting mode ([publishing] mode = "manual"): you post from Airtable yourself')
     at = at or settings.airtable()
     queue_t = settings.table("content")
     blotato = blotato or client(settings)

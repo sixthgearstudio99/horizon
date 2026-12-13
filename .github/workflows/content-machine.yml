@@ -8,8 +8,9 @@ on:
   schedule:
     - cron: "17 6 * * 1,3,5"       # ideas: full scrape (Mon/Wed/Fri) + team ideas + news
     - cron: "17 6 * * 0,2,4,6"     # ideas: team ideas + news only (other days, no Apify cost)
-    - cron: "23 9,15 * * *"        # write posts, Notion blueprints, images (twice a day)
-    - cron: "55 7,11,16,18 * * *"  # publish anything due (ready_to_post = POST_NOW)
+    - cron: "23 9 * * *"           # make the day's posts: copy, images, videos
+    # Automatic posting through Blotato is off ([publishing] mode = "manual"). To turn it on, add:
+    #   - cron: "55 7,11,16,18 * * *"   and a matching   "55 7,11,16,18 * * *") cmds="publish" ;;   line below
     - cron: "12 7 * * 1"           # weekly digest email (Mondays)
     - cron: "37 21 * * 0"          # Instagram results -> Analytics (Sundays)
   workflow_dispatch:
@@ -55,8 +56,7 @@ jobs:
           case "${{ github.event.schedule }}" in
             "17 6 * * 1,3,5")      cmds="daily" ;;
             "17 6 * * 0,2,4,6")    cmds="daily --sources manual,tavily" ;;
-            "23 9,15 * * *")       cmds="create-posts;blueprint;generate-media" ;;
-            "55 7,11,16,18 * * *") cmds="publish" ;;
+            "23 9 * * *")          cmds="create-posts;generate-media" ;;
             "12 7 * * 1")          cmds="digest" ;;
             "37 21 * * 0")         cmds="analytics" ;;
             *)                     cmds="$MANUAL" ;;

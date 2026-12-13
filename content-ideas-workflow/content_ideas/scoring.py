@@ -6,6 +6,7 @@ import json
 import logging
 from typing import Any, Iterable
 
+from . import feedback
 from .config import Settings
 from .llm import Claude
 from .models import ContentItem
@@ -13,28 +14,41 @@ from .prompts import scoring_system
 
 log = logging.getLogger(__name__)
 
-SCORE_SCHEMA: dict[str, Any] = {
-    "type": "object",
-    "properties": {
-        "scores": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "id": {"type": "string"},
-                    "virality_score": {"type": "integer"},
-                    "relevance_score": {"type": "integer"},
-                    "key_summary": {"type": "string"},
-                    "content_angle": {"type": "string"},
+def topics(settings: Settings) -> list[str]:
+    return list(settings.section("scoring").get("topics", [])) or ["general"]
+
+
+def score_schema(settings: Settings) -> dict[str, Any]:
+    return {
+        "type": "object",
+        "properties": {
+            "scores": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "id": {"type": "string"},
+                        "virality_score": {"type": "integer"},
+                        "relevance_score": {"type": "integer"},
+                        "topic": {"type": "string", "enum": topics(settings)},
+                        "key_summary": {"type": "string"},
+                        "content_angle": {"type": "string"},
+                    },
+                    "required": ["id", "virality_score", "relevance_score", "topic", "key_summary",
+                                 "content_angle"],
+                    "additionalProperties": False,
                 },
-                "required": ["id", "virality_score", "relevance_score", "key_summary", "content_angle"],
-                "additionalProperties": False,
-            },
-        }
-    },
-    "required": ["scores"],
-    "additionalProperties": False,
-}
+            }
+        },
+        "required": ["scores"],
+        "additionalProperties": False,
+    }
+
+
+def combined_score(virality: int, relevance: int, boost: float, settings: Settings) -> int:
+    """The single 1-10 "Virality & Relevance Score" stored in Airtable."""
+    w = float(settings.section("scoring").get("virality_weight", 0.4))
+    return max(1, min(10, round(w * virality + (1 - w) * relevance + boost)))
 
 
 def passes_threshold(item: ContentItem, thresholds: dict[str, Any]) -> bool:
@@ -69,7 +83,9 @@ def score_items(items: list[ContentItem], settings: Settings, claude: Claude) ->
     """Score items in batches. Returns items with scores filled in (unscored ones dropped)."""
     cfg = settings.section("claude")
     batch_size = int(cfg.get("scoring_batch_size", 25))
-    system = scoring_system(settings)
+    profile = feedback.load_profile(settings)
+    system = scoring_system(settings, feedback.prompt_block(profile))
+    schema = score_schema(settings)
     by_id = {i.id: i for i in items}
     scored: list[ContentItem] = []
 
@@ -80,7 +96,7 @@ def score_items(items: list[ContentItem], settings: Settings, claude: Claude) ->
         result = claude.json_call(
             system=system,
             prompt=f"Score these {len(batch)} items:\n<items>\n{payload}\n</items>",
-            schema=SCORE_SCHEMA,
+            schema=schema,
             effort=cfg.get("scoring_effort", "low"),
         )
         for row in result.get("scores", []):
@@ -89,6 +105,9 @@ def score_items(items: list[ContentItem], settings: Settings, claude: Claude) ->
                 continue
             item.virality_score = _clamp(row.get("virality_score"))
             item.relevance_score = _clamp(row.get("relevance_score"))
+            item.topic = row.get("topic", "")
+            item.performance_boost = feedback.boost_for(item.topic, profile, settings)
+            item.score = combined_score(item.virality_score, item.relevance_score, item.performance_boost, settings)
             item.key_summary = row.get("key_summary", "").strip()
             item.content_angle = row.get("content_angle", "").strip()
             scored.append(item)

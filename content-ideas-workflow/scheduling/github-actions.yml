@@ -1,0 +1,89 @@
+# Copy to .github/workflows/content-machine.yml to run every stage on GitHub's
+# servers. Add the secrets under Settings -> Secrets and variables -> Actions.
+name: Content machine
+
+on:
+  schedule:
+    - cron: "17 6 * * *"     # daily       (UTC)
+    - cron: "23 8-20/2 * * *" # create-posts + generate-media
+    - cron: "41 * * * *"     # publish
+    - cron: "12 7 * * 1"     # digest (Mondays)
+    - cron: "37 22 * * *"    # analytics
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "daily | create-posts | generate-media | publish | digest | analytics"
+        required: true
+        default: daily
+
+concurrency:
+  group: content-machine-${{ github.event.schedule || inputs.command }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: content-ideas-workflow
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: content-ideas-workflow/requirements.txt
+      - run: pip install -r requirements.txt
+      # SQLite history + performance profile persist between runs.
+      - uses: actions/cache@v4
+        with:
+          path: content-ideas-workflow/data
+          key: content-machine-data-${{ github.run_id }}
+          restore-keys: content-machine-data-
+      - name: Pick command
+        id: pick
+        run: |
+          case "${{ github.event.schedule }}" in
+            "17 6 * * *")      echo "cmd=daily" >> "$GITHUB_OUTPUT" ;;
+            "23 8-20/2 * * *") echo "cmd=create-posts+generate-media" >> "$GITHUB_OUTPUT" ;;
+            "41 * * * *")      echo "cmd=publish" >> "$GITHUB_OUTPUT" ;;
+            "12 7 * * 1")      echo "cmd=digest" >> "$GITHUB_OUTPUT" ;;
+            "37 22 * * *")     echo "cmd=analytics" >> "$GITHUB_OUTPUT" ;;
+            *)                 echo "cmd=${{ inputs.command }}" >> "$GITHUB_OUTPUT" ;;
+          esac
+      - name: Run
+        env:
+          APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          PERPLEXITY_API_KEY: ${{ secrets.PERPLEXITY_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          KEY_AI_API_KEY: ${{ secrets.KEY_AI_API_KEY }}
+          BLOTATO_API_KEY: ${{ secrets.BLOTATO_API_KEY }}
+          BLOTATO_INSTAGRAM_ACCOUNT_ID: ${{ secrets.BLOTATO_INSTAGRAM_ACCOUNT_ID }}
+          BLOTATO_LINKEDIN_ACCOUNT_ID: ${{ secrets.BLOTATO_LINKEDIN_ACCOUNT_ID }}
+          BLOTATO_LINKEDIN_PAGE_ID: ${{ secrets.BLOTATO_LINKEDIN_PAGE_ID }}
+          BLOTATO_YOUTUBE_ACCOUNT_ID: ${{ secrets.BLOTATO_YOUTUBE_ACCOUNT_ID }}
+          AIRTABLE_API_KEY: ${{ secrets.AIRTABLE_API_KEY }}
+          AIRTABLE_BASE_ID: ${{ secrets.AIRTABLE_BASE_ID }}
+          INSTAGRAM_USERNAME: ${{ secrets.INSTAGRAM_USERNAME }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: "587"
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          REPORT_FROM: ${{ secrets.REPORT_FROM }}
+          REPORT_TO: ${{ secrets.REPORT_TO }}
+          LOG_FORMAT: json
+        run: |
+          set +e
+          for c in $(echo "${{ steps.pick.outputs.cmd }}" | tr '+' ' '); do
+            python -m content_ideas "$c"; code=$?
+            # 0 ok, 2 partial (see log), 3 nothing to do: only 1 fails the job
+            if [ "$code" = "1" ]; then exit 1; fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: content-machine-output
+          path: content-ideas-workflow/output/
+          if-no-files-found: ignore

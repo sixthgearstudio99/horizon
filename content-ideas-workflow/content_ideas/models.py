@@ -33,9 +33,12 @@ class ContentItem(BaseModel):
     source_query: str = ""
     collected_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-    # Step B results (filled in by scoring)
+    # Stage 2 results (filled in by scoring)
     virality_score: int | None = None
     relevance_score: int | None = None
+    topic: str = ""
+    performance_boost: float = 0.0
+    score: int | None = None  # combined "Virality & Relevance Score" (1-10)
     key_summary: str = ""
     content_angle: str = ""
 
@@ -68,8 +71,8 @@ class ContentItem(BaseModel):
 
     @property
     def priority(self) -> float:
-        """Sort key: viral AND relevant beats either alone."""
-        return (self.virality_score or 0) * (self.relevance_score or 0)
+        """Sort key: combined score first, then viral AND relevant beats either alone."""
+        return (self.score or 0) * 100 + (self.virality_score or 0) * (self.relevance_score or 0)
 
     def llm_view(self, description_chars: int = 600) -> dict[str, Any]:
         """Compact representation sent to Claude."""

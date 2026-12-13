@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-# Sixth Gear Studios - AI Content Ideas Workflow: target & niche configuration
+# Sixth Gear Studios - AI Content Machine: target, niche and stage configuration
 # Edit this file to change what gets scraped, how it is scored and what
 # Claude is told about the business. Secrets live in .env, not here.
 # ---------------------------------------------------------------------------
@@ -30,10 +30,10 @@ for behind-the-scenes and workflow content.\
 """
 tone = "Confident, practical, behind-the-scenes, no fluff. British English."
 platforms = [
+  "Instagram (Reels, Carousels, Single Images)",
   "LinkedIn",
   "YouTube Shorts",
   "YouTube long-form",
-  "TikTok / Instagram Reels",
   "Email newsletter",
 ]
 
@@ -42,6 +42,7 @@ platforms = [
 model = "claude-opus-5-5"
 # Effort per stage: low | medium | high | xhigh | max
 scoring_effort = "low"
+copy_effort = "medium"
 synthesis_effort = "high"
 # Items sent to Claude per scoring request.
 scoring_batch_size = 25
@@ -54,6 +55,37 @@ linkedin_min_engagement = 50       # likes + comments + reposts
 min_relevance = 5
 # Skip items already stored in a previous run (saves tokens, avoids repeats).
 skip_previously_seen = true
+
+[scoring]
+# Combined "Virality & Relevance Score" = weight * virality + (1 - weight) * relevance
+# + performance boost (from the analytics feedback loop), clamped to 1-10.
+virality_weight = 0.4
+# Fixed topic labels so analytics can compare like with like. Add, don't rename:
+# renaming orphans the performance history of the old label.
+topics = [
+  "behind_the_scenes",
+  "ai_video_tools",
+  "camera_and_lighting",
+  "editing_and_post",
+  "client_case_study",
+  "video_marketing_strategy",
+  "brand_storytelling",
+  "industry_news",
+  "studio_business",
+  "gear_and_kit",
+  "other",
+]
+
+[feedback]
+enabled = true
+profile_path = "data/performance_profile.json"
+min_posts_per_topic = 3   # ignore topics with fewer published posts
+max_boost = 1.0           # max +/- points added to the combined score
+
+[airtable]
+trends_table = "Daily Trends"
+content_table = "Content Queue"
+analytics_table = "Analytics"
 
 [report]
 top_youtube = 8
@@ -114,11 +146,28 @@ postedLimit = "week"
 [linkedin.profile_actor_input]
 postedLimit = "week"
 
+[tavily]
+enabled = true
+topic = "news"           # general | news | finance
+search_depth = "advanced"
+time_range = "day"       # day | week | month | year
+max_results_per_query = 8
+min_result_score = 0.4   # Tavily relevance score (0-1)
+queries = [
+  "commercial video production industry news",
+  "AI video generation tools launch for filmmakers",
+  "creative agency video production workflow",
+  "brand video marketing campaign case study",
+  "media technology broadcast production news UK",
+]
+exclude_domains = []
+
 [web]
+# Perplexity (structured JSON trend summaries)
 enabled = true
 # Override with PERPLEXITY_MODEL in .env if needed.
 model = "sonar-pro"
-recency = "week"   # hour | day | week | month
+recency = "day"    # hour | day | week | month
 max_trends = 10
 topics = [
   "commercial video production and advertising industry news",
@@ -126,3 +175,69 @@ topics = [
   "video marketing trends for brands on LinkedIn, YouTube and TikTok",
   "UK creative and production industry news",
 ]
+
+# ---------------------------------------------------------------------------
+# Stage 3: content & asset generation
+# ---------------------------------------------------------------------------
+
+[generation]
+# Daily Trends rows scoring at least this are set to Approved automatically
+# (0 = every trend needs a human to set Status = Approved).
+auto_approve_min_score = 0
+# After create_post, render images straight away (webhook + CLI `run_all`).
+auto_generate_media = true
+max_trends_per_run = 5
+formats = ["instagram_carousel", "instagram_single", "instagram_reel", "linkedin_post", "youtube_short"]
+carousel_slides = 7
+reel_seconds = 30
+hashtags_per_post = 8
+max_hashtags = 15
+brand_hashtags = ["#VideoProduction", "#Filmmaking", "#CreativeAgency"]
+
+[media]
+# Kie.ai ("Key AI") - any image model on the jobs/createTask API.
+base_url = "https://api.kie.ai/api/v1"
+model = "nano-banana-pro"      # strong text rendering for carousel headlines
+resolution = "2K"              # 1K | 2K | 4K (model dependent)
+output_format = "png"
+carousel_aspect_ratio = "4:5"
+single_aspect_ratio = "4:5"
+linkedin_aspect_ratio = "16:9"
+render_text_on_slides = true
+poll_interval_seconds = 6
+timeout_seconds = 600
+max_records_per_run = 10
+brand_style = """
+Premium commercial photography look. Cinematic studio lighting with deep shadows, charcoal and warm orange accent palette, shallow depth of field, real cinema cameras and crew where relevant, authentic UK production environment. No logos, no watermarks."""
+[media.extra_input]
+# Additional model-specific input fields, sent as-is.
+
+# ---------------------------------------------------------------------------
+# Stage 4: publishing (Blotato)
+# ---------------------------------------------------------------------------
+
+[publishing]
+base_url = "https://backend.blotato.com"
+# false = a human sets Content Queue Status to Approved before anything posts.
+# true  = posts go out as soon as their images are rendered.
+auto_publish = false
+# With no "Scheduled Time" on the record, use the next free slot in Blotato's queue.
+use_next_free_slot = true
+max_posts_per_run = 10
+youtube_privacy = "public"
+youtube_notify_subscribers = true
+youtube_contains_synthetic_media = false
+
+# ---------------------------------------------------------------------------
+# Stage 5: analytics feedback loop
+# ---------------------------------------------------------------------------
+
+[analytics]
+# Apify actor: https://apify.com/apify/instagram-scraper
+actor_id = "apify/instagram-scraper"
+instagram_username = ""        # or INSTAGRAM_USERNAME in .env
+results_limit = 50
+lookback_days = 90             # re-scrape posts this recent (metrics keep growing)
+profile_window_days = 180      # posts used to build the performance profile
+classify_organic_posts = true  # Claude labels topics of posts made outside the machine
+[analytics.actor_input]

@@ -41,10 +41,10 @@
     <p style="margin:0 0 16px 0; font-size:15px; line-height:1.6;">{{ r.synthesis.executive_summary }}</p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
       <tr>
-        {% for label, key in [("Scraped", "ingested"), ("Passed filters", "passed_thresholds"), ("Scored", "scored"), ("Relevant", "relevant")] %}
+        {% for label, value in r.stat_tiles %}
         <td class="half" width="25%" style="padding:0 6px 0 0;">
           <div style="background:#f7f7f5; border-radius:8px; padding:12px; text-align:center;">
-            <div style="font-size:20px; font-weight:700;">{{ r.stats.get(key, 0) }}</div>
+            <div style="font-size:20px; font-weight:700;">{{ value }}</div>
             <div style="font-size:11px; color:#71717a; text-transform:uppercase; letter-spacing:1px;">{{ label }}</div>
           </div>
         </td>
@@ -81,7 +81,8 @@
           <div style="font-size:12px; color:#71717a; margin:4px 0 6px 0;">
             {{ v.author }} · {{ v.views | compact }} views{% if v.platform == "YouTube Shorts" %} · Short{% endif %}{% if v.published_at %} · {{ v.published_at.strftime('%d %b') }}{% endif %}
           </div>
-          <span style="display:inline-block; background:{{ v.virality_score | score_colour }}; color:#fff; font-size:11px; font-weight:700; padding:2px 8px; border-radius:10px;">Virality {{ v.virality_score }}/10</span>
+          <span style="display:inline-block; background:{{ v.score | score_colour }}; color:#fff; font-size:11px; font-weight:700; padding:2px 8px; border-radius:10px;">Score {{ v.score }}/10</span>
+          <span style="display:inline-block; background:#f4f4f5; color:#3f3f46; font-size:11px; font-weight:700; padding:2px 8px; border-radius:10px;">Virality {{ v.virality_score }}/10</span>
           <span style="display:inline-block; background:#f4f4f5; color:#3f3f46; font-size:11px; font-weight:700; padding:2px 8px; border-radius:10px;">Relevance {{ v.relevance_score }}/10</span>
           <div style="font-size:13px; line-height:1.5; color:#3f3f46; margin-top:8px;">{{ v.key_summary }}</div>
           {% if v.content_angle %}<div style="font-size:13px; line-height:1.5; color:#c2410c; margin-top:4px;"><strong>Our angle:</strong> {{ v.content_angle }}</div>{% endif %}
@@ -112,7 +113,7 @@
       <div style="font-size:13px; line-height:1.5; color:#3f3f46; margin-top:6px;">{{ p.key_summary }}</div>
       {% if p.content_angle %}<div style="font-size:13px; line-height:1.5; color:#c2410c; margin-top:4px;"><strong>Our angle:</strong> {{ p.content_angle }}</div>{% endif %}
       <div style="margin-top:6px;">
-        <span style="display:inline-block; background:{{ p.virality_score | score_colour }}; color:#fff; font-size:11px; font-weight:700; padding:2px 8px; border-radius:10px;">Virality {{ p.virality_score }}/10</span>
+        <span style="display:inline-block; background:{{ p.score | score_colour }}; color:#fff; font-size:11px; font-weight:700; padding:2px 8px; border-radius:10px;">Score {{ p.score }}/10</span>
       </div>
     </div>
   </td></tr>
@@ -132,6 +133,23 @@
     <div style="font-size:13px; line-height:1.5; color:#3f3f46;">{{ w.key_summary }}</div>
   </td></tr>
   {% endfor %}
+  {% endif %}
+
+  {# ------------------------------------------- our account performance #}
+  {% if r.top_topics %}
+  <tr><td class="px" style="padding:22px 32px 4px 32px;">
+    <h2 style="margin:0 0 6px 0; font-size:20px;">What's working on our Instagram</h2>
+    <p style="margin:0 0 12px 0; font-size:13px; color:#71717a;">Engagement vs our account average, last {{ r.performance.get("post_count", 0) }} posts. This feeds back into trend scoring.</p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:13px;">
+      {% for topic, s in r.top_topics %}
+      <tr>
+        <td style="padding:6px 0; border-bottom:1px solid #f0f0ee;">{{ topic | replace("_", " ") | title | replace("Ai ", "AI ") }}</td>
+        <td style="padding:6px 0; border-bottom:1px solid #f0f0ee; color:#71717a;" align="right">{{ s.posts }} post{{ "s" if s.posts != 1 }}</td>
+        <td style="padding:6px 0 6px 12px; border-bottom:1px solid #f0f0ee; font-weight:700; color:{{ '#16a34a' if s.index >= 1 else '#6b7280' }};" align="right">{{ '%.2f' % s.index }}×</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </td></tr>
   {% endif %}
 
   {# ------------------------------------------------------- 2. concepts #}
@@ -172,7 +190,7 @@
   {# ------------------------------------------------------------ footer #}
   <tr><td class="px" style="padding:18px 32px 26px 32px; font-size:12px; color:#a1a1aa; line-height:1.6; border-top:1px solid #ececea;">
     Generated {{ r.run_date.strftime('%A %d %B %Y') }} by the {{ business.name }} AI content ideas workflow
-    (YouTube + LinkedIn via Apify, web trends via Perplexity, scoring and concepts by Claude).
+    (YouTube, LinkedIn and Instagram via Apify, news via Tavily and Perplexity, scoring and concepts by Claude).
     Scores are AI estimates; check sources before publishing.<br>
     <a href="{{ business.website }}" style="color:#f97316;">{{ business.website | replace("https://", "") }}</a>
   </td></tr>

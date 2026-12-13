@@ -12,6 +12,13 @@ from dotenv import load_dotenv
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
+# Alternative spellings accepted for some variables.
+ENV_ALIASES: dict[str, tuple[str, ...]] = {
+    "TAVILY_API_KEY": ("TAVLY_API_KEY",),
+    "KEY_AI_API_KEY": ("KIE_API_KEY", "KIE_AI_API_KEY"),
+    "AIRTABLE_API_KEY": ("AIRTABLE_TOKEN",),
+}
+
 
 class ConfigError(RuntimeError):
     pass
@@ -53,8 +60,11 @@ class Settings:
     # --- secrets ----------------------------------------------------------
     @staticmethod
     def env(name: str) -> str | None:
-        value = os.getenv(name, "").strip()
-        return value or None
+        for candidate in (name, *ENV_ALIASES.get(name, ())):
+            value = os.getenv(candidate, "").strip()
+            if value:
+                return value
+        return None
 
     def require_env(self, name: str) -> str:
         value = self.env(name)
@@ -65,6 +75,19 @@ class Settings:
     @property
     def airtable_enabled(self) -> bool:
         return bool(self.env("AIRTABLE_API_KEY") and self.env("AIRTABLE_BASE_ID"))
+
+    def table(self, key: str) -> str:
+        """Airtable table name for a logical table (trends | content | analytics)."""
+        defaults = {"trends": "Daily Trends", "content": "Content Queue", "analytics": "Analytics"}
+        return self.section("airtable").get(f"{key}_table", defaults[key])
+
+    def airtable(self):
+        from .airtable import Airtable
+        return Airtable(self.require_env("AIRTABLE_API_KEY"), self.require_env("AIRTABLE_BASE_ID"))
+
+    @property
+    def performance_profile_path(self) -> Path:
+        return self.path(self.section("feedback").get("profile_path", "data/performance_profile.json"))
 
     @property
     def smtp_enabled(self) -> bool:

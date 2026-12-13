@@ -19,13 +19,15 @@ def brand_brief(settings: Settings) -> str:
     )
 
 
-def scoring_system(settings: Settings) -> str:
+def scoring_system(settings: Settings, performance: str = "") -> str:
+    perf = (f"\n{performance}\nUse this history when judging relevance: topics that have performed well "
+            "for our own audience deserve more weight, consistently weak topics less.\n") if performance else ""
     return f"""You are the content strategist for a UK creative video studio. You review content \
 scraped from YouTube, LinkedIn and the web and judge (a) how viral it is and (b) how useful it is as \
 inspiration for the studio's own content.
 
 {brand_brief(settings)}
-
+{perf}
 Score every item you are given. Return one entry per input id, no more, no fewer.
 
 virality_score (integer 1-10): how strongly the item is outperforming. Use the numbers you are given.
@@ -41,6 +43,7 @@ relevance_score (integer 1-10): how useful this is for the studio to react to, r
 given its niche and audience. 9-10 = directly on-niche and actionable this week; 5-6 = adjacent; \
 1-3 = off-topic (gaming, generic vlogs, consumer gadget reviews, unrelated industries).
 
+topic: the single best-fitting label from the allowed list.
 key_summary: one or two plain sentences on what the item is and why it is performing.
 content_angle: one sentence on how the studio could use it (a reaction, a counterpoint, a \
 behind-the-scenes version, a tutorial). Empty string if relevance_score < 5.

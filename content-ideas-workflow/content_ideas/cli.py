@@ -1,4 +1,4 @@
-"""Pipeline orchestration: python -m content_ideas [options]."""
+"""Command line entry point: python -m content_ideas <command> [options]."""
 
 from __future__ import annotations
 
@@ -6,167 +6,118 @@ import argparse
 import json
 import logging
 import sys
-from datetime import date, datetime, timedelta
-from pathlib import Path
-from typing import Callable
+from datetime import date, datetime
 
-from .config import ConfigError, Settings, load_settings
-from .llm import Claude
-from .models import ContentItem
-from .sources import linkedin, perplexity, youtube
+from . import logs, pipeline
+from .config import ConfigError, load_settings
 
 log = logging.getLogger("content_ideas")
 
-SOURCES: dict[str, tuple[str, Callable[[Settings], list[ContentItem]]]] = {
-    "youtube": ("youtube", youtube.fetch),
-    "linkedin": ("linkedin", linkedin.fetch),
-    "web": ("web", perplexity.fetch),
-}
+EXIT_OK, EXIT_ERROR, EXIT_NOTHING, EXIT_PARTIAL = 0, 1, 3, 2
 
 
-def week_label(run_date: date) -> str:
-    start = run_date - timedelta(days=6)
-    return f"{start.strftime('%d %b')} – {run_date.strftime('%d %b %Y')}"
-
-
-def ingest(settings: Settings, selected: list[str], warnings: list[str]) -> list[ContentItem]:
-    """Step A. A failing source is logged and reported, never fatal on its own."""
-    items: list[ContentItem] = []
-    for name in selected:
-        section, fetch = SOURCES[name]
-        if not settings.section(section).get("enabled", True):
-            log.info("Source %s disabled in config", name)
-            continue
-        try:
-            got = fetch(settings)
-            log.info("%s: %d items", name, len(got))
-            items += got
-        except ConfigError:
-            raise
-        except Exception as exc:
-            log.exception("Source %s failed", name)
-            warnings.append(f"{name} ingestion failed: {exc}")
-    return items
-
-
-def save_raw(settings: Settings, run_date: date, items: list[ContentItem]) -> Path:
-    out = settings.output_dir
-    out.mkdir(parents=True, exist_ok=True)
-    path = out / f"raw-{run_date.isoformat()}.json"
-    path.write_text(json.dumps([i.model_dump(mode="json") for i in items], indent=1), encoding="utf-8")
-    return path
-
-
-def load_raw(path: str) -> list[ContentItem]:
-    return [ContentItem.model_validate(d) for d in json.loads(Path(path).read_text(encoding="utf-8"))]
-
-
-def run(args: argparse.Namespace) -> int:
-    from . import emailer, report, scoring, storage, synthesis  # imported lazily for fast --help
-
-    settings = load_settings(args.config)
-    run_date = date.fromisoformat(args.date) if args.date else date.today()
-    label = week_label(run_date)
-    warnings: list[str] = []
-
-    # ---- Step A: ingestion ------------------------------------------------
-    if args.from_raw:
-        items = load_raw(args.from_raw)
-        log.info("Loaded %d items from %s", len(items), args.from_raw)
-    else:
-        items = ingest(settings, args.sources, warnings)
-        log.info("Raw items saved to %s", save_raw(settings, run_date, items))
-    if not items:
-        log.error("No items ingested. %s", "; ".join(warnings))
-        return 1
-    if args.ingest_only:
-        for platform in ("YouTube", "YouTube Shorts", "LinkedIn", "Web"):
-            log.info("  %-15s %d", platform, sum(i.platform == platform for i in items))
-        return 0
-
-    # ---- Step B: filtering + scoring ---------------------------------------
-    db = storage.SQLiteStore(settings.sqlite_path)
-    candidates = scoring.apply_thresholds(items, settings, db.seen_urls())
-    log.info("%d of %d items pass thresholds / are new", len(candidates), len(items))
-    if not candidates:
-        log.error("Nothing new passed the thresholds; lower them in config.toml or set skip_previously_seen = false")
-        return 1
-    claude = Claude(settings.claude_model)
-    scored = scoring.score_items(candidates, settings, claude)
-    keep = scoring.relevant(scored, settings)
-    log.info("%d items scored, %d meet min relevance", len(scored), len(keep))
-
-    # ---- Step C: storage ---------------------------------------------------
-    db.upsert_items(scored, run_date)
-    log.info("Stored %d records in %s", len(scored), settings.sqlite_path)
-    if settings.airtable_enabled and not args.no_airtable:
-        try:
-            n = storage.AirtableStore(settings).upsert_items(keep, run_date)
-            log.info("Upserted %d records to Airtable", n)
-        except Exception as exc:
-            log.exception("Airtable sync failed")
-            warnings.append(f"Airtable sync failed: {exc}")
-
-    # ---- Step D: synthesis + report ----------------------------------------
-    web = [i for i in keep if i.platform == "Web"]
-    result = synthesis.synthesise(keep, web, settings, claude, label)
-    stats = {
-        "ingested": len(items),
-        "passed_thresholds": len(candidates),
-        "scored": len(scored),
-        "relevant": len(keep),
-    }
-    data = report.build_report_data(settings, run_date, label, result, keep, stats, warnings)
-    html, text = report.render(settings, data)
-    path = report.save(settings, data, html, text)
-    db.save_report(run_date, result, path)
-    log.info("Report written to %s", path)
-
-    if settings.smtp_enabled and not args.no_email:
-        subject = f"{settings.business.get('name')} content ideas · {label}: {result.week_headline}"
-        try:
-            emailer.send_report(settings, subject, html, text)
-        except Exception:
-            log.exception("Email delivery failed (report is still saved at %s)", path)
-            return 2
-    return 0
+def _csv(value: str) -> list[str]:
+    return [x.strip() for x in value.split(",") if x.strip()]
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    p = argparse.ArgumentParser(prog="content_ideas", description="Sixth Gear Studios weekly AI content ideas workflow")
+    p = argparse.ArgumentParser(prog="content_ideas", description="Sixth Gear Studios AI content machine")
     p.add_argument("--config", help="Path to config.toml (default: project config.toml)")
-    p.add_argument("--sources", default="youtube,linkedin,web",
-                   type=lambda s: [x.strip() for x in s.split(",") if x.strip()],
-                   help="Comma-separated subset of: youtube,linkedin,web")
-    p.add_argument("--from-raw", metavar="FILE", help="Skip scraping; reuse a saved output/raw-*.json file")
-    p.add_argument("--ingest-only", action="store_true", help="Scrape and save raw data, then stop (no Claude calls)")
-    p.add_argument("--no-airtable", action="store_true", help="Do not write to Airtable this run")
-    p.add_argument("--no-email", action="store_true", help="Save the report but do not email it")
-    p.add_argument("--date", help="Override the run date (YYYY-MM-DD)")
     p.add_argument("-v", "--verbose", action="store_true")
-    args = p.parse_args(argv)
-    unknown = set(args.sources) - SOURCES.keys()
-    if unknown:
-        p.error(f"unknown source(s): {', '.join(sorted(unknown))}")
-    return args
+    sub = p.add_subparsers(dest="command", required=True)
+
+    d = sub.add_parser("daily", help="Stage 1-2: ingest trends, score them, store in Daily Trends")
+    d.add_argument("--sources", type=_csv, default=list(pipeline.SOURCES),
+                   help=f"Comma-separated subset of: {','.join(pipeline.SOURCES)}")
+    d.add_argument("--from-raw", metavar="FILE", help="Re-score a saved output/raw-*.json instead of scraping")
+    d.add_argument("--ingest-only", action="store_true", help="Scrape and save raw data only (no Claude calls)")
+    d.add_argument("--no-airtable", action="store_true", help="Skip the Airtable sync")
+    d.add_argument("--date", help="Override the run date (YYYY-MM-DD)")
+
+    c = sub.add_parser("create-posts", help="Stage 3: write platform copy for Approved trends")
+    c.add_argument("--trend", metavar="RECORD_ID", help="Only this Daily Trends record")
+    c.add_argument("--formats", type=_csv, help="Subset of formats (default: generation.formats)")
+
+    m = sub.add_parser("generate-media", help="Stage 3: render images/carousels for Draft posts via Kie.ai")
+    m.add_argument("--record", metavar="RECORD_ID", help="Only this Content Queue record")
+
+    pub = sub.add_parser("publish", help="Stage 4: publish Approved posts via Blotato and sync statuses")
+    pub.add_argument("--record", metavar="RECORD_ID", help="Only this Content Queue record")
+
+    g = sub.add_parser("digest", help="Stage 4: weekly HTML digest from the last 7 days of trends")
+    g.add_argument("--no-email", action="store_true")
+    g.add_argument("--days", type=int, default=7)
+    g.add_argument("--date", help="Override the report date (YYYY-MM-DD)")
+
+    sub.add_parser("analytics", help="Stage 5: scrape Instagram metrics, update Analytics + scoring profile")
+
+    sub.add_parser("accounts", help="List the social accounts connected to Blotato (to find account IDs)")
+
+    s = sub.add_parser("serve", help="Run the webhook server")
+    s.add_argument("--host", default="0.0.0.0")
+    s.add_argument("--port", type=int, default=8080)
+    return p.parse_args(argv)
+
+
+def dispatch(args: argparse.Namespace) -> dict:
+    settings = load_settings(args.config)
+    cmd = args.command
+    if cmd == "daily":
+        unknown = set(args.sources) - pipeline.SOURCES.keys()
+        if unknown:
+            raise ConfigError(f"Unknown source(s): {', '.join(sorted(unknown))}")
+        return pipeline.run_daily(settings, sources=args.sources, from_raw=args.from_raw,
+                                  ingest_only=args.ingest_only, sync_airtable=not args.no_airtable,
+                                  run_date=date.fromisoformat(args.date) if args.date else None)
+    if cmd == "create-posts":
+        return pipeline.run_create_posts(settings, trend_record_id=args.trend, formats=args.formats)
+    if cmd == "generate-media":
+        return pipeline.run_generate_media(settings, content_record_id=args.record)
+    if cmd == "publish":
+        return pipeline.run_publish(settings, content_record_id=args.record)
+    if cmd == "digest":
+        return pipeline.run_digest(settings, send_email=not args.no_email, days=args.days,
+                                   run_date=date.fromisoformat(args.date) if args.date else None)
+    if cmd == "analytics":
+        return pipeline.run_analytics(settings)
+    if cmd == "accounts":
+        from .publishing import client
+        accounts = client(settings).accounts()
+        for a in accounts:
+            print(f"{a.get('platform', '?'):<10} {a.get('id')}  {a.get('fullname') or a.get('username')}")
+        return {"accounts": len(accounts)}
+    raise ConfigError(f"Unknown command {cmd}")
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    logging.basicConfig(
-        level=logging.DEBUG if args.verbose else logging.INFO,
-        format="%(asctime)s %(levelname)-7s %(name)s: %(message)s",
-        datefmt="%H:%M:%S",
-    )
-    for noisy in ("httpx", "httpx2", "apify_client", "urllib3"):
-        logging.getLogger(noisy).setLevel(logging.WARNING)
+    try:
+        log_dir = load_settings(args.config).output_dir / "logs"
+    except ConfigError:
+        log_dir = None
+    logs.setup(args.verbose, log_dir)
+
+    if args.command == "serve":
+        from .server import serve
+        serve(args.config, args.host, args.port)
+        return EXIT_OK
+
     started = datetime.now()
     try:
-        code = run(args)
+        result = dispatch(args)
     except ConfigError as exc:
         log.error("%s", exc)
-        return 1
-    log.info("Finished in %.0fs (exit %d)", (datetime.now() - started).total_seconds(), code)
+        return EXIT_ERROR
+    except pipeline.NothingToDo as exc:
+        log.warning("Nothing to do: %s", exc)
+        return EXIT_NOTHING
+    except Exception:
+        log.exception("%s failed", args.command)
+        return EXIT_ERROR
+    print(json.dumps(result, indent=2, default=str))
+    failed = result.get("failed") if isinstance(result, dict) else None
+    code = EXIT_PARTIAL if failed or (isinstance(result, dict) and result.get("warnings")) else EXIT_OK
+    log.info("%s finished in %.0fs (exit %d)", args.command, (datetime.now() - started).total_seconds(), code)
     return code
 
 

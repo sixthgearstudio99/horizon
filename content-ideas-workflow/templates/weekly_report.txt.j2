@@ -4,20 +4,20 @@
 
 {{ r.synthesis.executive_summary }}
 
-Scraped {{ r.stats.get("ingested", 0) }} · passed filters {{ r.stats.get("passed_thresholds", 0) }} · scored {{ r.stats.get("scored", 0) }} · relevant {{ r.stats.get("relevant", 0) }}
+{% for label, value in r.stat_tiles %}{{ label }}: {{ value }}{% if not loop.last %} · {% endif %}{% endfor %}
 {% for w in r.warnings %}! {{ w }}
 {% endfor %}
 == 1. TRENDING ON YOUTUBE ==
 {% for b in r.synthesis.youtube_insights %}- {{ b }}
 {% endfor %}
-{% for v in r.youtube %}* {{ v.title }} ({{ v.author }}, {{ v.views | compact }} views) virality {{ v.virality_score }}/10
+{% for v in r.youtube %}* {{ v.title }} ({{ v.author }}, {{ v.views | compact }} views) score {{ v.score }}/10
   {{ v.key_summary }}
   {{ v.url }}
 {% endfor %}
 == LINKEDIN INSIGHTS ==
 {% for b in r.synthesis.linkedin_insights %}- {{ b }}
 {% endfor %}
-{% for p in r.linkedin %}* {{ p.author }}: {{ p.title }} ({{ p.engagement }} engagements) virality {{ p.virality_score }}/10
+{% for p in r.linkedin %}* {{ p.author }}: {{ p.title }} ({{ p.engagement }} engagements) score {{ p.score }}/10
   {{ p.key_summary }}
   {{ p.url }}
 {% endfor %}
@@ -26,7 +26,10 @@ Scraped {{ r.stats.get("ingested", 0) }} · passed filters {{ r.stats.get("passe
   {{ w.key_summary }}
   {{ w.url }}
 {% endfor %}{% endif %}
-== 2. FIVE READY-TO-PRODUCE CONCEPTS ==
+{% if r.top_topics %}== WHAT'S WORKING ON OUR INSTAGRAM ==
+{% for topic, s in r.top_topics %}- {{ topic }}: {{ '%.2f' % s.index }}x average ({{ s.posts }} posts)
+{% endfor %}
+{% endif %}== 2. FIVE READY-TO-PRODUCE CONCEPTS ==
 {% for c in r.synthesis.concepts %}
 {{ loop.index }}. [{{ c.format_label }} · {{ c.effort }} effort] {{ c.working_title }}
    Platforms: {{ c.platforms | join(", ") }}

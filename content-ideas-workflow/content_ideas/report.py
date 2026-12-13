@@ -24,6 +24,19 @@ class ReportData:
     web: list[ContentItem]
     stats: dict[str, int] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
+    performance: dict = field(default_factory=dict)
+
+    STAT_LABELS = {"ingested": "Trends stored", "passed_thresholds": "Passed filters", "scored": "Scored",
+                   "relevant": "Relevant", "web": "News items", "social": "Social posts"}
+
+    @property
+    def stat_tiles(self) -> list[tuple[str, int]]:
+        return [(self.STAT_LABELS.get(k, k.replace("_", " ").title()), v) for k, v in self.stats.items()][:4]
+
+    @property
+    def top_topics(self) -> list[tuple[str, dict]]:
+        topics = (self.performance or {}).get("topics", {})
+        return sorted(topics.items(), key=lambda kv: kv[1]["index"], reverse=True)[:5]
 
 
 def compact_number(value: int | None) -> str:
@@ -51,7 +64,8 @@ def _env() -> Environment:
 
 
 def build_report_data(settings: Settings, run_date: date, week_label: str, synthesis: WeeklySynthesis,
-                      scored: list[ContentItem], stats: dict[str, int], warnings: list[str]) -> ReportData:
+                      scored: list[ContentItem], stats: dict[str, int], warnings: list[str],
+                      performance: dict | None = None) -> ReportData:
     cfg = settings.section("report")
     return ReportData(
         run_date=run_date,
@@ -62,6 +76,7 @@ def build_report_data(settings: Settings, run_date: date, week_label: str, synth
         web=[i for i in scored if i.platform == "Web"][: cfg.get("top_web", 6)],
         stats=stats,
         warnings=warnings,
+        performance=performance or {},
     )
 
 

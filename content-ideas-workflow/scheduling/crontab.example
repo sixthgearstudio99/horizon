@@ -1,3 +1,15 @@
-# Every Monday at 07:12 (machine local time). Edit the path, then install with:
-#   crontab -e    (paste the line below)
-12 7 * * 1  /path/to/horizon/content-ideas-workflow/run_weekly.sh >/dev/null 2>&1
+# Sixth Gear Studios content machine - suggested schedule (machine local time).
+# Replace /path/to/horizon, then install with `crontab -e`.
+# Minutes are deliberately off the hour to avoid API rush-hour slowdowns.
+CM=/path/to/horizon/content-ideas-workflow/run.sh
+
+# Stage 1-2: daily trend ingestion + scoring -> Airtable "Daily Trends"
+17 6 * * *    $CM daily            >> /tmp/content-machine.log 2>&1
+# Stage 3: copy for trends you approved, then images (every 2 hours, 08:00-20:00)
+23 8-20/2 * * * $CM create-posts && $CM generate-media >> /tmp/content-machine.log 2>&1
+# Stage 4: publish Approved posts + refresh Scheduled -> Published (hourly)
+41 * * * *    $CM publish          >> /tmp/content-machine.log 2>&1
+# Stage 4: weekly digest email (Monday 07:12)
+12 7 * * 1    $CM digest           >> /tmp/content-machine.log 2>&1
+# Stage 5: Instagram analytics + scoring feedback (daily 22:37)
+37 22 * * *   $CM analytics        >> /tmp/content-machine.log 2>&1

@@ -31,6 +31,7 @@ FORMATS = {
     "instagram_reel": {"platform": "instagram", "label": "Instagram Reel", "media": "video"},
     "linkedin_post": {"platform": "linkedin", "label": "LinkedIn Post", "media": "single"},
     "twitter_thread": {"platform": "twitter", "label": "X Thread", "media": None},
+    "tiktok_video": {"platform": "tiktok", "label": "TikTok Video", "media": "video"},
     "youtube_short": {"platform": "youtube", "label": "YouTube Short", "media": "video"},
     "youtube_long": {"platform": "youtube", "label": "YouTube Long-form", "media": "video"},
 }
@@ -99,7 +100,8 @@ Vary structures across the posts.
 call to action. LinkedIn: 120-250 words, insight-led, a clear point of view from a studio that does this work daily, \
 no emojis in the first line; structure it as hook line, a one-line "re-hook" that raises the stakes, short \
 skimmable body (3-5 one-sentence paragraphs or a numbered breakdown), a takeaway, then a question that invites \
-comments. YouTube: the video description (2-4 sentences). X thread: the caption is the first tweet.
+comments. YouTube: the video description (2-4 sentences). X thread: the caption is the first tweet. TikTok: 1-3 \
+short lines, conversational, under 300 characters, ending with a question or the call to action.
 - hashtags: {gen.get('hashtags_per_post', 8)} niche hashtags without spaces, mixing broad and specific. Do not repeat \
 these, they are added automatically: {', '.join(gen.get('brand_hashtags', []))}.
 - call_to_action: one line pointing to {settings.business.get('website')} or a DM, never pushy.
@@ -107,14 +109,18 @@ these, they are added automatically: {', '.join(gen.get('brand_hashtags', []))}.
 
 Format-specific fields (use empty values for fields that do not apply to a format):
 - instagram_carousel: slides = {gen.get('carousel_slides', 7)} slides. Slide 1 is the hook, the last slide is the CTA. \
-headline <= 8 words, body <= 25 words. image_prompt describes a striking 4:5 visual for that slide (subject, setting, \
+headline <= 8 words, body <= 25 words. image_prompt (under 60 words) describes a striking 4:5 visual for that slide (subject, setting, \
 lighting, lens, composition) that leaves clean negative space for the headline. Keep a consistent look across slides.
-- instagram_single and linkedin_post: image_prompt = one premium, photographic 4:5 (Instagram) or 1.91:1-safe \
+- instagram_single and linkedin_post: image_prompt (under 60 words) = one premium, photographic 4:5 (Instagram) or 1.91:1-safe \
 (LinkedIn) image concept. No text in the image unless essential.
 - instagram_reel and youtube_short: video_script for a {gen.get('reel_seconds', 30)}-second vertical video the studio \
 films itself: scenes with timestamps, what is on screen, voiceover and on-screen text; shot_list = the camera setups \
 to film; video_prompt = a single text-to-video prompt for an AI b-roll generator to supplement the footage. \
 title = the YouTube Shorts title (under 70 characters).
+- tiktok_video: video_script for a {gen.get('reel_seconds', 30)}-second TikTok-native vertical video: a pattern-break \
+hook in the first second, talking-to-camera or fast behind-the-scenes cuts, on-screen text on every beat, a payoff \
+before the end. Same fields as instagram_reel; title empty. If the same idea also has an instagram_reel, make the \
+script work for both (the studio films once and posts to both), but write a TikTok-specific caption.
 - twitter_thread: thread = {gen.get('thread_tweets', 6)} tweets AFTER the first one (the caption). Each tweet under 270 \
 characters, one idea per tweet, no hashtags except at most 2 in the last tweet, last tweet = CTA. No "1/" numbering.
 - youtube_long: a {gen.get('long_form_minutes', 8)}-minute tutorial or breakdown. video_script.title = the YouTube \
@@ -329,7 +335,8 @@ def generate_media(settings: Settings, *, content_record_id: str | None = None,
         kie.run(jobs, model=cfg.get("model", "nano-banana-pro"), extra_input=cfg.get("extra_input", {}),
                 resolution=cfg.get("resolution", "2K"), output_format=cfg.get("output_format", "png"),
                 poll_interval=float(cfg.get("poll_interval_seconds", 6)),
-                timeout=float(cfg.get("timeout_seconds", 600)))
+                timeout=float(cfg.get("timeout_seconds", 600)),
+                max_prompt_chars=int(cfg.get("max_prompt_chars", 0)))
         errors = [f"{j.key}: {j.error}" for j in jobs if j.error]
         urls = [j.urls[0] for j in jobs if j.urls]
         if errors:

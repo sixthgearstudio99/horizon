@@ -1,6 +1,6 @@
 ---
 description: Run a stage of the Sixth Gear Studios AI content machine and summarise the result
-argument-hint: "<daily|create-posts|blueprint|generate-media|publish|digest|analytics|status> [flags]"
+argument-hint: "<daily|create-posts|blueprint|generate-media|publish|digest|analytics|setup-airtable|accounts|status> [flags]"
 ---
 
 Run the Sixth Gear Studios content machine in `content-ideas-workflow/`. Requested stage: `$ARGUMENTS`

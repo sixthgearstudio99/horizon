@@ -57,6 +57,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
     sub.add_parser("accounts", help="List the social accounts connected to Blotato (to find account IDs)")
 
+    sa = sub.add_parser("setup-airtable", help="Create the four Airtable tables and their fields (safe to re-run)")
+    sa.add_argument("--dry-run", action="store_true", help="Only show what would be created")
+
     s = sub.add_parser("serve", help="Run the webhook server")
     s.add_argument("--host", default="0.0.0.0")
     s.add_argument("--port", type=int, default=8080)
@@ -86,12 +89,24 @@ def dispatch(args: argparse.Namespace) -> dict:
                                    run_date=date.fromisoformat(args.date) if args.date else None)
     if cmd == "analytics":
         return pipeline.run_analytics(settings)
+    if cmd == "setup-airtable":
+        from .airtable_setup import setup
+        return setup(settings, dry_run=args.dry_run)
     if cmd == "accounts":
-        from .publishing import client
-        accounts = client(settings).accounts()
-        for a in accounts:
-            print(f"{a.get('platform', '?'):<10} {a.get('id')}  {a.get('fullname') or a.get('username')}")
-        return {"accounts": len(accounts)}
+        from .generation import FORMATS
+        from .publishing import ACCOUNT_ENV, client
+        blotato = client(settings)
+        platforms = sorted({FORMATS[f]["platform"] for f in settings.section("generation").get("formats", [])
+                            if f in FORMATS})
+        found = 0
+        for platform in platforms:
+            accounts = blotato.accounts(platform)
+            found += len(accounts)
+            for a in accounts:
+                print(f"{ACCOUNT_ENV[platform]} = {a.get('id')}   ({a.get('fullname') or a.get('username')})")
+            if not accounts:
+                print(f"No {platform} account connected in Blotato")
+        return {"accounts": found, "platforms": platforms}
     raise ConfigError(f"Unknown command {cmd}")
 
 

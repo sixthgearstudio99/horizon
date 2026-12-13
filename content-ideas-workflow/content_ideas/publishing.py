@@ -19,6 +19,8 @@ Blotato (https://backend.blotato.com, header `blotato-api-key`):
   GET  /v2/posts/{postSubmissionId}             -> {"status": "in-progress|published|failed",
                                                     "publicUrl"?, "errorMessage"?}
 Instagram picks single image vs carousel from the number of mediaUrls; Reels set target.mediaType "reel".
+TikTok videos: target {targetType: "tiktok", privacyLevel, disabledComments/Duet/Stitch, isBrandedContent,
+isYourBrand, isAiGenerated, autoAddMusic, isDraft}.
 X threads: the first tweet is content.text, the rest go in content.additionalPosts [{text, mediaUrls}].
 """
 
@@ -47,7 +49,9 @@ ACCOUNT_ENV = {
     "linkedin": "BLOTATO_LINKEDIN_ACCOUNT_ID",
     "youtube": "BLOTATO_YOUTUBE_ACCOUNT_ID",
     "twitter": "BLOTATO_TWITTER_ACCOUNT_ID",
+    "tiktok": "BLOTATO_TIKTOK_ACCOUNT_ID",
 }
+TAG_LIMITS = {"linkedin": 5, "tiktok": 5}  # a few hashtags read better than a wall on these
 
 
 class NotReady(ValueError):
@@ -121,7 +125,7 @@ def _tags(fields: dict[str, Any], limit: int | None = None) -> list[str]:
 
 def post_text(fields: dict[str, Any], platform: str) -> str:
     caption = (fields.get("Caption") or "").strip()
-    tags = _tags(fields, 5 if platform == "linkedin" else None)  # LinkedIn: a few read better than a wall
+    tags = _tags(fields, TAG_LIMITS.get(platform))
     return f"{caption}\n\n{' '.join(tags)}".strip() if tags else caption
 
 
@@ -163,7 +167,7 @@ def build_body(fields: dict[str, Any], media_urls: list[str], settings: Settings
     account_id = settings.env(ACCOUNT_ENV[platform])
     if not account_id:
         raise ConfigError(f"{ACCOUNT_ENV[platform]} is not set (run: python -m content_ideas accounts)")
-    if platform in ("instagram", "youtube") and not media_urls:
+    if platform in ("instagram", "youtube", "tiktok") and not media_urls:
         hint = " Add the edited video's public URL to the 'Video URL' field." \
             if FORMATS[fmt]["media"] == "video" else ""
         raise ValueError(f"{fmt} needs media before it can be published.{hint}")
@@ -181,6 +185,18 @@ def build_body(fields: dict[str, Any], media_urls: list[str], settings: Settings
         target["mediaType"] = "reel"
     if platform == "linkedin" and settings.env("BLOTATO_LINKEDIN_PAGE_ID"):
         target["pageId"] = settings.env("BLOTATO_LINKEDIN_PAGE_ID")
+    if platform == "tiktok":
+        target.update({
+            "privacyLevel": cfg.get("tiktok_privacy", "PUBLIC_TO_EVERYONE"),
+            "disabledComments": False,
+            "disabledDuet": False,
+            "disabledStitch": False,
+            "isBrandedContent": False,
+            "isYourBrand": bool(cfg.get("tiktok_is_your_brand", True)),
+            "isAiGenerated": bool(cfg.get("tiktok_ai_generated", False)),
+            "autoAddMusic": False,
+            "isDraft": bool(cfg.get("tiktok_post_as_draft", False)),
+        })
     if platform == "youtube":
         target.update({
             "title": (fields.get("YouTube Title") or fields.get("Hook") or "")[:100],

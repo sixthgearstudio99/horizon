@@ -33,14 +33,12 @@ client_persona = """
 Sarah, 38, Head of Marketing at a UK B2B or consumer brand with 50-500 staff. Owns a video budget of £10k-£80k a year and briefs 2-6 projects annually (brand films, product launches, social cutdowns, case studies). Judged on pipeline and brand reach, time-poor, burnt before by agencies that over-promise. Wants proof of results, a clear process and fast turnaround; curious but sceptical about AI. Lives on LinkedIn, watches YouTube for research, scrolls Instagram for creative references.\
 """
 tone = "Confident, practical, behind-the-scenes, no fluff. British English."
+# Where Sixth Gear posts. (YouTube and LinkedIn are still *read* for ideas; nothing posts there.)
 platforms = [
   "Instagram (Reels, Carousels, Single Images)",
-  "LinkedIn",
-  "YouTube Shorts",
-  "YouTube long-form",
-  "Twitter/X",
-  "Notion (production blueprints)",
-  "Email newsletter",
+  "TikTok",
+  "Notion (production blueprints, optional)",
+  "Email newsletter (weekly digest)",
 ]
 
 [claude]
@@ -48,9 +46,9 @@ platforms = [
 model = "claude-opus-5-5"
 # Effort per stage: low | medium | high | xhigh | max
 scoring_effort = "low"
-copy_effort = "medium"
-synthesis_effort = "high"
-blueprint_effort = "high"
+copy_effort = "medium"   # cost settings: lower effort = fewer tokens
+synthesis_effort = "medium"
+blueprint_effort = "medium"
 # Items sent to Claude per scoring request.
 scoring_batch_size = 25
 
@@ -122,17 +120,15 @@ airtable_thumbnail_field_type = "attachment"
 enabled = true
 # Apify actor: https://apify.com/streamers/youtube-scraper
 actor_id = "streamers/youtube-scraper"
+# Kept small to stay inside Apify's free monthly credit.
 keywords = [
-  "video production tips",
   "commercial filmmaking",
   "AI video editing",
   "studio behind-the-scenes",
-  "brand video production",
   "video marketing",
-  "video marketing strategy",
 ]
-max_results_per_keyword = 15
-max_shorts_per_keyword = 10
+max_results_per_keyword = 6
+max_shorts_per_keyword = 4
 # Extra actor input, merged over the defaults the script builds. Use it to
 # match the actor's current input schema without touching code.
 [youtube.actor_input]
@@ -143,8 +139,8 @@ dateFilter = "month"
 enabled = true
 # Hashtag / keyword search actor: https://apify.com/harvestapi/linkedin-post-search
 search_actor_id = "harvestapi/linkedin-post-search"
-hashtags = ["#VideoProduction", "#Filmmaking", "#CreativeAgency", "#AIVideo", "#VideoMarketing"]
-max_posts_per_hashtag = 25
+hashtags = ["#VideoProduction", "#Filmmaking", "#VideoMarketing"]
+max_posts_per_hashtag = 10
 # Profile posts actor: https://apify.com/harvestapi/linkedin-profile-posts
 profile_actor_id = "harvestapi/linkedin-profile-posts"
 # Industry voices / competitors to monitor (full profile or company URLs).
@@ -164,9 +160,9 @@ postedLimit = "week"
 [tavily]
 enabled = true
 topic = "news"           # general | news | finance
-search_depth = "advanced"
+search_depth = "basic"   # 1 credit per search (advanced = 2); free plan = 1,000/month
 time_range = "day"       # day | week | month | year
-max_results_per_query = 8
+max_results_per_query = 5
 min_result_score = 0.4   # Tavily relevance score (0-1)
 queries = [
   "commercial video production industry news",
@@ -178,8 +174,9 @@ queries = [
 exclude_domains = []
 
 [web]
-# Perplexity (structured JSON trend summaries)
-enabled = true
+# Perplexity (structured JSON trend summaries). Off to save cost: Tavily covers news.
+# Turn on (and set PERPLEXITY_API_KEY) if you want its daily trend round-up.
+enabled = false
 # Override with PERPLEXITY_MODEL in .env if needed.
 model = "sonar-pro"
 recency = "day"    # hour | day | week | month
@@ -204,18 +201,17 @@ auto_approve_min_score = 0
 manual_ideas_status = "Approved"
 # After create_post (webhook), render images straight away.
 auto_generate_media = true
-max_trends_per_run = 5
+max_trends_per_run = 3
 # Default formats per idea. A team idea's "Preferred Formats" overrides this.
+# Sixth Gear posts to Instagram and TikTok. Also available: linkedin_post, twitter_thread,
+# youtube_short, youtube_long (add one here and set its BLOTATO_*_ACCOUNT_ID).
 formats = [
   "instagram_carousel",
   "instagram_single",
   "instagram_reel",
-  "linkedin_post",
-  "twitter_thread",
-  "youtube_short",
-  "youtube_long",
+  "tiktok_video",
 ]
-carousel_slides = 7
+carousel_slides = 6
 reel_seconds = 30
 thread_tweets = 6          # tweets after the opener in an X thread
 long_form_minutes = 8      # target runtime for YouTube long-form outlines
@@ -237,8 +233,11 @@ brand_hashtags = ["#VideoProduction", "#Filmmaking", "#CreativeAgency"]
 [media]
 # Kie.ai ("Key AI") - any image model on the jobs/createTask API.
 base_url = "https://api.kie.ai/api/v1"
-model = "nano-banana-pro"      # strong text rendering for carousel headlines
-resolution = "2K"              # 1K | 2K | 4K (model dependent)
+# google/nano-banana ≈ $0.02 per image. nano-banana-pro ≈ $0.09 but renders slide text more
+# reliably; switch to it (with resolution = "2K") if carousel headlines come out garbled.
+model = "google/nano-banana"
+resolution = ""                # "" = model default (about 1K, fine for Instagram)
+max_prompt_chars = 1000        # google/nano-banana's prompt limit
 output_format = "png"
 carousel_aspect_ratio = "4:5"
 single_aspect_ratio = "4:5"
@@ -283,6 +282,11 @@ auto_publish = false
 # true  = hand the post to Blotato's next free queue slot instead.
 use_next_free_slot = false
 max_posts_per_run = 10
+# TikTok: PUBLIC_TO_EVERYONE | FOLLOWER_OF_CREATOR | MUTUAL_FOLLOW_FRIENDS | SELF_ONLY
+tiktok_privacy = "PUBLIC_TO_EVERYONE"
+tiktok_is_your_brand = true    # TikTok's "promoting your own business" disclosure
+tiktok_ai_generated = false    # set true if the video itself is AI-generated
+tiktok_post_as_draft = false   # true = lands in TikTok inbox for you to finish in the app
 youtube_privacy = "public"
 youtube_notify_subscribers = true
 youtube_contains_synthetic_media = false
@@ -293,14 +297,15 @@ youtube_contains_synthetic_media = false
 
 [analytics]
 # Platforms without an account set are skipped with a warning.
-platforms = ["instagram", "linkedin", "twitter"]
+# Sixth Gear: Instagram only (also available: "linkedin", "twitter").
+platforms = ["instagram"]
 instagram_username = ""        # or INSTAGRAM_USERNAME in .env
 linkedin_profile_url = ""      # or LINKEDIN_PROFILE_URL (company page or profile URL)
 twitter_username = ""          # or TWITTER_USERNAME
 # Instagram actor: https://apify.com/apify/instagram-scraper
 actor_id = "apify/instagram-scraper"
-results_limit = 50
-lookback_days = 90             # re-scrape posts this recent (metrics keep growing)
+results_limit = 30            # kept small for Apify's free credit
+lookback_days = 60             # re-scrape posts this recent (metrics keep growing)
 profile_window_days = 180      # posts used to build the performance profile
 classify_organic_posts = true  # Claude labels topics of posts made outside the machine
 [analytics.actor_input]

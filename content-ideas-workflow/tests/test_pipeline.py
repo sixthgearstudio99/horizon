@@ -37,7 +37,12 @@ def settings(tmp_path, monkeypatch):
     monkeypatch.setenv("BLOTATO_LINKEDIN_ACCOUNT_ID", "acc-li")
     monkeypatch.setenv("BLOTATO_YOUTUBE_ACCOUNT_ID", "acc-yt")
     monkeypatch.setenv("BLOTATO_TWITTER_ACCOUNT_ID", "acc-x")
+    monkeypatch.setenv("BLOTATO_TIKTOK_ACCOUNT_ID", "acc-tt")
+    for var in ("NOTION_API_KEY", "NOTION_PARENT_PAGE_ID"):
+        monkeypatch.setenv(var, "")
     s = load_settings()
+    # Exercise every format the machine supports, not just the ones config.toml enables.
+    s.raw["generation"]["formats"] = list(generation.FORMATS)
     s.raw["report"]["output_dir"] = str(tmp_path / "output")
     s.raw["storage"]["sqlite_path"] = str(tmp_path / "db.sqlite3")
     s.raw["feedback"]["profile_path"] = str(tmp_path / "profile.json")
@@ -184,6 +189,7 @@ def test_manual_ideas_released_when_scoring_fails(settings, monkeypatch):
 
 # ======================================== Stage 1-2 + digest end to end
 def test_daily_then_digest(settings, monkeypatch):
+    settings.raw["web"]["enabled"] = True  # off in the shipped config to save cost
     monkeypatch.setitem(pipeline.SOURCES, "youtube", ("youtube", lambda s: yt_items()))
     monkeypatch.setitem(pipeline.SOURCES, "linkedin", ("linkedin", lambda s: li_items()))
 
@@ -219,7 +225,7 @@ def test_create_posts_and_media(settings):
     at = FakeAirtable()
     trend_id = seeded_trend(at)
     summary = generation.create_posts(settings, FakeClaude(), at=at)
-    assert summary == {"trends": 1, "posts": 7, "failed": [], "trend_ids": [trend_id]}
+    assert summary == {"trends": 1, "posts": 8, "failed": [], "trend_ids": [trend_id]}
     assert at.get(TRENDS, trend_id)["fields"]["Status"] == "Generated"
 
     queue = {r["fields"]["Format"]: r for r in at.list(QUEUE)}
@@ -242,6 +248,7 @@ def test_create_posts_and_media(settings):
     assert len(after["instagram_carousel"]["Media"]) == 3
     assert after["instagram_reel"]["Status"] == "Needs Video"
     assert after["youtube_long"]["Status"] == "Needs Video"
+    assert after["tiktok_video"]["Status"] == "Needs Video"
     assert after["linkedin_post"]["Status"] == "Ready for Review"
     assert after["twitter_thread"]["Status"] == "Ready for Review"  # text only, no render
 
@@ -410,6 +417,44 @@ def test_tweet_too_long_fails_cleanly(settings):
         publishing.build_body(fields, [], settings)
 
 
+def test_tiktok_body(settings):
+    body = publishing.build_body({"Format": "tiktok_video", "Caption": "Three people, one car ad.",
+                                  "Hashtags": "#a #b #c #d #e #f #g"}, ["https://v.mp4"], settings)
+    post = body["post"]
+    assert post["accountId"] == "acc-tt" and post["content"]["platform"] == "tiktok"
+    assert post["target"]["targetType"] == "tiktok" and post["target"]["privacyLevel"] == "PUBLIC_TO_EVERYONE"
+    assert post["target"]["isYourBrand"] is True and post["target"]["isDraft"] is False
+    assert post["content"]["text"].endswith("#a #b #c #d #e")  # TikTok hashtag cap
+    with pytest.raises(ValueError, match="Video URL"):
+        publishing.build_body({"Format": "tiktok_video", "Caption": "c"}, [], settings)
+
+
+def test_shipped_config_is_instagram_and_tiktok():
+    cfg = load_settings()
+    assert set(cfg.section("generation")["formats"]) <= {k for k, v in generation.FORMATS.items()
+                                                         if v["platform"] in ("instagram", "tiktok")}
+    assert cfg.section("analytics")["platforms"] == ["instagram"]
+
+
+def test_notion_is_optional(settings):
+    with pytest.raises(pipeline.NothingToDo, match="Notion"):
+        pipeline.run_blueprints(settings, claude=FakeClaude())
+
+
+def test_kie_payload_for_budget_model(monkeypatch):
+    from content_ideas import media
+    kie = media.KieAI("key")
+    sent = []
+    monkeypatch.setattr(kie, "create_task", lambda model, inputs: sent.append((model, inputs)) or "t1")
+    monkeypatch.setattr(kie, "task_status", lambda tid: ("success", ["https://img/1.png"], None))
+    monkeypatch.setattr(media.time, "sleep", lambda s: None)
+    jobs = kie.run([media.ImageJob("image", "x" * 1500, "4:5")], model="google/nano-banana", extra_input={},
+                   resolution="", output_format="png", max_prompt_chars=1000)
+    model, inputs = sent[0]
+    assert model == "google/nano-banana" and "resolution" not in inputs and len(inputs["prompt"]) == 1000
+    assert jobs[0].urls == ["https://img/1.png"]
+
+
 def test_youtube_bodies(settings):
     for fmt in ("youtube_short", "youtube_long"):
         body = publishing.build_body({"Format": fmt, "Caption": "c", "Hashtags": "#a",
@@ -478,6 +523,7 @@ def test_analytics_feedback_loop(settings):
 
 
 def test_analytics_skips_unconfigured_platforms(settings, monkeypatch):
+    settings.raw["analytics"]["platforms"] = ["instagram", "linkedin", "twitter"]
     monkeypatch.setenv("APIFY_API_TOKEN", "apify_test")
     monkeypatch.setenv("INSTAGRAM_USERNAME", "sixthgear")
     monkeypatch.setenv("LINKEDIN_PROFILE_URL", "")
@@ -581,6 +627,63 @@ def test_cli_exit_codes(settings, monkeypatch):
     assert cli.main(["daily"]) == cli.EXIT_NOTHING
     monkeypatch.setattr(pipeline, "run_publish", lambda *a, **k: {"submitted": 0, "failed": ["rec1"]})
     assert cli.main(["publish"]) == cli.EXIT_PARTIAL
+
+
+def test_setup_airtable_adds_only_missing(settings):
+    from content_ideas import airtable_setup
+
+    class Resp:
+        def __init__(self, data):
+            self.status_code, self._data, self.text, self.content = 200, data, "", b"{}"
+
+        def json(self):
+            return self._data
+
+    class Http:
+        def __init__(self):
+            self.posts = []
+
+        def get(self, url, timeout=None):
+            return Resp({"tables": [{"id": "tblQ", "name": "Content Queue",
+                                     "fields": [{"name": "Name"}, {"name": "Caption"}, {"name": "ready_to_post"}]}]})
+
+        def post(self, url, json=None, timeout=None):
+            self.posts.append((url, json))
+            return Resp({"id": "x"})
+
+    class At:
+        base_id, http = "appX", Http()
+
+        def _throttle(self):
+            pass
+
+    at = At()
+    out = airtable_setup.setup(settings, at=at)
+    assert set(out["tables_created"]) == {"Ideas", "Ideas & Trends", "Analytics"}
+    assert "Content Queue.Caption" not in out["fields_added"] and "Content Queue.Post Date" in out["fields_added"]
+    assert "next_step" not in out  # formula already there
+    table_posts = [b for u, b in at.http.posts if u.endswith("/tables")]
+    ideas = next(b for b in table_posts if b["name"] == "Ideas")
+    assert ideas["fields"][0] == {"name": "Idea", "type": "singleLineText"}  # primary field first
+    queue_fields = [b for u, b in at.http.posts if "/tables/tblQ/fields" in u]
+    post_date = next(f for f in queue_fields if f["name"] == "Post Date")
+    assert post_date["type"] == "dateTime" and post_date["options"]["timeZone"] == "Europe/London"
+    fmt = next(f for f in queue_fields if f["name"] == "Format")
+    assert {"name": "tiktok_video"} in fmt["options"]["choices"]
+
+
+def test_accounts_lists_enabled_platforms(settings, monkeypatch, capsys):
+    from content_ideas import cli, publishing
+    settings.raw["generation"]["formats"] = ["instagram_reel", "tiktok_video"]
+    monkeypatch.setattr(cli, "load_settings", lambda _p=None: settings)
+
+    class Bl:
+        def accounts(self, platform):
+            return [{"id": f"{platform}-1", "username": "sixthgear"}] if platform == "instagram" else []
+    monkeypatch.setattr(publishing, "client", lambda s: Bl())
+    assert cli.main(["accounts"]) == cli.EXIT_OK
+    out = capsys.readouterr().out
+    assert "BLOTATO_INSTAGRAM_ACCOUNT_ID = instagram-1" in out and "No tiktok account connected" in out
 
 
 def test_raw_roundtrip(tmp_path):

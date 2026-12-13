@@ -130,6 +130,8 @@ def run_create_posts(settings: Settings, *, trend_record_id: str | None = None,
 def run_blueprints(settings: Settings, *, trend_record_id: str | None = None,
                    claude: Claude | None = None) -> dict[str, Any]:
     """Stage 3b: Notion Production Blueprint for one idea, or every Generated idea without one."""
+    if not (settings.env("NOTION_API_KEY") and settings.env("NOTION_PARENT_PAGE_ID")):
+        raise NothingToDo("Notion isn't set up (NOTION_API_KEY / NOTION_PARENT_PAGE_ID); blueprints are optional")
     result = blueprint.generate_blueprints(settings, claude or claude_for(settings),
                                            trend_record_id=trend_record_id)
     if not result["blueprints"] and not result["failed"]:

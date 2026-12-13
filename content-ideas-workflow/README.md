@@ -6,8 +6,13 @@ every channel, builds a full Notion production blueprint for each idea, and rend
 carousels. Posts go out when an Airtable formula says `POST_NOW`. Finally, it measures real
 engagement on Instagram, LinkedIn and X, and feeds the results back into scoring.
 
-Channels: Instagram (Reels, Carousels, Single Images), LinkedIn, YouTube (Shorts and long-form),
-Twitter/X, Notion and an email newsletter (the weekly digest).
+> **Setting it up for Sixth Gear (Instagram + TikTok)? Start with [GETTING_STARTED.md](GETTING_STARTED.md):**
+> a plain-English, browser-only guide. This README is the full technical reference.
+
+Supported channels: Instagram (Reels, Carousels, Single Images), TikTok, LinkedIn, YouTube (Shorts and
+long-form), Twitter/X, Notion and an email newsletter (the weekly digest). The shipped `config.toml`
+posts to **Instagram and TikTok only**, on budget settings. To add another channel, add its format to
+`[generation] formats` and set its `BLOTATO_*_ACCOUNT_ID`.
 
 ```
  STAGE 1  Hybrid ingestion        STAGE 2  Scoring                 STAGE 3  Copy + Notion blueprint
@@ -53,9 +58,11 @@ Make or Zapier.
 | `content_ideas/analytics.py` | Stage 6: Instagram, LinkedIn and X metrics → Analytics → performance profile |
 | `content_ideas/server.py` | FastAPI webhook server |
 | `content_ideas/pipeline.py`, `cli.py` | Stage orchestration and CLI |
-| `scheduling/` | `n8n-workflow.json`, `crontab.example`, `github-actions.yml` |
+| `.github/workflows/content-machine.yml` | The live schedule on GitHub Actions (repo root) |
+| `GETTING_STARTED.md` | Plain-English setup for Instagram + TikTok |
+| `scheduling/` | Alternatives: `n8n-workflow.json`, `crontab.example` |
 | `run.sh`, `Dockerfile` | Running and deploying |
-| `tests/` | 31 offline tests, with fakes for every external service |
+| `tests/` | 37 offline tests, with fakes for every external service |
 
 ## 1. Setup
 
@@ -80,7 +87,7 @@ python -m content_ideas accounts   # lists Blotato account IDs → put them in .
 | `ANTHROPIC_API_KEY` | Scoring, copy, blueprints, digest (or run `ant auth login` once instead) | platform.claude.com |
 | `KEY_AI_API_KEY` (`KIE_API_KEY` also accepted) | Images and carousel slides (Kie.ai) | kie.ai/api-key |
 | `BLOTATO_API_KEY` | Publishing | Blotato → Settings → API |
-| `BLOTATO_INSTAGRAM/LINKEDIN/YOUTUBE/TWITTER_ACCOUNT_ID` | Publishing | `python -m content_ideas accounts` |
+| `BLOTATO_INSTAGRAM/TIKTOK_ACCOUNT_ID` (+ `LINKEDIN/YOUTUBE/TWITTER` if enabled) | Publishing | `python -m content_ideas accounts` |
 | `NOTION_API_KEY`, `NOTION_PARENT_PAGE_ID` | Production Blueprints | notion.so/profile/integrations (see below) |
 | `AIRTABLE_API_KEY`, `AIRTABLE_BASE_ID` | The "Ideas & Trends" base | airtable.com/create/tokens (`data.records:read`, `data.records:write`) |
 | `INSTAGRAM_USERNAME`, `LINKEDIN_PROFILE_URL`, `TWITTER_USERNAME` | Analytics (leave one blank to skip it) | your accounts |
@@ -163,6 +170,10 @@ IF(
   "WAIT"
 )
 ```
+
+`python -m content_ideas setup-airtable` creates all four tables and their fields (it needs the
+`schema.bases:read` and `schema.bases:write` token scopes, only adds what's missing, and supports
+`--dry-run`). Formula fields can't be created through Airtable's API, so add `ready_to_post` by hand.
 
 A blank Post Date means `WAIT`, so nothing posts by accident. Airtable recalculates `NOW()` only
 every few minutes (roughly 5–15) while the base is open, and about hourly when it isn't. The
@@ -264,7 +275,7 @@ Each blueprint page contains:
   The `create_post` webhook runs this step automatically (`notion.auto_create`).
 
 ### Stage 4: Media (`generate-media`)
-* Every image goes to Kie.ai (`POST /jobs/createTask`, default model `nano-banana-pro`, 4:5 at 2K).
+* Every image goes to Kie.ai (`POST /jobs/createTask`, default model `google/nano-banana` at about 1K, 4:5; `nano-banana-pro` at 2K renders slide text better).
   Carousel slides render their headline as typography. The task is polled through
   `GET /jobs/recordInfo`, and results are stored as Airtable attachments, so the links outlive
   Kie's temporary URLs.
@@ -434,8 +445,12 @@ of the options below.
 | digest | Mondays |
 | analytics | nightly |
 
-**GitHub Actions:** copy `scheduling/github-actions.yml` to `.github/workflows/` and add the
-secrets. The same schedule runs on GitHub's servers, and `data/` is cached between runs.
+**GitHub Actions** (what Sixth Gear uses): `.github/workflows/content-machine.yml` at the repo root.
+Add the keys as repository secrets; `data/` is cached between runs. To fit free-plan limits
+(Airtable API calls, Apify credit) it runs the full trend scrape Mon/Wed/Fri, team ideas and news
+daily, copy and images twice a day, `publish` at four posting slots (07:55, 11:55, 16:55, 18:55 UTC),
+the digest on Mondays and Instagram analytics on Sundays. Run any command by hand from
+**Actions → Content machine → Run workflow**.
 
 **Docker:** run the webhook server on Railway, Fly.io, Render or a VPS, and let n8n or Airtable
 call it. Mount a volume at `/app/data`.
@@ -474,18 +489,27 @@ and the Apify actors' input and output formats weren't verified. Check these on 
    platform comes back empty.
 3. **Notion.** Run `blueprint --trend recXXXX` on one idea and check the page. If you get 404,
    the integration isn't connected to the database.
-4. **Kie.ai cost.** `nano-banana-pro` costs about $0.09 per image (a 7-slide carousel is about
-   $0.63). Switch to `google/nano-banana` (about $0.02) in `[media]` if cost matters more.
-5. **Blotato.** Publish one test post per platform to test accounts before approving real content.
-6. **Instagram shares** aren't exposed by most scrapers, so Shares often stays empty there.
+4. **Kie.ai model.** The budget model `google/nano-banana` (~$0.02 per image) was checked against
+   Kie's model list, but not run. If carousel headlines come out misspelled, switch `[media] model` to
+   `nano-banana-pro` with `resolution = "2K"` (~$0.09 per image).
+5. **Blotato.** Publish one test post per platform before approving real content. The TikTok
+   request fields come from Blotato's official n8n node; set `tiktok_post_as_draft = true` for the
+   first one if you'd like to check it in the TikTok app before it goes public.
+6. **`setup-airtable`.** Written to Airtable's documented metadata API, but not run against a real
+   base. If it reports a field-type error, create that field by hand using the tables above.
+7. **Instagram shares** aren't exposed by most scrapers, so Shares often stays empty there.
 
-## 8. Rough monthly running cost (default settings)
+## 8. Rough monthly running cost (shipped Instagram + TikTok budget settings)
 
 | Service | Estimate |
 |---|---|
-| Apify (daily YouTube + LinkedIn, nightly Instagram / LinkedIn / X analytics) | $25–70 (lower `max_*` / `results_limit` to reduce) |
-| Tavily (5 advanced searches/day) | ~300 credits |
-| Perplexity (1 request/day) | <$5 |
-| Claude (daily scoring, copy + Notion blueprint for ~5 ideas/week, weekly digest) | ~$15–40 |
-| Kie.ai (5 trends/week × 9 images) | ~$15 on nano-banana-pro |
-| Blotato, Airtable, Notion | your plan |
+| Blotato | paid plan (roughly £20–£30) |
+| Claude (scoring, copy for a few ideas a week, weekly digest) | ~£5–£15 |
+| Kie.ai (`google/nano-banana`, ~$0.02 per image) | ~£2–£5 |
+| Apify (small scrapes 3×/week, weekly Instagram analytics) | aim: inside the free monthly credit |
+| Tavily (5 basic searches/day) | free plan |
+| Airtable, GitHub Actions, Notion, Gmail | free plans |
+| Perplexity | off by default |
+
+With every channel and the original settings (daily scraping, `nano-banana-pro`, all formats) expect
+roughly $25–70 for Apify, $15–40 for Claude and ~$15 for Kie.ai a month.

@@ -72,11 +72,18 @@ class KieAI:
         return state, urls, data.get("failMsg")
 
     def run(self, jobs: list[ImageJob], *, model: str, extra_input: dict[str, Any], resolution: str,
-            output_format: str, poll_interval: float = 6, timeout: float = 600) -> list[ImageJob]:
-        """Submit all jobs, then poll until each succeeds, fails or times out."""
+            output_format: str, poll_interval: float = 6, timeout: float = 600,
+            max_prompt_chars: int = 0) -> list[ImageJob]:
+        """Submit all jobs, then poll until each succeeds, fails or times out.
+
+        resolution "" leaves it out (models without the field); max_prompt_chars > 0 trims long prompts.
+        """
         for job in jobs:
-            inputs = {"prompt": job.prompt, "aspect_ratio": job.aspect_ratio, "resolution": resolution,
-                      "output_format": output_format, **extra_input}
+            prompt = job.prompt[:max_prompt_chars] if max_prompt_chars > 0 else job.prompt
+            inputs = {"prompt": prompt, "aspect_ratio": job.aspect_ratio, "output_format": output_format}
+            if resolution:
+                inputs["resolution"] = resolution
+            inputs.update(extra_input)
             try:
                 job.task_id = self.create_task(model, inputs)
                 log.info("Kie.ai task %s submitted for %s", job.task_id, job.key)

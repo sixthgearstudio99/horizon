@@ -162,7 +162,7 @@ class FakeClaude:
                                      "scenes": [{"timestamp": "0-3s", "visual": "Wide", "voiceover": "VO",
                                                  "on_screen_text": "3 people"}],
                                      "video_prompt": "b-roll", "shot_list": ["Wide"]}
-                    if f in ("instagram_reel", "youtube_short", "youtube_long") else
+                    if f in ("instagram_reel", "tiktok_video", "youtube_short", "youtube_long") else
                     {"title": "", "duration_seconds": 0, "scenes": [], "video_prompt": "", "shot_list": []},
                 })
             return {"topic": TOPIC, "angle": "Lean crews", "posts": posts}

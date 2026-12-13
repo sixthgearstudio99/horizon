@@ -1,58 +1,72 @@
 # Sixth Gear Studios: AI Content Machine
 
-An automated pipeline that finds what's trending in commercial video production, scores it for
-Sixth Gear Studios, writes platform-ready posts, renders images and carousels, publishes approved
-posts to Instagram, LinkedIn and YouTube, and feeds real post performance back into scoring.
+An automated pipeline for Sixth Gear Studios. It collects ideas from trend scrapers and from the
+team's own Airtable form, and scores them against the target client persona. It writes copy for
+every channel, builds a full Notion production blueprint for each idea, and renders images and
+carousels. Posts go out when an Airtable formula says `POST_NOW`. Finally, it measures real
+engagement on Instagram, LinkedIn and X, and feeds the results back into scoring.
+
+Channels: Instagram (Reels, Carousels, Single Images), LinkedIn, YouTube (Shorts and long-form),
+Twitter/X, Notion and an email newsletter (the weekly digest).
 
 ```
- STAGE 1  Ingest                 STAGE 2  Score                  STAGE 3  Create
-┌────────────────────────┐      ┌─────────────────────────┐     ┌───────────────────────────────┐
-│ YouTube   (Apify)      │      │ thresholds (≥2k views…) │     │ Claude: hooks, captions,      │
-│ LinkedIn  (Apify)      │─────▶│ Claude: virality,       │────▶│ hashtags, carousel slides,    │
-│ News      (Tavily)     │      │ relevance, topic        │     │ Reel/Short scripts            │
-│ Trends    (Perplexity) │      │ + performance boost ◀─┐ │     │ Kie.ai: images + slides       │
-└────────────────────────┘      │ → Airtable Daily Trends│ │     │ → Airtable Content Queue      │
-                                └────────────────────────┼─┘     └──────────────┬────────────────┘
-                                                         │   human: Status = Approved
- STAGE 5  Learn                                          │                      ▼
-┌───────────────────────────────┐                        │     ┌───────────────────────────────┐
-│ Apify Instagram scraper       │  performance_profile   │     │ STAGE 4  Publish              │
-│ → Airtable Analytics          │────────────────────────┘     │ Blotato → Instagram, LinkedIn,│
-│ → topic/format engagement idx │◀─────── published posts ─────│ YouTube  + weekly HTML digest │
-└───────────────────────────────┘                              └───────────────────────────────┘
+ STAGE 1  Hybrid ingestion        STAGE 2  Scoring                 STAGE 3  Copy + Notion blueprint
+┌──────────────────────────┐     ┌──────────────────────────┐     ┌────────────────────────────────┐
+│ YouTube, LinkedIn (Apify)│     │ ≥2,000 YouTube views     │     │ Claude: IG captions, X threads,│
+│ News (Tavily)            │────▶│ Claude: virality +       │────▶│ LinkedIn viral-hook posts,     │
+│ Trends (Perplexity JSON) │     │ relevance to the client  │     │ YouTube Short/long outlines    │
+│ Team ideas (Airtable     │     │ persona, topic           │     │ Notion: script, shot list,     │
+│ form → "Ideas" table)    │     │ + performance boost ◀──┐ │     │ editing guide → URL in Airtable│
+└──────────────────────────┘     │ → "Ideas & Trends"     │ │     └───────────────┬────────────────┘
+                                 └────────────────────────┼─┘                     ▼
+ STAGE 6  Analytics feedback                              │     ┌────────────────────────────────┐
+┌──────────────────────────────┐   performance profile    │     │ STAGE 4  Media (Kie.ai)        │
+│ Apify: Instagram, LinkedIn, X│──────────────────────────┘     │ high-res images, carousel      │
+│ likes, comments, shares,     │                                │ slides, Reel/Short video       │
+│ reposts → "Analytics"        │◀──── published posts ──┐       │ prompt scripts                 │
+└──────────────────────────────┘                        │       └───────────────┬────────────────┘
+                                                        │   human: Status = Approved + Post Date
+                                ┌───────────────────────┴───────────────────────▼────────────────┐
+                                │ STAGE 5  ready_to_post = POST_NOW → Blotato → Instagram, X,    │
+                                │ LinkedIn, YouTube    ·    weekly HTML digest email             │
+                                └────────────────────────────────────────────────────────────────┘
 ```
 
-Every stage can be run from the CLI, a Claude Code slash command, cron or GitHub Actions, or the
-webhook server (n8n, Airtable automations, Make, Zapier).
+You can run every stage from the CLI, a Claude Code slash command, cron or GitHub Actions. The
+webhook server also exposes every stage, for n8n (a workflow is included), Airtable automations,
+Make or Zapier.
 
 ## Contents
 
 | Path | Purpose |
 |---|---|
-| `config.toml` | Business profile, keywords, hashtags, topics, thresholds, models, formats and stage switches. Edit this, not the code. |
+| `config.toml` | Business profile and **client persona**, keywords, hashtags, hook structures, topics, thresholds, formats and stage switches. Edit this, not the code. |
 | `.env.example` | Every API key and account ID. Copy it to `.env`. |
-| `content_ideas/sources/` | Stage 1: `youtube.py`, `linkedin.py` (Apify), `tavily.py`, `perplexity.py` |
-| `content_ideas/scoring.py`, `feedback.py` | Stage 2: thresholds, Claude scoring, performance boost |
+| `content_ideas/sources/` | Stage 1: `youtube.py`, `linkedin.py` (Apify), `tavily.py`, `perplexity.py`, `manual.py` (Airtable form ideas) |
+| `content_ideas/scoring.py`, `prompts.py`, `feedback.py` | Stage 2: thresholds, persona-based Claude scoring, performance boost |
 | `content_ideas/storage.py`, `airtable.py` | SQLite history and the Airtable client (upserts, paging, rate limiting) |
-| `content_ideas/generation.py`, `media.py` | Stage 3: Claude copy packages and Kie.ai image tasks |
-| `content_ideas/publishing.py` | Stage 4: Blotato upload, publish/schedule, status sync |
-| `content_ideas/synthesis.py`, `report.py`, `templates/` | Stage 4: weekly digest (HTML + text email) |
-| `content_ideas/analytics.py` | Stage 5: Instagram metrics → Analytics → performance profile |
+| `content_ideas/generation.py` | Stage 3: multi-platform copy packages |
+| `content_ideas/blueprint.py` | Stage 3: Notion Production Blueprints |
+| `content_ideas/media.py` | Stage 4: Kie.ai image and carousel tasks |
+| `content_ideas/publishing.py` | Stage 5: formula-driven Blotato publishing and status sync |
+| `content_ideas/synthesis.py`, `report.py`, `templates/` | Stage 5: weekly digest (HTML and text email) |
+| `content_ideas/analytics.py` | Stage 6: Instagram, LinkedIn and X metrics → Analytics → performance profile |
 | `content_ideas/server.py` | FastAPI webhook server |
 | `content_ideas/pipeline.py`, `cli.py` | Stage orchestration and CLI |
-| `run.sh`, `Dockerfile`, `scheduling/` | Running and scheduling |
-| `tests/` | 21 offline tests with fake versions of every external service |
+| `scheduling/` | `n8n-workflow.json`, `crontab.example`, `github-actions.yml` |
+| `run.sh`, `Dockerfile` | Running and deploying |
+| `tests/` | 31 offline tests, with fakes for every external service |
 
 ## 1. Setup
 
-Requires Python 3.11+.
+Requires Python 3.11 or later.
 
 ```bash
 cd content-ideas-workflow
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
-cp .env.example .env            # fill in keys (table below)
-pytest -q                       # offline check, no keys needed
+cp .env.example .env               # fill in keys (table below)
+pytest -q                          # offline check, needs no keys
 python -m content_ideas accounts   # lists Blotato account IDs → put them in .env
 ```
 
@@ -60,261 +74,418 @@ python -m content_ideas accounts   # lists Blotato account IDs → put them in .
 
 | Variable | Used by | Where |
 |---|---|---|
-| `APIFY_API_TOKEN` | YouTube, LinkedIn, Instagram scrapers | console.apify.com → Settings → Integrations |
+| `APIFY_API_TOKEN` | YouTube and LinkedIn ingestion; Instagram, LinkedIn and X analytics | console.apify.com → Settings → Integrations |
 | `TAVILY_API_KEY` (`TAVLY_API_KEY` also accepted) | Daily news search | app.tavily.com |
-| `PERPLEXITY_API_KEY` | Trend summaries | perplexity.ai → Settings → API |
-| `ANTHROPIC_API_KEY` | Scoring, copy, digest (or run `ant auth login` once instead) | platform.claude.com |
-| `KEY_AI_API_KEY` (`KIE_API_KEY` also accepted) | Image and carousel generation (Kie.ai) | kie.ai/api-key |
-| `BLOTATO_API_KEY` + `BLOTATO_*_ACCOUNT_ID` | Publishing | Blotato → Settings → API; IDs from `accounts` |
-| `AIRTABLE_API_KEY`, `AIRTABLE_BASE_ID` | All three tables | airtable.com/create/tokens (`data.records:read`, `data.records:write`) |
-| `INSTAGRAM_USERNAME` | Analytics | Your handle |
-| `SMTP_*`, `REPORT_FROM`, `REPORT_TO` | Digest email | Mail provider (Gmail: App Password) |
-| `WEBHOOK_SECRET` | Webhook server auth | Generate a long random string |
+| `PERPLEXITY_API_KEY` | Structured trend summaries | perplexity.ai → Settings → API |
+| `ANTHROPIC_API_KEY` | Scoring, copy, blueprints, digest (or run `ant auth login` once instead) | platform.claude.com |
+| `KEY_AI_API_KEY` (`KIE_API_KEY` also accepted) | Images and carousel slides (Kie.ai) | kie.ai/api-key |
+| `BLOTATO_API_KEY` | Publishing | Blotato → Settings → API |
+| `BLOTATO_INSTAGRAM/LINKEDIN/YOUTUBE/TWITTER_ACCOUNT_ID` | Publishing | `python -m content_ideas accounts` |
+| `NOTION_API_KEY`, `NOTION_PARENT_PAGE_ID` | Production Blueprints | notion.so/profile/integrations (see below) |
+| `AIRTABLE_API_KEY`, `AIRTABLE_BASE_ID` | The "Ideas & Trends" base | airtable.com/create/tokens (`data.records:read`, `data.records:write`) |
+| `INSTAGRAM_USERNAME`, `LINKEDIN_PROFILE_URL`, `TWITTER_USERNAME` | Analytics (leave one blank to skip it) | your accounts |
+| `SMTP_*`, `REPORT_FROM`, `REPORT_TO` | Digest email (`SMTP_EMAIL_CREDENTIALS`) | mail provider (Gmail: App Password) |
+| `WEBHOOK_SECRET` | Webhook server auth | generate a long random string |
 
-`OPENAI_API_KEY` is listed in `.env.example` as requested but isn't used: Claude is the LLM for
+`OPENAI_API_KEY` appears in `.env.example` as requested, but nothing uses it: Claude is the LLM for
 every stage.
 
-### Airtable base
+### Airtable: the "Ideas & Trends" base
 
-Create one base with three tables. Field names must match exactly. `typecast` is on, so missing
-single-select options are created automatically.
+Create one base with four tables. Field names must match exactly. Requests use `typecast`, so
+missing single-select options are created automatically.
 
-**Daily Trends** (Stage 2 writes here, you approve here)
+**Ideas** (Stage 1: team submissions through an Airtable form)
+
+| Field | Type | Notes |
+|---|---|---|
+| Idea | Single line text | primary field; required on the form |
+| Brief | Long text | what, why, any client or shoot context |
+| Reference URL | URL | optional inspiration |
+| Submitted By | Single line text, or Collaborator | |
+| Preferred Formats | Multiple select | options: `Instagram Carousel`, `Instagram Single Image`, `Instagram Reel`, `LinkedIn Post`, `X Thread`, `YouTube Short`, `YouTube Long-form` |
+| Status | Single select | `Submitted`, `Scoring`, `Scored` (hide on the form) |
+| Score, Topic, AI Feedback, Pipeline Record ID, Notion Blueprint URL | Number / text / long text / text / URL | written back by the machine (hide on the form) |
+
+Then go to **Interfaces → Form** (or the table's **Form view**), add Idea, Brief, Reference URL,
+Submitted By and Preferred Formats, and share the link with the team. New rows are picked up by the
+next `daily` run. For instant scoring, add the automation in §4.
+
+**Ideas & Trends** (Stage 2 writes here; you approve here)
 
 | Field | Type | Notes |
 |---|---|---|
 | Title | Single line text | primary field |
 | Status | Single select | `New`, `Approved`, `Rejected`, `Generating`, `Generated`, `Error` |
 | Score | Number | combined Virality & Relevance Score, 1–10 |
-| Virality Score, Relevance Score | Number | components |
+| Virality Score, Relevance Score | Number | components (relevance = fit with the client persona) |
 | Performance Boost | Number (decimal) | from analytics feedback, −1 to +1 |
-| Topic | Single select | labels from `config.toml` `[scoring] topics` |
-| Platform | Single select | YouTube, YouTube Shorts, LinkedIn, Web |
+| Topic | Single select | labels from `[scoring] topics` |
+| Platform | Single select | YouTube, YouTube Shorts, LinkedIn, Web, Manual |
+| Source Type | Single select | `Automated`, `Manual` |
 | Date | Date | |
-| Source URL | URL | upsert key |
+| Source URL | URL or text | upsert key (team ideas use `airtable://ideas/rec…`) |
 | Thumbnail | Attachment | or URL; set `airtable_thumbnail_field_type = "url"` |
-| Key Summary, Content Angle, Error | Long text | |
-| Author | Single line text | |
+| Key Summary, Content Angle, Description, Error | Long text | Description holds a team idea's brief |
+| Author, Submitted By, Idea Record ID | Single line text | |
+| Preferred Formats | Multiple select | same options as on Ideas |
 | Views, Engagement | Number | |
+| Notion Blueprint URL | URL | Stage 3 writes it |
 
-**Content Queue** (Stage 3 writes here; you review, edit and approve here)
+**Content Queue** (Stages 3–5: one row per platform post; review, edit and approve here)
 
 | Field | Type | Notes |
 |---|---|---|
-| Name | Single line text | primary |
-| Status | Single select | `Draft`, `Rendering`, `Media Ready`, `Needs Video`, `Approved`, `Publishing`, `Scheduled`, `Published`, `Failed` |
-| Format | Single select | `instagram_carousel`, `instagram_single`, `instagram_reel`, `linkedin_post`, `youtube_short` |
+| Name | Single line text | primary field |
+| Status | Single select | `Draft`, `Rendering`, `Ready for Review`, `Needs Video`, `Approved`, `Publishing`, `Scheduled`, `Published`, `Failed` |
+| Format | Single select | `instagram_carousel`, `instagram_single`, `instagram_reel`, `linkedin_post`, `twitter_thread`, `youtube_short`, `youtube_long` |
 | Platform, Topic | Single select | |
-| Hook, Caption, Hashtags, Call To Action, Angle | Long text | edit freely before approving |
-| Slides, Image Prompt, Image Prompts Used, Video Script, Video Prompt | Long text | |
+| Hook, Hook Structure, Caption, Hashtags, Call To Action, Angle | Long text | edit freely before approving |
+| Thread | Long text | X thread tweets after the opener (the Caption), separated by a line containing `---` |
+| Slides, Image Prompt, Image Prompts Used, Video Script, Video Prompt | Long text | Video Script = scene-by-scene script / YouTube outline |
 | YouTube Title | Single line text | |
 | Media | Attachment | rendered images (Airtable keeps copies) |
 | Media URLs | Long text | one URL per line |
-| Video URL | URL | **you** add the edited Reel/Short here |
-| Scheduled Time | Date with time (GMT) | optional; empty = next free Blotato slot |
-| Blotato Submission ID, Post URL, Error | Text / URL / Long text | |
-| Trend Title, Trend Source URL, Trend Record ID | Text | link back to the trend |
+| Video URL | URL | **you** add the edited Reel, Short or long-form video here |
+| **Post Date** | Date, with time (use GMT/UTC) | when the post should go out |
+| **ready_to_post** | Formula | see below |
+| Blotato Submission ID, Post URL, Published At, Error | Text / URL / date / long text | |
+| Notion Blueprint URL | URL | |
+| Trend Title, Trend Source URL, Trend Record ID | Text | link back to the idea |
 
-**Analytics** (Stage 5 writes here)
+The `ready_to_post` formula. Your spec, `IF(status="Approved" AND post_date <= NOW(), ...)`, in
+Airtable syntax is:
+
+```
+IF(
+  AND({Status} = "Approved", {Post Date}, NOT(IS_AFTER({Post Date}, NOW()))),
+  "POST_NOW",
+  "WAIT"
+)
+```
+
+A blank Post Date means `WAIT`, so nothing posts by accident. Airtable recalculates `NOW()` only
+every few minutes (roughly 5–15) while the base is open, and about hourly when it isn't. The
+publisher therefore runs every 15 minutes and re-checks Status and Post Date in Python itself, so a
+mis-typed formula can't post early.
+
+**Analytics** (Stage 6 writes here)
 
 | Field | Type |
 |---|---|
-| Post URL | URL (primary is fine as text) |
-| Shortcode, Caption, Content Record ID | Text |
+| Post URL | URL (upsert key) |
+| Platform | Single select: `Instagram`, `LinkedIn`, `X` |
+| Post ID, Caption, Content Record ID | Text |
 | Format, Topic, Source | Single select (`Source`: Content Machine / Organic) |
 | Published At | Date with time |
-| Likes, Comments, Shares, Views, Engagement | Number |
-| Engagement Index | Number (decimal): 1.0 = average for that format |
+| Likes, Comments, Shares, Reposts, Views, Engagement | Number (Engagement = likes + comments + shares + reposts) |
+| Engagement Index | Number (decimal): 1.0 = the median for that format |
 
-To see your top-performing topics, add a view to Analytics grouped by **Topic** and showing the
-average **Engagement Index**.
+To see what works, group Analytics by **Topic** (or **Platform**) and show the average
+**Engagement Index**.
+
+### Notion: the "Production Blueprints" database
+
+1. In Notion, create a full-page database called **Production Blueprints**. Its title property can
+   have any name. Optional properties, filled in when present (the type is detected automatically):
+   `Status` (Status or Select; new pages get `Pre-production`), `Score` (Number), `Topic` (Select),
+   `Formats` (Multi-select), `Source URL` (URL), `Source Type` (Select), `Airtable Record ID`
+   (Text) and `Logline` (Text).
+2. Go to notion.so/profile/integrations, create an **internal integration**, and copy its secret
+   into `NOTION_API_KEY`.
+3. Open the database, then **⋯ → Connections → add your integration**. Without this step the API
+   returns 404.
+4. Copy the database ID (the 32 characters before `?v=` in its URL) into `NOTION_PARENT_PAGE_ID`.
+   If you give a normal page ID instead, blueprints are created as its sub-pages with no properties.
+
+Each blueprint page contains:
+* the logline, objective, audience, key message, runtime and deliverables
+* creative direction (tone, visual style, palette, music, references)
+* a scene-by-scene **script table** (visual, VO/audio, on-screen text)
+* a **shot list table** (shot type, framing, lens, movement, kit) plus a to-do checklist
+* lighting and audio
+* **editing guidelines** (pacing, grade, sound design, captions, transitions, aspect-ratio
+  versions, export specs)
+* AI video prompts, crew and kit, schedule, distribution plan, CTA, and risks
+* links back to the Airtable record and the source
 
 ## 2. How it works
 
-### Stage 1: Ingestion (`daily`)
-* **YouTube** (`streamers/youtube-scraper`) and **LinkedIn** (`harvestapi/linkedin-post-search` and
-  `…/linkedin-profile-posts`) run as Apify actors on your keywords, hashtags and watched profiles.
-* **Tavily** runs each `[tavily] queries` entry as a `news` search over the last `day`.
-* **Perplexity** (`sonar-pro`) returns a structured JSON list of the day's biggest stories.
-* Raw results are saved to `output/raw-DATE.json`. If one source fails, the run continues without it.
+### Stage 1: Hybrid ingestion (`daily`)
+* **Automated:** YouTube (`streamers/youtube-scraper`) and LinkedIn
+  (`harvestapi/linkedin-post-search`, `…/linkedin-profile-posts`) run as Apify actors on your
+  keywords ("commercial filmmaking", "AI video editing", "studio behind-the-scenes", "video
+  marketing" and more), hashtags and watched profiles. Tavily runs each `[tavily]` query as a news
+  search over the last day. Perplexity (`sonar-pro`) returns a structured JSON list of the day's
+  biggest stories.
+* **Manual:** rows in **Ideas** whose Status is blank or `Submitted` are read and marked `Scoring`,
+  so a parallel run skips them. If scoring fails, they go back to `Submitted` with the error in AI
+  Feedback.
+* Raw results are saved to `output/raw-DATE.json`. If one source fails, the run continues with the
+  others and reports a warning.
 
 ### Stage 2: Scoring (`daily`, continued)
 1. **Hard filters:** YouTube needs at least 2,000 views and LinkedIn at least 50 engagements. URLs
-   seen in earlier runs are skipped.
-2. **Claude** scores items in batches. Each item gets virality (1–10, based on momentum such as views
-   per day and engagement rate), relevance (1–10, fit with Sixth Gear's positioning) and a topic from
-   your fixed list. Claude's prompt also includes your account's own performance history.
+   seen in earlier runs are skipped. Team ideas and web stories skip the view filter.
+2. **Claude** scores items in batches. **Virality** (1–10) is based on momentum and hook strength.
+   **Relevance** (1–10) asks whether the `client_persona` in `config.toml` would stop scrolling and
+   whether it showcases Sixth Gear. Each item also gets a topic from your fixed list. Claude also
+   sees your accounts' engagement history. Team ideas are always kept, and Claude's feedback on
+   them is written back to the Ideas row.
 3. **Score** = 0.4 × virality + 0.6 × relevance + performance boost, clamped to 1–10.
-4. Items that meet `min_relevance` are upserted to **Daily Trends** with Status `New`. If you set
-   `auto_approve_min_score`, items at or above it get `Approved` instead. Re-syncing never
-   overwrites a Status you've set.
+4. Items are upserted to **Ideas & Trends**:
+   * Automated items get Status `New`, or `Approved` if they reach `auto_approve_min_score`.
+   * Team ideas get `generation.manual_ideas_status` (default `Approved`, so they go straight to
+     copy).
+   * Re-syncing never overwrites a Status you've set.
+   * The Ideas row gets `Scored`, its score, topic, feedback and the new record's ID.
 
-### Stage 3: Creation (`create-posts`, then `generate-media`)
-* **`create-posts`** picks up `Approved` trends, highest score first. It marks each one `Generating`
-  so parallel runs skip it. Claude then writes one post per format: hook, caption, hashtags (always
-  including #VideoProduction, #Filmmaking and #CreativeAgency), CTA, 7 carousel slides with image
-  prompts, single-image prompts, and 30-second Reel/Short scripts with timestamps, voiceover,
-  on-screen text, a shot list and an AI b-roll prompt. Each post becomes a `Draft` in Content Queue.
-* **`generate-media`** sends every image to Kie.ai (`POST /jobs/createTask`, default model
-  `nano-banana-pro`, 4:5 at 2K). Carousel slides render their headline as typography. It then polls
-  `GET /jobs/recordInfo` until each task succeeds, fails or times out. Results are stored as
-  attachments, so the links outlive Kie's temporary URLs.
-  * When everything renders, the record moves to `Media Ready` (or straight to `Approved` if
-    `auto_publish = true`).
-  * If any slide fails, the record is set to `Failed` and the reason is written to Error.
-  * Reels and Shorts move to `Needs Video`: the studio shoots the script, then pastes the edited
-    video's URL into **Video URL**.
+### Stage 3: Multi-platform copy and Notion blueprint (`create-posts`, `blueprint`)
+* **`create-posts`** takes `Approved` ideas, highest score first, and marks each one `Generating`.
+  Claude writes one post per format. For team ideas, the formats come from the idea's Preferred
+  Formats; otherwise from `generation.formats`. Every post gets a hook, its **hook structure** (from
+  `hook_structures`), a caption, hashtags (always including #VideoProduction, #Filmmaking and
+  #CreativeAgency) and a CTA. Per format:
+  * **Instagram:** caption, 7 carousel slides with image prompts, a single-image prompt, and a
+    30-second Reel script.
+  * **LinkedIn:** the viral structure: hook line, re-hook, short skimmable body, one takeaway,
+    closing question.
+  * **X thread:** an opener plus 6 tweets of 270 characters or fewer.
+  * **YouTube Short:** a timestamped script with voiceover, on-screen text, shot list and AI b-roll
+    prompt.
+  * **YouTube long-form:** an 8-minute outline (cold open, chapters, retention beats, end screen)
+    and a title.
 
-### Stage 4: Publishing and digest (`publish`, `digest`)
-* **`publish`** sends `Approved` records to Blotato:
-  1. Marks the record `Publishing` first, so an overlapping run can't double-post.
-  2. Uploads each media file (`POST /v2/media`).
-  3. Creates the post (`POST /v2/posts`). It goes out at **Scheduled Time** if set, otherwise in
-     Blotato's next free slot. Instagram infers single image vs carousel from the number of media
-     files, and Reels are sent with `mediaType: reel`.
-  4. Each run also checks `Scheduled` posts and moves them to `Published` (with Post URL) or `Failed`.
-* Nothing publishes without `Status = Approved`, unless you turn on `auto_publish`.
-* **`digest`** reads the last 7 days of stored trends and has Claude write the headline, YouTube and
-  LinkedIn insights, and 5 ready-to-produce concepts. It saves the report to
-  `output/content-ideas-DATE.html` and `.txt` and emails it. The digest also has a "What's working
-  on our Instagram" section built from Stage 5 data.
+  Each post becomes a `Draft` row in Content Queue.
+* **`blueprint`** takes `Generated` ideas with no Notion Blueprint URL yet. Claude (at `high`
+  effort) writes the production blueprint, and `notion-client` creates the page under Production
+  Blueprints, in batches of 100 blocks. Long text is split at Notion's 2,000-character limit. The
+  page URL is saved to the idea, to each of its Content Queue posts, and to the original Ideas row.
+  The `create_post` webhook runs this step automatically (`notion.auto_create`).
 
-### Stage 5: Analytics feedback (`analytics`)
-1. Apify `apify/instagram-scraper` collects your last 90 days of posts: likes, comments, plays, and
-   shares where the scraper exposes them (Instagram often doesn't).
-2. Posts are matched to Content Queue records by shortcode, which gives their topic and format.
-   Organic posts are labelled with a topic by Claude.
-3. Each post's **Engagement Index** is its engagement divided by the median for its format. Each
-   topic's index is the average over its posts.
+### Stage 4: Media (`generate-media`)
+* Every image goes to Kie.ai (`POST /jobs/createTask`, default model `nano-banana-pro`, 4:5 at 2K).
+  Carousel slides render their headline as typography. The task is polled through
+  `GET /jobs/recordInfo`, and results are stored as Airtable attachments, so the links outlive
+  Kie's temporary URLs.
+* Images and slides done → `Ready for Review`. X threads have no media, so they go straight there.
+* Reels, Shorts and long-form → `Needs Video`. The record holds the full script and an AI video
+  prompt. Shoot or generate the video, paste its URL into **Video URL**, then approve it.
+* If any image fails, the record is set to `Failed` and the reason is written to Error.
+
+### Stage 5: Formula-driven publishing and digest (`publish`, `digest`)
+* You review a post, set **Status = Approved** and a **Post Date**. When the Post Date passes,
+  `ready_to_post` turns into `POST_NOW`.
+* **`publish`** (every 15 minutes) selects `{ready_to_post}='POST_NOW'`, earliest Post Date first,
+  then for each record:
+  1. Re-checks the record in Python.
+  2. Marks it `Publishing`, so an overlapping run can't double-post.
+  3. Uploads its media to Blotato (`POST /v2/media`).
+  4. Posts it immediately (`POST /v2/posts`):
+     * Instagram infers single image vs carousel from the media count; Reels use
+       `mediaType: reel`.
+     * X threads are sent as the opener plus `additionalPosts`, after a 280-character check.
+     * LinkedIn posts as you, or as your page if `BLOTATO_LINKEDIN_PAGE_ID` is set.
+     * YouTube Shorts and long-form get a title and privacy settings.
+* Each run also moves `Scheduled` posts to `Published` (with Post URL and Published At) or to
+  `Failed`.
+* **`digest`** reads the last 7 days of stored trends. Claude writes the headline, YouTube and
+  LinkedIn insights, and 5 ready-to-produce concepts. The HTML and text report shows top trends
+  with their scores, a "what's working" engagement section from Stage 6, and the concepts. It is
+  saved to `output/` and emailed.
+
+### Stage 6: Analytics feedback (`analytics`)
+1. Apify scrapes each configured account's recent posts:
+   * Instagram: `apify/instagram-scraper`
+   * LinkedIn: `harvestapi/linkedin-profile-posts`
+   * X: `apidojo/tweet-scraper`
+
+   It collects likes, comments, shares, reposts and views wherever the platform exposes them.
+2. Posts are matched to the Content Queue rows that published them, which gives their topic and
+   format:
+   * Instagram and X match by post ID in the Post URL.
+   * LinkedIn matches by caption, because LinkedIn's share and activity IDs differ.
+
+   Claude labels organic posts with a topic.
+3. **Engagement** = likes + comments + shares + reposts. A post's **Engagement Index** is its
+   engagement divided by the median for its format, so LinkedIn isn't compared with Instagram.
 4. Metrics go to SQLite and the **Analytics** table, and `data/performance_profile.json` is rebuilt.
-5. On the next `daily`, topics with 3 or more posts get a score boost of −1 to +1, and Claude sees
-   the history in its scoring prompt. Topics that perform well for your audience then rise to the
-   top of Daily Trends.
+5. On the next `daily` run, topics with 3 or more posts get a −1 to +1 score boost, and Claude's
+   scoring prompt includes the history. Topics your audience responds to rise to the top.
 
 ## 3. Running
 
 ```bash
-./run.sh daily                         # Stage 1-2
-./run.sh daily --ingest-only           # scrape only, no Claude cost (check output/raw-*.json)
+./run.sh daily                           # Stage 1-2 (all sources incl. team ideas)
+./run.sh daily --sources manual          # only new form ideas (cheap; good for frequent runs)
+./run.sh daily --ingest-only             # scrape only, no Claude cost (check output/raw-*.json)
 ./run.sh daily --from-raw output/raw-2026-12-14.json   # re-score without re-scraping
-./run.sh daily --sources youtube,tavily
-./run.sh create-posts                  # Stage 3 copy for all Approved trends
-./run.sh create-posts --trend recXXXX --formats instagram_carousel,linkedin_post
-./run.sh generate-media                # Stage 3 images for Draft posts
-./run.sh publish                       # Stage 4
-./run.sh publish --record recXXXX
-./run.sh digest --no-email             # Stage 4 digest
-./run.sh analytics                     # Stage 5
-./run.sh serve --port 8080             # webhook server
+./run.sh create-posts                    # Stage 3 copy for all Approved ideas
+./run.sh create-posts --trend recXXXX --formats twitter_thread,linkedin_post
+./run.sh blueprint                       # Stage 3 Notion blueprints for Generated ideas
+./run.sh blueprint --trend recXXXX
+./run.sh generate-media                  # Stage 4 images for Draft posts
+./run.sh publish                         # Stage 5: everything whose ready_to_post = POST_NOW
+./run.sh publish --record recXXXX        # one record (must be POST_NOW)
+./run.sh digest --no-email               # Stage 5 digest
+./run.sh analytics                       # Stage 6
+./run.sh serve --port 8080               # webhook server
 ```
 
-Each command prints a JSON summary. Exit codes: `0` ok, `2` finished but some records failed (see
-the Error field or the log), `3` nothing to do, `1` failed. Logs are written to the console and to
-`output/logs/content_machine.log` (JSON lines, rotated). Set `LOG_FORMAT=json` for JSON console
-output.
+Each command prints a JSON summary. Exit codes:
+
+| Code | Meaning |
+|---|---|
+| `0` | ok |
+| `2` | finished, but some records failed or a source was skipped (see the Error field or the log) |
+| `3` | nothing to do |
+| `1` | failed |
+
+Logs go to the console and to `output/logs/content_machine.log` (JSON lines, rotated).
 
 ## 4. Webhooks
 
 ```bash
-export WEBHOOK_SECRET=...   # in .env
-./run.sh serve              # or: docker build -t content-machine . && docker run --env-file .env -p 8080:8080 -v $PWD/data:/app/data content-machine
+./run.sh serve    # needs WEBHOOK_SECRET in .env
+# or: docker build -t content-machine . && docker run --env-file .env -p 8080:8080 -v $PWD/data:/app/data content-machine
 ```
 
 | Endpoint | Stage | Body (all optional) |
 |---|---|---|
 | `POST /webhooks/run_daily` | 1–2 | `{"sources": ["youtube","tavily"]}` |
-| `POST /webhooks/create_post` | 3 | `{"trend_record_id": "rec…", "formats": [...], "generate_media": true}` |
-| `POST /webhooks/generate_media` | 3 | `{"content_record_id": "rec…"}` |
-| `POST /webhooks/publish_content` | 4 | `{"content_record_id": "rec…"}` |
-| `POST /webhooks/weekly_digest` | 4 | `{"send_email": true}` |
-| `POST /webhooks/fetch_analytics` | 5 | `{}` |
+| `POST /webhooks/ingest_ideas` | 1–2 | `{}`: new form ideas only |
+| `POST /webhooks/create_post` | 3 | `{"trend_record_id": "rec…", "formats": [...], "notion_blueprint": true, "generate_media": true}` |
+| `POST /webhooks/generate_notion_blueprint` | 3 | `{"trend_record_id": "rec…"}` |
+| `POST /webhooks/generate_media` | 4 | `{"content_record_id": "rec…"}` |
+| `POST /webhooks/publish_content` | 5 | `{"content_record_id": "rec…"}` (the record must be POST_NOW) |
+| `POST /webhooks/weekly_digest` | 5 | `{"send_email": true}` |
+| `POST /webhooks/fetch_analytics` | 6 | `{}` |
 | `GET /jobs/{id}`, `GET /jobs`, `GET /health` | | |
 
-* **Auth:** send `X-Webhook-Secret: <secret>` or `Authorization: Bearer <secret>`. The server won't
-  start without `WEBHOOK_SECRET`.
-* **Async by default:** each call returns `202 {"job_id": …}`; poll `/jobs/{id}`. Add `?wait=true`
-  to block for up to 5 minutes.
-* **Record IDs:** `recordId` is accepted as an alias for the record id fields, which suits Airtable
-  scripts.
-* **One queue per stage:** two publish jobs can never run at the same time.
+* **Auth:** send `X-Webhook-Secret: <secret>` or `Authorization: Bearer <secret>`. The server
+  refuses to start without a secret.
+* **Async:** each call returns `202 {"job_id": …}`; poll `/jobs/{id}`. Add `?wait=true` to block
+  for up to 5 minutes.
+* **One queue per stage:** two publish jobs never run at once. `ingest_ideas` shares the
+  `run_daily` queue.
+* **Chained stages:** `create_post` chains the blueprint and media steps. A failure in either is
+  reported in the result without failing the copy job.
+* **Record IDs:** `recordId` is accepted as an alias for the record ID fields.
 
 ```bash
-curl -X POST "$HOST/webhooks/create_post?wait=true" \
+curl -X POST "$HOST/webhooks/generate_notion_blueprint?wait=true" \
   -H "X-Webhook-Secret: $WEBHOOK_SECRET" -H "Content-Type: application/json" \
-  -d '{"trend_record_id": "recAbc123"}'
+  -d '{"recordId": "recAbc123"}'
 ```
 
-**Airtable automations (approval → action):**
-1. *Daily Trends: when Status = Approved* → **Run script**:
-   `await fetch("https://YOUR_HOST/webhooks/create_post", {method: "POST", headers: {"X-Webhook-Secret": "…", "Content-Type": "application/json"}, body: JSON.stringify({recordId: input.config().recordId})})`
-2. *Content Queue: when Status = Approved* → the same call to `/webhooks/publish_content`.
+**n8n runner:** import `scheduling/n8n-workflow.json`:
+1. Replace `https://YOUR-CONTENT-MACHINE-HOST` in the HTTP Request nodes.
+2. Create a **Header Auth** credential (name `X-Webhook-Secret`, value your secret) and select it
+   in each HTTP node.
+3. Activate the workflow.
 
-**n8n:** use a *Schedule Trigger* node followed by an *HTTP Request* node (POST, header
-`X-Webhook-Secret`) for each endpoint. Use the timings from `scheduling/crontab.example`.
+It has a Schedule Trigger for every stage, at the cron timings below, in Europe/London time. It
+also has four Webhook triggers that Airtable automations can call: `content-machine/idea-submitted`,
+`/idea-approved`, `/blueprint` and `/ready-to-post`, each with `{"recordId": "rec…"}`.
+
+**Airtable automations** (directly, without n8n). Use the **Run script** action:
+
+```js
+const { recordId } = input.config();
+await fetch("https://YOUR_HOST/webhooks/ENDPOINT", {
+  method: "POST",
+  headers: { "X-Webhook-Secret": "…", "Content-Type": "application/json" },
+  body: JSON.stringify({ recordId }),
+});
+```
+
+1. *Ideas: when a form is submitted* → `ingest_ideas` (no recordId needed).
+2. *Ideas & Trends: when Status = Approved* → `create_post`. This also builds the Notion blueprint
+   and renders the images.
+3. Publishing needs no automation: the 15-minute `publish` schedule handles it.
 
 ## 5. Scheduling
 
 **Claude Code:** `.claude/commands/content-machine.md` adds a slash command. Open Claude Code at the
-repo root and run:
+repo root:
 
 ```
 /content-machine daily
-/content-machine create-posts
+/content-machine blueprint
+/content-machine publish
 /content-machine status
-/loop 1d /content-machine daily
+/loop 15m /content-machine publish
 ```
 
 Cloud scheduled tasks (claude.ai/code) also work. Add the keys as environment secrets and allow
 these hosts: `api.apify.com`, `api.tavily.com`, `api.perplexity.ai`, `api.anthropic.com`,
-`api.kie.ai`, `backend.blotato.com` and `api.airtable.com`. SQLite and the performance profile don't
-persist between fresh cloud sessions, so for ongoing operation prefer one of the options below.
+`api.kie.ai`, `backend.blotato.com`, `api.notion.com` and `api.airtable.com`. SQLite and the
+performance profile don't persist between fresh cloud sessions, so for ongoing operation prefer one
+of the options below.
 
-**cron** (always-on Mac, Linux box or VPS): see `scheduling/crontab.example`. It runs daily at 06:17,
-creates content every 2 hours, publishes hourly, sends the digest on Mondays and runs analytics
-nightly.
+**cron** (always-on Mac, Linux box or VPS): see `scheduling/crontab.example`.
+
+| Stage | When |
+|---|---|
+| `daily` | 06:17 |
+| team-idea pickup | hourly in working hours |
+| copy, blueprints and media | every 2 hours |
+| `publish` | every 15 minutes |
+| digest | Mondays |
+| analytics | nightly |
 
 **GitHub Actions:** copy `scheduling/github-actions.yml` to `.github/workflows/` and add the
-secrets. The same schedule runs on GitHub's servers, `data/` is cached between runs, and you can run
-any stage by hand from the Actions tab.
+secrets. The same schedule runs on GitHub's servers, and `data/` is cached between runs.
 
 **Docker:** run the webhook server on Railway, Fly.io, Render or a VPS, and let n8n or Airtable
-automations call it. Mount a volume at `/app/data`.
+call it. Mount a volume at `/app/data`.
 
 ## 6. Safety defaults
 
-* Nothing is published without a human setting `Approved` (`auto_publish = false`), and trends
-  aren't auto-approved (`auto_approve_min_score = 0`).
+* Nothing is published unless a person sets `Approved` and a Post Date (`auto_publish = false`).
+  With `auto_publish = true`, finished posts are approved with Post Date = now.
+* Automated trends aren't auto-approved (`auto_approve_min_score = 0`). Team ideas are, because a
+  person already chose them; set `manual_ideas_status = "New"` to review them too.
 * Blotato and Kie.ai POSTs are never retried automatically, so a timeout can't double-post or
-  double-bill. Reads and Airtable writes retry with backoff on 429 and 5xx.
-* If `publish` fails mid-request (for example, a network timeout), check Blotato before
-  re-approving. The request may have gone through.
+  double-bill. Reads, Notion and Airtable writes retry with backoff on 429 and 5xx.
+* If `publish` fails mid-request (for example, on a network timeout), check Blotato before
+  re-approving: the post may have gone through.
 * Claude requests use server-side refusal fallback, so a declined request is retried on a fallback
   model instead of stopping the run.
 
 ## 7. Before going live
 
-Confirmed against official client code: the Blotato endpoints (from the official n8n node), the
-Kie.ai `createTask`/`recordInfo` API and the Tavily search API (from its official SDK). None of the
-services has been called with real keys yet. Check these on the first runs:
+**Checked against official client code:**
+* the Blotato endpoints, including X threads through `additionalPosts` (from Blotato's official
+  n8n node)
+* the Kie.ai `createTask`/`recordInfo` API
+* the Tavily search API
+* the Notion `2025-09-03` data-source API (official `notion-client` SDK)
+* the n8n node parameters (from `n8n-nodes-base`)
 
-1. **Apify actor inputs and outputs.** Run `--ingest-only` and inspect `output/raw-*.json`.
-   Third-party actors change field names over time. Override any input in `config.toml`; the parsers
-   accept several field-name variants.
-2. **Kie.ai model and pricing.** `nano-banana-pro` costs about $0.09 per image, so a 7-slide carousel
-   is about $0.63. Switch to `google/nano-banana` (about $0.02 per image) in `[media]` if cost
-   matters more.
-3. **Blotato.** Publish one test post to a test account, with a Scheduled Time in the future, before
-   approving real content.
-4. **Instagram shares** aren't exposed by most scrapers. Engagement then means likes + comments,
-   and Shares stays empty.
+**Not run against the real services:** none of these services has been called with real keys yet,
+and the Apify actors' input and output formats weren't verified. Check these on the first runs:
+
+1. **Apify actors.** Run `daily --ingest-only` and inspect `output/raw-*.json`. Third-party actors
+   rename fields over time. Override any input in `config.toml`; the parsers accept several
+   field-name variants.
+2. **Analytics actors** (`[analytics.linkedin]`, `[analytics.twitter]`). These weren't verified;
+   run `analytics` once and check the Analytics table. Switch `actor_id` or set `actor_input` if a
+   platform comes back empty.
+3. **Notion.** Run `blueprint --trend recXXXX` on one idea and check the page. If you get 404,
+   the integration isn't connected to the database.
+4. **Kie.ai cost.** `nano-banana-pro` costs about $0.09 per image (a 7-slide carousel is about
+   $0.63). Switch to `google/nano-banana` (about $0.02) in `[media]` if cost matters more.
+5. **Blotato.** Publish one test post per platform to test accounts before approving real content.
+6. **Instagram shares** aren't exposed by most scrapers, so Shares often stays empty there.
 
 ## 8. Rough monthly running cost (default settings)
 
 | Service | Estimate |
 |---|---|
-| Apify (daily YouTube + LinkedIn, nightly Instagram) | $20–60 (lower `max_*` to reduce) |
+| Apify (daily YouTube + LinkedIn, nightly Instagram / LinkedIn / X analytics) | $25–70 (lower `max_*` / `results_limit` to reduce) |
 | Tavily (5 advanced searches/day) | ~300 credits |
 | Perplexity (1 request/day) | <$5 |
-| Claude (daily scoring, copy for ~5 trends/week, weekly digest) | ~$10–30 |
+| Claude (daily scoring, copy + Notion blueprint for ~5 ideas/week, weekly digest) | ~$15–40 |
 | Kie.ai (5 trends/week × 9 images) | ~$15 on nano-banana-pro |
-| Blotato, Airtable | your plan |
+| Blotato, Airtable, Notion | your plan |

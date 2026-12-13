@@ -72,10 +72,12 @@ def build_profile(posts: list[dict[str, Any]]) -> dict[str, Any]:
     the mean index of its posts.
     """
     by_format: dict[str, list[int]] = defaultdict(list)
+    by_platform: dict[str, list[int]] = defaultdict(list)
     for p in posts:
         by_format[p.get("format") or "unknown"].append(p.get("engagement") or 0)
+        by_platform[p.get("platform") or "instagram"].append(p.get("engagement") or 0)
     medians = {f: max(statistics.median(v), 1) for f, v in by_format.items()}
-    overall = max(statistics.median([p.get("engagement") or 0 for p in posts]), 1) if posts else 1
+    platform_medians = {k: max(statistics.median(v), 1) for k, v in by_platform.items()}
 
     topic_idx: dict[str, list[float]] = defaultdict(list)
     format_idx: dict[str, list[float]] = defaultdict(list)
@@ -83,7 +85,8 @@ def build_profile(posts: list[dict[str, Any]]) -> dict[str, Any]:
         fmt = p.get("format") or "unknown"
         idx = (p.get("engagement") or 0) / medians[fmt]
         topic_idx[p.get("topic") or "unclassified"].append(idx)
-        format_idx[fmt].append((p.get("engagement") or 0) / overall)
+        # Formats are compared within their platform (LinkedIn reach differs from Instagram's).
+        format_idx[fmt].append((p.get("engagement") or 0) / platform_medians[p.get("platform") or "instagram"])
 
     def summarise(groups: dict[str, list[float]]) -> dict[str, Any]:
         return {k: {"posts": len(v), "index": round(statistics.mean(v), 3)} for k, v in groups.items()}
@@ -94,6 +97,8 @@ def build_profile(posts: list[dict[str, Any]]) -> dict[str, Any]:
         "post_count": len(posts),
         "topics": summarise(topic_idx),
         "formats": summarise(format_idx),
+        "platforms": {k: {"posts": len(v), "median_engagement": statistics.median(v)}
+                      for k, v in by_platform.items()},
         "top_posts": [{"caption": (p.get("caption") or "")[:200], "topic": p.get("topic"),
                        "engagement": p.get("engagement"), "url": p.get("url")} for p in top],
     }

@@ -1,0 +1,614 @@
+{
+  "name": "Sixth Gear Studios - AI Content Machine",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "17 6 * * *"
+            }
+          ]
+        }
+      },
+      "id": "3583fda7-c37c-44ca-b1b0-6e0983413ba5",
+      "name": "Daily 06:17",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-CONTENT-MACHINE-HOST/webhooks/run_daily?wait=true",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 310000
+        }
+      },
+      "id": "a8c5b407-9227-4094-8ed3-9927ade266a7",
+      "name": "Stage 1-2: run_daily",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Content Machine webhook secret"
+        }
+      },
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "23 8-20/2 * * *"
+            }
+          ]
+        }
+      },
+      "id": "5add8aa8-e235-4936-8be0-05474506fe28",
+      "name": "Every 2h 08-20",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-CONTENT-MACHINE-HOST/webhooks/create_post?wait=true",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 310000
+        }
+      },
+      "id": "8c464d7c-5f20-4b8b-a818-d7018b0174e9",
+      "name": "Stage 3-4: create_post (+ blueprint + media)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        180
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Content Machine webhook secret"
+        }
+      },
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "53 8-20/2 * * *"
+            }
+          ]
+        }
+      },
+      "id": "ac4b3068-554a-4267-9124-85af02a21e2f",
+      "name": "Every 2h 08-20 (blueprints)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-CONTENT-MACHINE-HOST/webhooks/generate_notion_blueprint?wait=true",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 310000
+        }
+      },
+      "id": "d18a6dbe-798c-4892-8fa6-8ad8ab7eee15",
+      "name": "Stage 3: generate_notion_blueprint",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        360
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Content Machine webhook secret"
+        }
+      },
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "4,19,34,49 * * * *"
+            }
+          ]
+        }
+      },
+      "id": "ee8bf55d-e051-46fe-ab55-e4d1d0d1a14e",
+      "name": "Every 15 min",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-CONTENT-MACHINE-HOST/webhooks/publish_content?wait=true",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 310000
+        }
+      },
+      "id": "2796bdf2-6ed8-422e-9bcf-418612273354",
+      "name": "Stage 5: publish_content (POST_NOW)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        540
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Content Machine webhook secret"
+        }
+      },
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "12 7 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "709384e4-1cbd-4a67-be8b-09ceaab7e194",
+      "name": "Monday 07:12",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-CONTENT-MACHINE-HOST/webhooks/weekly_digest?wait=true",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{ \"send_email\": true }",
+        "options": {
+          "timeout": 310000
+        }
+      },
+      "id": "6e13d8c3-b235-49cb-87e5-c04026e63315",
+      "name": "Stage 5: weekly_digest",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        720
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Content Machine webhook secret"
+        }
+      },
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "37 22 * * *"
+            }
+          ]
+        }
+      },
+      "id": "be4a2863-6c19-4866-91c5-c3a49d0f94bd",
+      "name": "Daily 22:37",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        900
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-CONTENT-MACHINE-HOST/webhooks/fetch_analytics?wait=true",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 310000
+        }
+      },
+      "id": "bcf979eb-d0cb-4e95-a02d-0f52bb75941f",
+      "name": "Stage 6: fetch_analytics",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        900
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Content Machine webhook secret"
+        }
+      },
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "content-machine/idea-submitted",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "bbed1629-7e69-46e6-a1b8-820f95d5c03b",
+      "name": "Airtable: idea form submitted",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1140
+      ],
+      "webhookId": "4fc20e88-428a-46e2-8a89-9fc066d87bdf"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-CONTENT-MACHINE-HOST/webhooks/ingest_ideas?wait=true",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 310000
+        }
+      },
+      "id": "d47ad9a2-0d2e-43c3-80d4-3be1b8af3ef9",
+      "name": "Stage 1-2: ingest_ideas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        1140
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Content Machine webhook secret"
+        }
+      },
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "content-machine/idea-approved",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "f7b56dab-934e-4592-8b7b-ef8ec0754577",
+      "name": "Airtable: idea approved",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1320
+      ],
+      "webhookId": "453caae8-c665-4ade-8b2f-6f24add96a6e"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-CONTENT-MACHINE-HOST/webhooks/create_post?wait=true",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ trend_record_id: $json.body.recordId }) }}",
+        "options": {
+          "timeout": 310000
+        }
+      },
+      "id": "10115ac4-12e6-4997-af50-8df18f70277d",
+      "name": "Stage 3: create_post for record",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        1320
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Content Machine webhook secret"
+        }
+      },
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "content-machine/ready-to-post",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "ded59520-ab70-4b87-9663-7e22c542f19a",
+      "name": "Airtable: ready_to_post = POST_NOW",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1500
+      ],
+      "webhookId": "c282f028-1b36-4645-9162-82b329164808"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-CONTENT-MACHINE-HOST/webhooks/publish_content?wait=true",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ content_record_id: $json.body.recordId }) }}",
+        "options": {
+          "timeout": 310000
+        }
+      },
+      "id": "871148d5-590b-4221-9179-6aa7eb362578",
+      "name": "Stage 5: publish_content for record",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        1500
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Content Machine webhook secret"
+        }
+      },
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "content-machine/blueprint",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "77b213fd-8f65-4e63-ba06-c8111346915d",
+      "name": "Airtable: blueprint requested",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        1680
+      ],
+      "webhookId": "c01824be-2f1a-4c3a-bf94-455825c4c3e1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR-CONTENT-MACHINE-HOST/webhooks/generate_notion_blueprint?wait=true",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ trend_record_id: $json.body.recordId }) }}",
+        "options": {
+          "timeout": 310000
+        }
+      },
+      "id": "163ac4be-8d9a-42c9-aa6b-f67496c2efbb",
+      "name": "Stage 3: blueprint for record",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        1680
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_CREDENTIAL_ID",
+          "name": "Content Machine webhook secret"
+        }
+      },
+      "retryOnFail": false,
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Daily 06:17": {
+      "main": [
+        [
+          {
+            "node": "Stage 1-2: run_daily",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 2h 08-20": {
+      "main": [
+        [
+          {
+            "node": "Stage 3-4: create_post (+ blueprint + media)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 2h 08-20 (blueprints)": {
+      "main": [
+        [
+          {
+            "node": "Stage 3: generate_notion_blueprint",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 15 min": {
+      "main": [
+        [
+          {
+            "node": "Stage 5: publish_content (POST_NOW)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Monday 07:12": {
+      "main": [
+        [
+          {
+            "node": "Stage 5: weekly_digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily 22:37": {
+      "main": [
+        [
+          {
+            "node": "Stage 6: fetch_analytics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable: idea form submitted": {
+      "main": [
+        [
+          {
+            "node": "Stage 1-2: ingest_ideas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable: idea approved": {
+      "main": [
+        [
+          {
+            "node": "Stage 3: create_post for record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable: blueprint requested": {
+      "main": [
+        [
+          {
+            "node": "Stage 3: blueprint for record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Airtable: ready_to_post = POST_NOW": {
+      "main": [
+        [
+          {
+            "node": "Stage 5: publish_content for record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/London"
+  },
+  "pinData": {},
+  "active": false,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

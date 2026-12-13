@@ -8,11 +8,11 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, Callable
 
-from . import analytics, emailer, feedback, generation, publishing, report, scoring, storage, synthesis
+from . import analytics, blueprint, emailer, feedback, generation, publishing, report, scoring, storage, synthesis
 from .config import ConfigError, Settings
 from .llm import Claude
 from .models import ContentItem
-from .sources import linkedin, perplexity, tavily, youtube
+from .sources import linkedin, manual, perplexity, tavily, youtube
 
 log = logging.getLogger(__name__)
 
@@ -21,6 +21,7 @@ SOURCES: dict[str, tuple[str, Callable[[Settings], list[ContentItem]]]] = {
     "linkedin": ("linkedin", linkedin.fetch),
     "tavily": ("tavily", tavily.fetch),
     "perplexity": ("web", perplexity.fetch),
+    "manual": ("ideas", manual.fetch),
 }
 
 
@@ -95,17 +96,25 @@ def run_daily(settings: Settings, *, sources: list[str] | None = None, from_raw:
     if not candidates:
         raise NothingToDo("Nothing new passed the thresholds")
 
-    scored = scoring.score_items(candidates, settings, claude or claude_for(settings))
+    manual.claim(settings, candidates)
+    try:
+        scored = scoring.score_items(candidates, settings, claude or claude_for(settings))
+    except Exception as exc:
+        manual.mark_failed(settings, candidates, str(exc))  # release claimed team ideas
+        raise
     keep = scoring.relevant(scored, settings)
     db.upsert_items(scored, run_date)
-    result.update(scored=len(scored), relevant=len(keep))
+    result.update(scored=len(scored), relevant=len(keep),
+                  team_ideas=sum(1 for i in keep if i.platform == "Manual"))
 
     if sync_airtable and settings.airtable_enabled and keep:
         try:
-            result["airtable"] = storage.sync_trends(settings, keep, run_date)
+            result["airtable"], ids = storage.sync_trends(settings, keep, run_date)
+            result["airtable"]["ideas_updated"] = manual.mark_scored(settings, keep, ids)
         except Exception as exc:
             log.exception("Airtable sync failed")
             warnings.append(f"Airtable sync failed: {exc}")
+            manual.mark_failed(settings, keep, str(exc))
     log.info("Daily run: %s", {k: v for k, v in result.items() if k != "warnings"})
     return result
 
@@ -116,6 +125,16 @@ def run_create_posts(settings: Settings, *, trend_record_id: str | None = None,
     db = storage.SQLiteStore(settings.sqlite_path)
     return generation.create_posts(settings, claude or claude_for(settings), trend_record_id=trend_record_id,
                                    formats=formats, store=db)
+
+
+def run_blueprints(settings: Settings, *, trend_record_id: str | None = None,
+                   claude: Claude | None = None) -> dict[str, Any]:
+    """Stage 3b: Notion Production Blueprint for one idea, or every Generated idea without one."""
+    result = blueprint.generate_blueprints(settings, claude or claude_for(settings),
+                                           trend_record_id=trend_record_id)
+    if not result["blueprints"] and not result["failed"]:
+        raise NothingToDo("No Generated ideas are waiting for a Notion blueprint")
+    return result
 
 
 def run_generate_media(settings: Settings, *, content_record_id: str | None = None) -> dict[str, Any]:

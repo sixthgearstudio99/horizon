@@ -56,7 +56,7 @@ def passes_threshold(item: ContentItem, thresholds: dict[str, Any]) -> bool:
         return (item.views or 0) >= thresholds.get("youtube_min_views", 2000)
     if item.platform == "LinkedIn":
         return item.engagement >= thresholds.get("linkedin_min_engagement", 50)
-    return True  # web trends carry no metrics; Claude judges them
+    return True  # web trends and team ideas carry no metrics; Claude judges them
 
 
 def apply_thresholds(items: Iterable[ContentItem], settings: Settings,
@@ -119,5 +119,7 @@ def score_items(items: list[ContentItem], settings: Settings, claude: Claude) ->
 
 
 def relevant(items: Iterable[ContentItem], settings: Settings) -> list[ContentItem]:
+    """Items at or above min_relevance. Team-submitted ideas are always kept."""
     floor = settings.section("thresholds").get("min_relevance", 5)
-    return sorted((i for i in items if (i.relevance_score or 0) >= floor), key=lambda i: i.priority, reverse=True)
+    return sorted((i for i in items if i.platform == "Manual" or (i.relevance_score or 0) >= floor),
+                  key=lambda i: i.priority, reverse=True)

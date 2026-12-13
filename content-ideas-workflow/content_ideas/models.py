@@ -8,7 +8,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, computed_field
 
-Platform = Literal["YouTube", "YouTube Shorts", "LinkedIn", "Web"]
+Platform = Literal["YouTube", "YouTube Shorts", "LinkedIn", "Web", "Manual"]
 
 
 def stable_id(url: str) -> str:
@@ -31,6 +31,10 @@ class ContentItem(BaseModel):
     shares: int | None = None
     published_at: datetime | None = None
     source_query: str = ""
+    # Manual ideas (Airtable form)
+    idea_record_id: str | None = None
+    submitted_by: str = ""
+    preferred_formats: list[str] = []
     collected_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
     # Stage 2 results (filled in by scoring)
@@ -62,6 +66,10 @@ class ContentItem(BaseModel):
         if self.views is None or days is None:
             return None
         return round(self.views / days, 1)
+
+    @property
+    def source_type(self) -> str:
+        return "Manual" if self.platform == "Manual" else "Automated"
 
     @property
     def engagement_rate(self) -> float | None:

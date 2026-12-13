@@ -1,11 +1,15 @@
 """Webhook server (FastAPI) so n8n, Airtable automations, Make, Zapier or cron can drive each stage.
 
-POST /webhooks/run_daily        Stage 1-2  {"sources": ["youtube","tavily"]}            (all optional)
-POST /webhooks/create_post      Stage 3    {"trend_record_id": "rec...", "formats": [...]}
-POST /webhooks/generate_media   Stage 3    {"content_record_id": "rec..."}
-POST /webhooks/publish_content  Stage 4    {"content_record_id": "rec..."}
-POST /webhooks/weekly_digest    Stage 4    {"send_email": true}
-POST /webhooks/fetch_analytics  Stage 5    {}
+POST /webhooks/run_daily                  Stage 1-2  {"sources": ["youtube","tavily"]}       (all optional)
+POST /webhooks/ingest_ideas               Stage 1-2  {}  team ideas from the Airtable "Ideas" form only
+POST /webhooks/create_post                Stage 3    {"trend_record_id": "rec...", "formats": [...]}
+POST /webhooks/generate_notion_blueprint  Stage 3    {"trend_record_id": "rec..."}
+POST /webhooks/generate_media             Stage 4    {"content_record_id": "rec..."}
+POST /webhooks/publish_content            Stage 5    {"content_record_id": "rec..."}  (ready_to_post = POST_NOW)
+POST /webhooks/weekly_digest              Stage 5    {"send_email": true}
+POST /webhooks/fetch_analytics            Stage 6    {}
+
+`recordId` is accepted as an alias for trend_record_id / content_record_id (handy in Airtable scripts).
 GET  /jobs/{job_id}   GET /jobs   GET /health
 
 Every webhook needs the header `X-Webhook-Secret: <WEBHOOK_SECRET>` (or `Authorization: Bearer <secret>`).
@@ -100,6 +104,11 @@ class CreatePostIn(_Payload):
     trend_record_id: str | None = Field(None, alias="recordId")
     formats: list[str] | None = None
     generate_media: bool | None = None  # default: generation.auto_generate_media
+    notion_blueprint: bool | None = None  # default: notion.auto_create
+
+
+class TrendIn(_Payload):
+    trend_record_id: str | None = Field(None, alias="recordId")
 
 
 class RecordIn(_Payload):
@@ -110,13 +119,23 @@ class DigestIn(_Payload):
     send_email: bool = True
 
 
+def _chain(fn: Callable[[], Any]) -> Any:
+    try:
+        return fn()
+    except pipeline.NothingToDo as exc:
+        return {"skipped": str(exc)}
+    except Exception as exc:
+        log.exception("Chained stage failed")
+        return {"error": f"{type(exc).__name__}: {exc}"}
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or load_settings()
     secret = settings.env("WEBHOOK_SECRET")
     if not secret:
         raise RuntimeError("WEBHOOK_SECRET is not set; refusing to start an unauthenticated server")
     runner = JobRunner()
-    app = FastAPI(title="Sixth Gear Studios Content Machine", version="2.0.0")
+    app = FastAPI(title="Sixth Gear Studios Content Machine", version="3.0.0")
     app.state.runner = runner
 
     def auth(x_webhook_secret: str | None = Header(None), authorization: str | None = Header(None)) -> None:
@@ -150,16 +169,34 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.post("/webhooks/create_post", dependencies=[Depends(auth)])
     def create_post(body: CreatePostIn = CreatePostIn(), wait: bool = Query(False)):
-        chain = body.generate_media
-        if chain is None:
-            chain = bool(settings.section("generation").get("auto_generate_media", True))
+        media = body.generate_media
+        if media is None:
+            media = bool(settings.section("generation").get("auto_generate_media", True))
+        notion = body.notion_blueprint
+        if notion is None:
+            notion = bool(settings.section("notion").get("auto_create", True))
 
         def work():
             out = pipeline.run_create_posts(settings, trend_record_id=body.trend_record_id, formats=body.formats)
-            if chain and out.get("posts"):
-                out["media"] = pipeline.run_generate_media(settings)
+            # Follow-on stages are best effort: copy already exists in Airtable if they fail.
+            if notion and out.get("trend_ids"):
+                out["notion"] = _chain(lambda: [pipeline.run_blueprints(settings, trend_record_id=t)["urls"]
+                                                for t in out["trend_ids"]])
+            if media and out.get("posts"):
+                out["media"] = _chain(lambda: pipeline.run_generate_media(settings))
             return out
         return respond("create_post", body.model_dump(), work, wait)
+
+    @app.post("/webhooks/generate_notion_blueprint", dependencies=[Depends(auth)])
+    def generate_notion_blueprint(body: TrendIn = TrendIn(), wait: bool = Query(False)):
+        return respond("generate_notion_blueprint", body.model_dump(),
+                       lambda: pipeline.run_blueprints(settings, trend_record_id=body.trend_record_id), wait)
+
+    @app.post("/webhooks/ingest_ideas", dependencies=[Depends(auth)])
+    def ingest_ideas(wait: bool = Query(False)):
+        # Same queue as run_daily so a form submission can't race the daily scrape.
+        return respond("run_daily", {"sources": ["manual"]},
+                       lambda: pipeline.run_daily(settings, sources=["manual"]), wait)
 
     @app.post("/webhooks/generate_media", dependencies=[Depends(auth)])
     def generate_media(body: RecordIn = RecordIn(), wait: bool = Query(False)):

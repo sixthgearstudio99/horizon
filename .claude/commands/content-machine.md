@@ -1,6 +1,6 @@
 ---
 description: Run a stage of the Sixth Gear Studios AI content machine and summarise the result
-argument-hint: "<daily|create-posts|generate-media|publish|digest|analytics|status> [flags]"
+argument-hint: "<daily|create-posts|blueprint|generate-media|publish|digest|analytics|status> [flags]"
 ---
 
 Run the Sixth Gear Studios content machine in `content-ideas-workflow/`. Requested stage: `$ARGUMENTS`
@@ -13,7 +13,10 @@ Run the Sixth Gear Studios content machine in `content-ideas-workflow/`. Request
    each stage. Otherwise run `content-ideas-workflow/run.sh $ARGUMENTS` and wait for it.
 3. Exit codes: 0 = done, 2 = finished with some failures, 3 = nothing to do (not an error),
    1 = failed. On 1 or 2, read the log and tell me which stage/record failed and the likely fix
-   (missing key, Airtable field name, Apify actor input, Blotato account ID, etc.).
+   (missing key, Airtable field name, Apify actor input, Blotato account ID, Notion integration not
+   connected to the database, etc.).
 4. Summarise the JSON result in plain English. For `publish`, never re-run it to "retry" without
-   asking me: a retry can post twice. For `digest`, give me the headline and the 5 concepts
+   asking me: a retry can post twice. If `publish` submitted nothing, check whether any Content Queue
+   record has `ready_to_post` = POST_NOW before suggesting a fix. For `blueprint`, list the Notion
+   URLs. For `digest`, give me the headline and the 5 concepts
    (format, title, hook) and the path to the HTML report.

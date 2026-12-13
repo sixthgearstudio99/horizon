@@ -77,8 +77,8 @@ class Settings:
         return bool(self.env("AIRTABLE_API_KEY") and self.env("AIRTABLE_BASE_ID"))
 
     def table(self, key: str) -> str:
-        """Airtable table name for a logical table (trends | content | analytics)."""
-        defaults = {"trends": "Daily Trends", "content": "Content Queue", "analytics": "Analytics"}
+        """Airtable table name for a logical table (trends | ideas | content | analytics)."""
+        defaults = {"trends": "Ideas & Trends", "ideas": "Ideas", "content": "Content Queue", "analytics": "Analytics"}
         return self.section("airtable").get(f"{key}_table", defaults[key])
 
     def airtable(self):

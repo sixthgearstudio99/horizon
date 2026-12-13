@@ -1,4 +1,4 @@
-"""Stage 2 storage: scored trends to SQLite (always) and the Airtable "Daily Trends" table."""
+"""Stage 2 storage: scored items to SQLite (always) and the Airtable "Ideas & Trends" table."""
 
 from __future__ import annotations
 
@@ -57,7 +57,10 @@ CREATE TABLE IF NOT EXISTS post_metrics (
 # Columns added after v1; created on old databases automatically.
 MIGRATIONS = {
     "content_items": {"topic": "TEXT", "score": "INTEGER", "performance_boost": "REAL", "data": "TEXT"},
+    "post_metrics": {"platform": "TEXT", "reposts": "INTEGER"},
 }
+METRIC_COLS = ("post_url", "platform", "shortcode", "format", "topic", "caption", "published_at",
+               "likes", "comments", "shares", "reposts", "views", "engagement")
 
 
 class SQLiteStore:
@@ -120,16 +123,20 @@ class SQLiteStore:
 
     # ----------------------------------------------------------- metrics
     def upsert_metrics(self, rows: list[dict]) -> None:
+        """rows: dicts with METRIC_COLS keys (`shortcode` holds the platform's post id)."""
         now = datetime.now(timezone.utc).isoformat()
+        cols = ", ".join(METRIC_COLS)
         with self.conn:
             self.conn.executemany(
-                """INSERT INTO post_metrics VALUES (:post_url, :shortcode, :format, :topic, :caption,
-                       :published_at, :likes, :comments, :shares, :views, :engagement, :updated_at)
+                f"""INSERT INTO post_metrics ({cols}, updated_at)
+                   VALUES ({", ".join(":" + c for c in METRIC_COLS)}, :updated_at)
                    ON CONFLICT(post_url) DO UPDATE SET likes=excluded.likes, comments=excluded.comments,
-                       shares=excluded.shares, views=excluded.views, engagement=excluded.engagement,
+                       shares=excluded.shares, reposts=excluded.reposts, views=excluded.views,
+                       engagement=excluded.engagement,
+                       platform=COALESCE(excluded.platform, post_metrics.platform),
                        topic=COALESCE(excluded.topic, post_metrics.topic),
                        format=COALESCE(excluded.format, post_metrics.format), updated_at=excluded.updated_at""",
-                [{**r, "updated_at": now} for r in rows],
+                [{**{c: r.get(c) for c in METRIC_COLS}, "updated_at": now} for r in rows],
             )
 
     def metrics(self, days: int) -> list[dict]:
@@ -155,31 +162,47 @@ def trend_fields(item: ContentItem, run_date: date, thumbnail_type: str) -> dict
         "Author": item.author,
         "Views": item.views,
         "Engagement": item.engagement,
+        "Source Type": item.source_type,
+        "Submitted By": item.submitted_by or None,
+        "Preferred Formats": item.preferred_formats or None,
+        "Idea Record ID": item.idea_record_id,
+        "Description": item.description[:5000] if item.platform == "Manual" else None,
     }
     if item.thumbnail_url:
         fields["Thumbnail"] = [{"url": item.thumbnail_url}] if thumbnail_type == "attachment" else item.thumbnail_url
     return {k: v for k, v in fields.items() if v not in ("",)}
 
 
-def sync_trends(settings: Settings, items: list[ContentItem], run_date: date) -> dict[str, int]:
-    """Upsert scored items to "Daily Trends". New rows get Status New, or Approved
-    when their score reaches generation.auto_approve_min_score."""
+def sync_trends(settings: Settings, items: list[ContentItem], run_date: date) -> tuple[dict[str, int], dict[str, str]]:
+    """Upsert scored items to "Ideas & Trends".
+
+    New rows get Status New, or Approved when their score reaches
+    generation.auto_approve_min_score (team ideas: generation.manual_ideas_status).
+    Existing rows keep whatever Status a person has set.
+    Returns (stats, {source_url: airtable_record_id}).
+    """
     at = settings.airtable()
     table = settings.table("trends")
+    gen = settings.section("generation")
     thumb = settings.section("storage").get("airtable_thumbnail_field_type", "attachment")
-    threshold = int(settings.section("generation").get("auto_approve_min_score", 0) or 0)
+    threshold = int(gen.get("auto_approve_min_score", 0) or 0)
+    manual_status = gen.get("manual_ideas_status", "New")
     records, created = at.upsert(table, [trend_fields(i, run_date, thumb) for i in items], ["Source URL"])
 
     by_url = {i.url: i for i in items}
+    ids = {r["fields"].get("Source URL"): r["id"] for r in records}
     status_updates = []
     approved = 0
     for rec in records:
         if rec["id"] not in created:
             continue  # existing row: never overwrite a human's Status decision
         item = by_url.get(rec["fields"].get("Source URL"))
-        auto = bool(threshold and item and (item.score or 0) >= threshold)
-        approved += auto
-        status_updates.append((rec["id"], {"Status": "Approved" if auto else "New"}))
+        if item and item.platform == "Manual":
+            status = manual_status
+        else:
+            status = "Approved" if threshold and item and (item.score or 0) >= threshold else "New"
+        approved += status == "Approved"
+        status_updates.append((rec["id"], {"Status": status}))
     if status_updates:
         at.update_many(table, status_updates)
-    return {"upserted": len(records), "created": len(created), "auto_approved": approved}
+    return {"upserted": len(records), "created": len(created), "auto_approved": approved}, ids

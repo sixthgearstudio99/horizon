@@ -13,6 +13,7 @@ def brand_brief(settings: Settings) -> str:
         f"What they do: {b.get('description', '').strip()}\n"
         f"Niche: {', '.join(b.get('niche', []))}\n"
         f"Audience: {b.get('audience', '').strip()}\n"
+        f"Target client persona: {b.get('client_persona', '').strip()}\n"
         f"Brand tone: {b.get('tone', '')}\n"
         f"Channels: {', '.join(b.get('platforms', []))}\n"
         f"</business>"
@@ -38,9 +39,13 @@ Shorts need roughly 5x those numbers for the same score.
 - LinkedIn rough guide: <100 engagements modest, 100-500 strong, >1,000 exceptional. Comments signal \
 more than likes.
 - Web news has no metrics: judge by how big and widely discussed the story is likely to be.
+- Manual ideas (platform "Manual") were submitted by the studio team and have no metrics: score \
+virality as the potential of the idea itself (novelty, tension, visual payoff, timeliness), and say \
+in content_angle how to make it more shareable.
 
 relevance_score (integer 1-10): how useful this is for the studio to react to, remix or learn from \
-given its niche and audience. 9-10 = directly on-niche and actionable this week; 5-6 = adjacent; \
+given its niche and audience, judged above all by whether it would make the target client persona \
+more likely to hire the studio. 9-10 = directly on-niche and actionable this week; 5-6 = adjacent; \
 1-3 = off-topic (gaming, generic vlogs, consumer gadget reviews, unrelated industries).
 
 topic: the single best-fitting label from the allowed list.

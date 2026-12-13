@@ -1,16 +1,18 @@
 """Stage 3: content & asset generation.
 
-create_posts():   Approved trends in "Daily Trends" -> Claude writes a content
+create_posts():   Approved rows in "Ideas & Trends" -> Claude writes a content
                   package -> one "Content Queue" record per format (Status Draft).
 generate_media(): Draft queue records -> Kie.ai renders single images and
-                  carousel slides -> Status "Media Ready" (or "Needs Video" for
-                  Reels/Shorts, which need footage the studio shoots and edits).
+                  carousel slides -> Status "Ready for Review". Text-only posts
+                  (X threads) go straight to "Ready for Review"; Reels, Shorts and
+                  long-form YouTube go to "Needs Video" (the studio films them).
 """
 
 from __future__ import annotations
 
 import json
 import logging
+from datetime import datetime, timezone
 from typing import Any
 
 from . import feedback, media
@@ -22,16 +24,19 @@ from .scoring import topics
 
 log = logging.getLogger(__name__)
 
+# media: "slides" | "single" = Kie.ai renders it; "video" = studio films it; None = text only
 FORMATS = {
-    "instagram_carousel": {"platform": "instagram", "label": "Instagram Carousel", "images": "slides"},
-    "instagram_single": {"platform": "instagram", "label": "Instagram Single Image", "images": "single"},
-    "instagram_reel": {"platform": "instagram", "label": "Instagram Reel", "images": None},
-    "linkedin_post": {"platform": "linkedin", "label": "LinkedIn Post", "images": "single"},
-    "youtube_short": {"platform": "youtube", "label": "YouTube Short", "images": None},
+    "instagram_carousel": {"platform": "instagram", "label": "Instagram Carousel", "media": "slides"},
+    "instagram_single": {"platform": "instagram", "label": "Instagram Single Image", "media": "single"},
+    "instagram_reel": {"platform": "instagram", "label": "Instagram Reel", "media": "video"},
+    "linkedin_post": {"platform": "linkedin", "label": "LinkedIn Post", "media": "single"},
+    "twitter_thread": {"platform": "twitter", "label": "X Thread", "media": None},
+    "youtube_short": {"platform": "youtube", "label": "YouTube Short", "media": "video"},
+    "youtube_long": {"platform": "youtube", "label": "YouTube Long-form", "media": "video"},
 }
 
 # Content Queue statuses
-DRAFT, MEDIA_READY, NEEDS_VIDEO, APPROVED, FAILED = "Draft", "Media Ready", "Needs Video", "Approved", "Failed"
+DRAFT, READY, NEEDS_VIDEO, APPROVED, FAILED = "Draft", "Ready for Review", "Needs Video", "Approved", "Failed"
 
 _S = {"type": "string"}
 
@@ -45,11 +50,13 @@ def package_schema(settings: Settings, formats: list[str]) -> dict[str, Any]:
              "properties": {"headline": _S, "body": _S, "image_prompt": _S}}
     post = {
         "type": "object", "additionalProperties": False,
-        "required": ["format", "hook", "caption", "hashtags", "call_to_action", "slides", "image_prompt",
-                     "video_script"],
+        "required": ["format", "hook_structure", "hook", "caption", "thread", "hashtags", "call_to_action",
+                     "slides", "image_prompt", "video_script"],
         "properties": {
             "format": {"type": "string", "enum": formats},
+            "hook_structure": _S,
             "hook": _S,
+            "thread": {"type": "array", "items": _S},
             "caption": _S,
             "hashtags": {"type": "array", "items": _S},
             "call_to_action": _S,
@@ -84,10 +91,15 @@ and drive enquiries.
 
 Rules for every post:
 - British English, brand tone. No clichés ("in today's fast-paced world", "game-changer", "let's dive in").
-- hook: the first line / first 2 seconds. Specific, curiosity- or tension-led, under 15 words.
+- hook_structure: name the viral hook structure you used, chosen from: {', '.join(gen.get('hook_structures', []))}. \
+Vary structures across the posts.
+- hook: the first line / first 2 seconds, written to that structure. Specific, curiosity- or tension-led, under \
+15 words.
 - caption: platform-native. It must open with the hook. Instagram: short paragraphs, line breaks, ends with the \
 call to action. LinkedIn: 120-250 words, insight-led, a clear point of view from a studio that does this work daily, \
-no emojis in the first line. YouTube Shorts: the video description (2-3 sentences).
+no emojis in the first line; structure it as hook line, a one-line "re-hook" that raises the stakes, short \
+skimmable body (3-5 one-sentence paragraphs or a numbered breakdown), a takeaway, then a question that invites \
+comments. YouTube: the video description (2-4 sentences). X thread: the caption is the first tweet.
 - hashtags: {gen.get('hashtags_per_post', 8)} niche hashtags without spaces, mixing broad and specific. Do not repeat \
 these, they are added automatically: {', '.join(gen.get('brand_hashtags', []))}.
 - call_to_action: one line pointing to {settings.business.get('website')} or a DM, never pushy.
@@ -103,6 +115,13 @@ lighting, lens, composition) that leaves clean negative space for the headline. 
 films itself: scenes with timestamps, what is on screen, voiceover and on-screen text; shot_list = the camera setups \
 to film; video_prompt = a single text-to-video prompt for an AI b-roll generator to supplement the footage. \
 title = the YouTube Shorts title (under 70 characters).
+- twitter_thread: thread = {gen.get('thread_tweets', 6)} tweets AFTER the first one (the caption). Each tweet under 270 \
+characters, one idea per tweet, no hashtags except at most 2 in the last tweet, last tweet = CTA. No "1/" numbering.
+- youtube_long: a {gen.get('long_form_minutes', 8)}-minute tutorial or breakdown. video_script.title = the YouTube \
+title (under 70 characters, curiosity + keyword); scenes = the outline sections in order (timestamp like "00:00-00:45", \
+visual = what is on screen / b-roll, voiceover = the talking points, on_screen_text = chapter title); start with a cold \
+open hook and a promise, end with a CTA; shot_list = A-roll and B-roll setups; caption = the description.
+Leave thread empty except for twitter_thread.
 Write one post for each requested format, in the order requested."""
 
 
@@ -175,6 +194,8 @@ def queue_fields(post: dict[str, Any], package: dict[str, Any], trend_rec: dict[
         "Topic": package.get("topic"),
         "Angle": package.get("angle"),
         "Hook": post["hook"],
+        "Hook Structure": post.get("hook_structure") or None,
+        "Thread": "\n\n---\n\n".join(post.get("thread") or []) or None,
         "Caption": post["caption"],
         "Hashtags": " ".join(merge_hashtags(post.get("hashtags", []), settings)),
         "Call To Action": post.get("call_to_action"),
@@ -182,11 +203,29 @@ def queue_fields(post: dict[str, Any], package: dict[str, Any], trend_rec: dict[
         "Image Prompt": post.get("image_prompt") or None,
         "Video Script": format_script(script) or None,
         "Video Prompt": script.get("video_prompt") or None,
-        "YouTube Title": script.get("title") if fmt == "youtube_short" else None,
+        "YouTube Title": script.get("title") if meta["platform"] == "youtube" else None,
         "Trend Title": trend_rec["fields"].get("Title"),
         "Trend Source URL": trend_rec["fields"].get("Source URL"),
         "Trend Record ID": trend_rec["id"],
     }
+
+
+def preferred_formats(fields: dict[str, Any]) -> list[str]:
+    """Map an idea's "Preferred Formats" (keys or labels) to format keys."""
+    by_label = {v["label"].lower(): k for k, v in FORMATS.items()}
+    out = []
+    for value in fields.get("Preferred Formats") or []:
+        key = value if value in FORMATS else by_label.get(str(value).lower())
+        if key and key not in out:
+            out.append(key)
+    return out
+
+
+def ready_fields(settings: Settings) -> dict[str, Any]:
+    """Status for a post whose assets are done: human review, or straight to Approved."""
+    if settings.section("publishing").get("auto_publish", False):
+        return {"Status": APPROVED, "Post Date": datetime.now(timezone.utc).isoformat()}
+    return {"Status": READY}
 
 
 def create_posts(settings: Settings, claude: Claude, *, trend_record_id: str | None = None,
@@ -194,8 +233,8 @@ def create_posts(settings: Settings, claude: Claude, *, trend_record_id: str | N
     """Generate copy for one trend (by Airtable record id) or every Approved trend."""
     at = at or settings.airtable()
     trends_t, queue_t = settings.table("trends"), settings.table("content")
-    formats = formats or settings.section("generation").get("formats", list(FORMATS))
-    unknown = set(formats) - FORMATS.keys()
+    default_formats = formats or settings.section("generation").get("formats", list(FORMATS))
+    unknown = set(default_formats) - FORMATS.keys()
     if unknown:
         raise ConfigError(f"Unknown formats: {', '.join(sorted(unknown))}")
 
@@ -205,23 +244,29 @@ def create_posts(settings: Settings, claude: Claude, *, trend_record_id: str | N
         limit = int(settings.section("generation").get("max_trends_per_run", 5))
         trends = at.list(trends_t, formula="{Status}='Approved'", max_records=limit,
                          sort=[("Score", "desc")])
-    summary = {"trends": 0, "posts": 0, "failed": []}
+    summary: dict[str, Any] = {"trends": 0, "posts": 0, "failed": [], "trend_ids": []}
     for rec in trends:
         rid = rec["id"]
         at.update(trends_t, rid, {"Status": "Generating"})  # claim it so a parallel run skips it
         try:
-            extra = ""
+            context = []
             if store is not None:
                 item = store.get_item(rec["fields"].get("Source URL", ""))
-                if item and item.description:
-                    extra = f"Source description: {item.description[:1200]}"
-            package = generate_package(rec["fields"], settings, claude, formats, extra)
+                if item and item.description and item.platform != "Manual":
+                    context.append(f"Source description: {item.description[:1200]}")
+            if rec["fields"].get("Description"):
+                context.append(f"Team brief: {rec['fields']['Description'][:1500]}")
+            extra = "\n".join(context)
+            # A team idea's Preferred Formats win, unless formats were passed explicitly.
+            chosen = formats or preferred_formats(rec["fields"]) or default_formats
+            package = generate_package(rec["fields"], settings, claude, chosen, extra)
             fields = [queue_fields(p, package, rec, settings) for p in package.get("posts", [])
                       if p.get("format") in FORMATS]
             at.create(queue_t, fields)
             at.update(trends_t, rid, {"Status": "Generated", "Topic": package.get("topic")})
             summary["trends"] += 1
             summary["posts"] += len(fields)
+            summary["trend_ids"].append(rid)
             log.info("Generated %d posts for trend %s", len(fields), rid)
         except Exception as exc:
             log.exception("Copy generation failed for trend %s", rid)
@@ -232,7 +277,7 @@ def create_posts(settings: Settings, claude: Claude, *, trend_record_id: str | N
 
 def _image_jobs(fields: dict[str, Any], settings: Settings) -> list[media.ImageJob]:
     cfg = settings.section("media")
-    kind = FORMATS[fields["Format"]]["images"]
+    kind = FORMATS[fields["Format"]]["media"]
     if kind == "slides":
         slides = json.loads(fields.get("Slides") or "[]")
         jobs = []
@@ -257,7 +302,6 @@ def generate_media(settings: Settings, *, content_record_id: str | None = None,
     at = at or settings.airtable()
     queue_t = settings.table("content")
     cfg = settings.section("media")
-    auto_publish = bool(settings.section("publishing").get("auto_publish", False))
     if content_record_id:
         records = [at.get(queue_t, content_record_id)]
     else:
@@ -266,8 +310,13 @@ def generate_media(settings: Settings, *, content_record_id: str | None = None,
     summary = {"records": 0, "images": 0, "failed": []}
     for rec in records:
         rid, fields = rec["id"], rec["fields"]
-        if FORMATS.get(fields.get("Format"), {}).get("images") is None:
-            at.update(queue_t, rid, {"Status": NEEDS_VIDEO})  # reels/shorts: studio films it
+        kind = FORMATS.get(fields.get("Format"), {}).get("media")
+        if kind == "video":  # Reels, Shorts, long-form: the studio films and edits these
+            at.update(queue_t, rid, {"Status": NEEDS_VIDEO})
+            summary["records"] += 1
+            continue
+        if kind is None:  # text-only (X threads)
+            at.update(queue_t, rid, ready_fields(settings))
             summary["records"] += 1
             continue
         jobs = _image_jobs(fields, settings)
@@ -289,7 +338,7 @@ def generate_media(settings: Settings, *, content_record_id: str | None = None,
             summary["failed"].append(rid)
             continue
         at.update(queue_t, rid, {
-            "Status": APPROVED if auto_publish else MEDIA_READY,
+            **ready_fields(settings),
             "Media URLs": "\n".join(urls),
             "Media": [{"url": u} for u in urls],  # Airtable copies them, so links outlive Kie's expiry
             "Image Prompts Used": "\n\n".join(f"[{j.key}] {j.prompt}" for j in jobs),

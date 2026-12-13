@@ -12,15 +12,16 @@ from pathlib import Path
 
 import pytest
 
-from content_ideas import analytics, feedback, generation, pipeline, publishing, scoring, storage
-from content_ideas.config import load_settings
+from content_ideas import analytics, blueprint, feedback, generation, pipeline, publishing, scoring, storage
+from content_ideas.config import ConfigError, load_settings
 from content_ideas.models import ContentItem
 from content_ideas.sources import linkedin, perplexity, tavily, youtube
 from content_ideas.sources._util import to_int
 
-from fakes import TOPIC, FakeAirtable, FakeBlotato, FakeClaude, FakeKie
+from fakes import TOPIC, FakeAirtable, FakeBlotato, FakeClaude, FakeKie, FakeNotion
 
 FIX = Path(__file__).parent / "fixtures"
+TRENDS, QUEUE = "Ideas & Trends", "Content Queue"
 
 
 def load(name: str):
@@ -35,6 +36,7 @@ def settings(tmp_path, monkeypatch):
     monkeypatch.setenv("BLOTATO_INSTAGRAM_ACCOUNT_ID", "acc-ig")
     monkeypatch.setenv("BLOTATO_LINKEDIN_ACCOUNT_ID", "acc-li")
     monkeypatch.setenv("BLOTATO_YOUTUBE_ACCOUNT_ID", "acc-yt")
+    monkeypatch.setenv("BLOTATO_TWITTER_ACCOUNT_ID", "acc-x")
     s = load_settings()
     s.raw["report"]["output_dir"] = str(tmp_path / "output")
     s.raw["storage"]["sqlite_path"] = str(tmp_path / "db.sqlite3")
@@ -127,14 +129,57 @@ def test_sync_trends_never_overwrites_status(settings):
     settings.raw["generation"]["auto_approve_min_score"] = 9
     items = scoring.score_items(yt_items()[:2], settings, FakeClaude())
     items[0].score, items[1].score = 9, 6
-    stats = storage.sync_trends(settings, items, date(2026, 12, 13))
+    stats, ids = storage.sync_trends(settings, items, date(2026, 12, 13))
     assert stats == {"upserted": 2, "created": 2, "auto_approved": 1}
-    rows = at.list("Daily Trends")
+    assert set(ids) == {i.url for i in items}
+    rows = at.list(TRENDS)
     assert sorted(r["fields"]["Status"] for r in rows) == ["Approved", "New"]
     rid = next(r["id"] for r in rows if r["fields"]["Status"] == "New")
-    at.update("Daily Trends", rid, {"Status": "Rejected"})
+    at.update(TRENDS, rid, {"Status": "Rejected"})
     storage.sync_trends(settings, items, date(2026, 12, 14))  # re-sync same URLs
-    assert at.get("Daily Trends", rid)["fields"]["Status"] == "Rejected"
+    assert at.get(TRENDS, rid)["fields"]["Status"] == "Rejected"
+
+
+# ============================================ Stage 1: manual (form) ideas
+def test_manual_ideas_are_scored_and_written_back(settings, monkeypatch):
+    at = FakeAirtable()
+    monkeypatch.setenv("AIRTABLE_API_KEY", "pat")
+    monkeypatch.setenv("AIRTABLE_BASE_ID", "app")
+    settings.airtable = lambda: at
+    idea_id = at.create("Ideas", [{"Idea": "Film our kit room tour", "Brief": "Show the FX3 rig.",
+                                   "Submitted By": "Josh", "Preferred Formats": ["Instagram Reel", "X Thread"]}])[0]["id"]
+    at.create("Ideas", [{"Idea": "Already done", "Status": "Scored"}])
+
+    out = pipeline.run_daily(settings, sources=["manual"], claude=FakeClaude(), run_date=date(2026, 12, 13))
+    assert out["team_ideas"] == 1 and out["airtable"]["ideas_updated"] == 1
+
+    idea = at.get("Ideas", idea_id)["fields"]
+    assert idea["Status"] == "Scored" and idea["Score"] == 9 and idea["Pipeline Record ID"]
+    trend = at.get(TRENDS, idea["Pipeline Record ID"])["fields"]
+    assert trend["Source Type"] == "Manual" and trend["Status"] == "Approved"  # manual_ideas_status
+    assert trend["Idea Record ID"] == idea_id and "FX3" in trend["Description"]
+
+    # Copy generation honours the idea's Preferred Formats and passes the brief to Claude
+    fc = FakeClaude()
+    summary = generation.create_posts(settings, fc, at=at)
+    assert summary["posts"] == 2
+    assert {r["fields"]["Format"] for r in at.list(QUEUE)} == {"instagram_reel", "twitter_thread"}
+
+
+def test_manual_ideas_released_when_scoring_fails(settings, monkeypatch):
+    at = FakeAirtable()
+    monkeypatch.setenv("AIRTABLE_API_KEY", "pat")
+    monkeypatch.setenv("AIRTABLE_BASE_ID", "app")
+    settings.airtable = lambda: at
+    idea_id = at.create("Ideas", [{"Idea": "A thing", "Status": "Submitted"}])[0]["id"]
+
+    class Broken(FakeClaude):
+        def json_call(self, **kw):
+            raise RuntimeError("overloaded")
+    with pytest.raises(RuntimeError):
+        pipeline.run_daily(settings, sources=["manual"], claude=Broken(), run_date=date(2026, 12, 13))
+    idea = at.get("Ideas", idea_id)["fields"]
+    assert idea["Status"] == "Submitted" and "overloaded" in idea["AI Feedback"]
 
 
 # ======================================== Stage 1-2 + digest end to end
@@ -165,35 +210,50 @@ def test_daily_then_digest(settings, monkeypatch):
 
 # ====================================================== Stage 3: generation
 def seeded_trend(at: FakeAirtable) -> str:
-    return at.create("Daily Trends", [{"Title": "Lean commercial shoots", "Status": "Approved", "Score": 9,
-                                       "Source URL": "https://youtube.com/watch?v=abc", "Platform": "YouTube",
-                                       "Key Summary": "s", "Content Angle": "a"}])[0]["id"]
+    return at.create(TRENDS, [{"Title": "Lean commercial shoots", "Status": "Approved", "Score": 9,
+                               "Source URL": "https://youtube.com/watch?v=abc", "Platform": "YouTube",
+                               "Key Summary": "s", "Content Angle": "a"}])[0]["id"]
 
 
 def test_create_posts_and_media(settings):
     at = FakeAirtable()
     trend_id = seeded_trend(at)
     summary = generation.create_posts(settings, FakeClaude(), at=at)
-    assert summary == {"trends": 1, "posts": 5, "failed": []}
-    assert at.get("Daily Trends", trend_id)["fields"]["Status"] == "Generated"
+    assert summary == {"trends": 1, "posts": 7, "failed": [], "trend_ids": [trend_id]}
+    assert at.get(TRENDS, trend_id)["fields"]["Status"] == "Generated"
 
-    queue = {r["fields"]["Format"]: r for r in at.list("Content Queue")}
+    queue = {r["fields"]["Format"]: r for r in at.list(QUEUE)}
     carousel = queue["instagram_carousel"]["fields"]
     tags = carousel["Hashtags"].split()
     assert tags[:3] == ["#VideoProduction", "#Filmmaking", "#CreativeAgency"]
     assert "#BTS" in tags and "#lightingsetup" in tags and tags.count("#Filmmaking") == 1
     assert "[0-3s] VISUAL: Wide" in queue["instagram_reel"]["fields"]["Video Script"]
+    assert carousel["Hook Structure"] == "Contrarian take"
+    assert queue["twitter_thread"]["fields"]["Thread"].count("---") == 2
+    assert queue["youtube_long"]["fields"]["YouTube Title"]
 
     kie = FakeKie()
     media = generation.generate_media(settings, at=at, kie=kie)
     assert media["images"] == 3 + 1 + 1 and not media["failed"]
     slide_prompts = [j.prompt for j in kie.calls[0][0]]
     assert 'reading exactly "Slide 1"' in slide_prompts[0] and "Style:" in slide_prompts[0]
-    after = {r["fields"]["Format"]: r["fields"] for r in at.list("Content Queue")}
-    assert after["instagram_carousel"]["Status"] == "Media Ready"
+    after = {r["fields"]["Format"]: r["fields"] for r in at.list(QUEUE)}
+    assert after["instagram_carousel"]["Status"] == "Ready for Review"
     assert len(after["instagram_carousel"]["Media"]) == 3
     assert after["instagram_reel"]["Status"] == "Needs Video"
-    assert after["linkedin_post"]["Status"] == "Media Ready"
+    assert after["youtube_long"]["Status"] == "Needs Video"
+    assert after["linkedin_post"]["Status"] == "Ready for Review"
+    assert after["twitter_thread"]["Status"] == "Ready for Review"  # text only, no render
+
+
+def test_auto_publish_sets_post_date(settings):
+    at = FakeAirtable()
+    seeded_trend(at)
+    settings.raw["publishing"]["auto_publish"] = True
+    generation.create_posts(settings, FakeClaude(), at=at, formats=["linkedin_post"])
+    generation.generate_media(settings, at=at, kie=FakeKie())
+    rec = at.list(QUEUE)[0]["fields"]
+    assert rec["Status"] == "Approved" and rec["Post Date"]
 
 
 def test_media_failure_marks_record(settings):
@@ -201,65 +261,185 @@ def test_media_failure_marks_record(settings):
     seeded_trend(at)
     generation.create_posts(settings, FakeClaude(), at=at, formats=["instagram_carousel"])
     out = generation.generate_media(settings, at=at, kie=FakeKie(fail_keys={"slide-2"}))
-    rec = at.list("Content Queue")[0]["fields"]
+    rec = at.list(QUEUE)[0]["fields"]
     assert out["failed"] and rec["Status"] == "Failed" and "slide-2: content policy" in rec["Error"]
 
 
-# ===================================================== Stage 4: publishing
-def test_publish_only_approved_and_status_sync(settings):
+# ================================================= Stage 3b: Notion blueprint
+def test_notion_blueprint_written_back_everywhere(settings, monkeypatch):
+    monkeypatch.setenv("NOTION_API_KEY", "ntn_test")
+    monkeypatch.setenv("NOTION_PARENT_PAGE_ID", "db123")
+    at = FakeAirtable()
+    idea_id = at.create("Ideas", [{"Idea": "Kit room tour"}])[0]["id"]
+    trend_id = seeded_trend(at)
+    at.update(TRENDS, trend_id, {"Idea Record ID": idea_id})
+    generation.create_posts(settings, FakeClaude(), at=at, formats=["instagram_reel", "linkedin_post"])
+
+    fake = FakeNotion()
+    out = blueprint.generate_blueprints(settings, FakeClaude(), at=at,
+                                        notion=blueprint.NotionBlueprints(settings, client=fake))
+    assert out["blueprints"] == 1 and not out["failed"]
+    url = out["urls"][0]
+    assert at.get(TRENDS, trend_id)["fields"]["Notion Blueprint URL"] == url
+    assert at.get("Ideas", idea_id)["fields"]["Notion Blueprint URL"] == url
+    assert all(r["fields"]["Notion Blueprint URL"] == url for r in at.list(QUEUE))
+
+    page = fake.created[0]
+    assert page["parent"] == {"type": "data_source_id", "data_source_id": "ds-1"}
+    props = page["properties"]
+    assert props["Name"]["title"][0]["text"]["content"] == "Three-Person Shoot"
+    assert props["Status"] == {"status": {"name": "Pre-production"}}
+    assert {o["name"] for o in props["Formats"]["multi_select"]} == {"instagram_reel", "linkedin_post"}
+    assert props["Airtable Record ID"]["rich_text"][0]["text"]["content"] == trend_id
+
+    blocks = page["children"] + [b for _, chunk in fake.appended for b in chunk]
+    assert len(page["children"]) <= 100 and all(len(c) <= 100 for _, c in fake.appended)
+    kinds = {b["type"] for b in blocks}
+    assert {"heading_2", "table", "code", "to_do"} <= kinds
+    for b in blocks:  # Notion rejects rich_text items over 2000 chars and tables over 100 rows
+        body = b[b["type"]]
+        assert all(len(t["text"]["content"]) <= 2000 for t in body.get("rich_text", []))
+        if b["type"] == "table":
+            assert len(body["children"]) <= 100
+    text = json.dumps(blocks)
+    for heading in ("Script", "Shot list", "Editing guidelines"):
+        assert heading.lower() in text.lower()
+
+    # Already has a blueprint -> nothing to do
+    real = blueprint.NotionBlueprints
+    monkeypatch.setattr(blueprint, "NotionBlueprints", lambda s: real(s, client=fake))
+    settings.airtable = lambda: at
+    with pytest.raises(pipeline.NothingToDo):
+        pipeline.run_blueprints(settings, claude=FakeClaude())
+
+
+def test_notion_parent_page_fallback(settings, monkeypatch):
+    monkeypatch.setenv("NOTION_API_KEY", "ntn_test")
+    monkeypatch.setenv("NOTION_PARENT_PAGE_ID", "page123")
+    at = FakeAirtable()
+    trend_id = seeded_trend(at)
+    fake = FakeNotion(is_database=False)
+    out = blueprint.generate_blueprints(settings, FakeClaude(), trend_record_id=trend_id, at=at,
+                                        notion=blueprint.NotionBlueprints(settings, client=fake))
+    assert out["blueprints"] == 1
+    page = fake.created[0]
+    assert page["parent"] == {"type": "page_id", "page_id": "page123"}
+    assert list(page["properties"]) == ["title"]
+
+
+def test_notion_failure_recorded(settings, monkeypatch):
+    monkeypatch.setenv("NOTION_API_KEY", "ntn_test")
+    monkeypatch.setenv("NOTION_PARENT_PAGE_ID", "db123")
+    at = FakeAirtable()
+    trend_id = seeded_trend(at)
+    fake = FakeNotion()
+    fake.pages.create = lambda **kw: (_ for _ in ()).throw(RuntimeError("validation_error"))
+    out = blueprint.generate_blueprints(settings, FakeClaude(), trend_record_id=trend_id, at=at,
+                                        notion=blueprint.NotionBlueprints(settings, client=fake))
+    assert out["failed"] == [trend_id]
+    assert "validation_error" in at.get(TRENDS, trend_id)["fields"]["Error"]
+
+
+# ============================================ Stage 5: formula-driven publishing
+PAST, FUTURE = "2026-01-01T09:00:00.000Z", "2099-01-01T09:00:00.000Z"
+
+
+def queue_with_posts(settings):
     at = FakeAirtable()
     seeded_trend(at)
     generation.create_posts(settings, FakeClaude(), at=at)
     generation.generate_media(settings, at=at, kie=FakeKie())
-    queue = {r["fields"]["Format"]: r["id"] for r in at.list("Content Queue")}
+    return at, {r["fields"]["Format"]: r["id"] for r in at.list(QUEUE)}
 
+
+def approve(at, rid, post_date=PAST, **extra):
+    """Mimic the Airtable formula field ready_to_post for the fake."""
+    ready = "POST_NOW" if post_date and post_date <= "2027" else "WAIT"
+    at.update(QUEUE, rid, {"Status": "Approved", "Post Date": post_date, "ready_to_post": ready, **extra})
+
+
+def test_publish_only_post_now_records(settings):
+    at, queue = queue_with_posts(settings)
     bl = FakeBlotato()
     assert publishing.publish(settings, at=at, blotato=bl)["submitted"] == 0  # nothing approved yet
 
-    at.update("Content Queue", queue["instagram_carousel"], {"Status": "Approved"})
-    at.update("Content Queue", queue["instagram_reel"], {"Status": "Approved"})  # no video yet
-    at.update("Content Queue", queue["linkedin_post"], {"Status": "Approved",
-                                                       "Scheduled Time": "2026-12-15T09:30:00.000Z"})
+    approve(at, queue["instagram_carousel"])
+    approve(at, queue["instagram_reel"])  # no video yet
+    approve(at, queue["linkedin_post"])
+    approve(at, queue["twitter_thread"])
+    approve(at, queue["instagram_single"], post_date=FUTURE)  # WAIT
     out = publishing.publish(settings, at=at, blotato=bl)
-    assert out["submitted"] == 2 and out["failed"] == [queue["instagram_reel"]]
+    assert out["submitted"] == 3 and out["failed"] == [queue["instagram_reel"]]
 
-    ig, li = bl.posts
+    ig, li, x = bl.posts
     assert ig["post"]["accountId"] == "acc-ig" and ig["post"]["target"] == {"targetType": "instagram"}
-    assert len(ig["post"]["content"]["mediaUrls"]) == 3 and ig["useNextFreeSlot"] is True
+    assert len(ig["post"]["content"]["mediaUrls"]) == 3
+    assert "scheduledTime" not in ig and "useNextFreeSlot" not in ig  # POST_NOW means now
     assert ig["post"]["content"]["text"].endswith("#lightingsetup")
-    assert li["scheduledTime"] == "2026-12-15T09:30:00.000Z" and "useNextFreeSlot" not in li
     assert len(li["post"]["content"]["text"].split("\n\n")[-1].split()) == 5  # LinkedIn hashtag cap
 
-    reel = at.get("Content Queue", queue["instagram_reel"])["fields"]
+    assert x["post"]["accountId"] == "acc-x" and x["post"]["target"] == {"targetType": "twitter"}
+    assert x["post"]["content"]["text"].startswith("Hook for twitter_thread")
+    assert [t["text"] for t in x["post"]["content"]["additionalPosts"]] == [
+        "Tweet 1 about lean crews.", "Tweet 2 about lean crews.", "Tweet 3 about lean crews."]
+
+    reel = at.get(QUEUE, queue["instagram_reel"])["fields"]
     assert reel["Status"] == "Failed" and "Video URL" in reel["Error"]
-    assert at.get("Content Queue", queue["instagram_carousel"])["fields"]["Status"] == "Published"
+    pub = at.get(QUEUE, queue["instagram_carousel"])["fields"]
+    assert pub["Status"] == "Published" and pub["Post URL"] and pub["Published At"]
+    assert at.get(QUEUE, queue["instagram_single"])["fields"]["Status"] == "Approved"  # still waiting
 
     # Studio adds the edited reel and re-approves it
-    at.update("Content Queue", queue["instagram_reel"], {"Status": "Approved", "Video URL": "https://cdn.x/reel.mp4"})
+    approve(at, queue["instagram_reel"], **{"Video URL": "https://cdn.x/reel.mp4"})
     publishing.publish(settings, at=at, blotato=bl)
     assert bl.posts[-1]["post"]["target"] == {"targetType": "instagram", "mediaType": "reel"}
 
 
-def test_youtube_body(settings):
-    body = publishing.build_body({"Format": "youtube_short", "Caption": "c", "Hashtags": "#a",
-                                  "YouTube Title": "T" * 150}, ["https://v.mp4"], settings)
-    t = body["post"]["target"]
-    assert t["targetType"] == "youtube" and len(t["title"]) == 100 and t["privacyStatus"] == "public"
+def test_python_guard_catches_bad_formula(settings):
+    """A wrongly built formula field that says POST_NOW for a future date must not post."""
+    at, queue = queue_with_posts(settings)
+    at.update(QUEUE, queue["linkedin_post"], {"Status": "Approved", "Post Date": FUTURE, "ready_to_post": "POST_NOW"})
+    at.update(QUEUE, queue["instagram_single"], {"Status": "Ready for Review", "ready_to_post": "POST_NOW"})
+    out = publishing.publish(settings, at=at, blotato=FakeBlotato())
+    assert out["submitted"] == 0 and out["skipped"] == 2
 
 
-def test_publish_single_record_requires_approval(settings):
+def test_tweet_too_long_fails_cleanly(settings):
+    fields = {"Format": "twitter_thread", "Caption": "Opener", "Thread": "ok\n\n---\n\n" + "x" * 300}
+    with pytest.raises(ValueError, match="exceed 280"):
+        publishing.build_body(fields, [], settings)
+
+
+def test_youtube_bodies(settings):
+    for fmt in ("youtube_short", "youtube_long"):
+        body = publishing.build_body({"Format": fmt, "Caption": "c", "Hashtags": "#a",
+                                      "YouTube Title": "T" * 150}, ["https://v.mp4"], settings)
+        t = body["post"]["target"]
+        assert t["targetType"] == "youtube" and len(t["title"]) == 100 and t["privacyStatus"] == "public"
+    with pytest.raises(ValueError, match="Video URL"):
+        publishing.build_body({"Format": "youtube_long", "Caption": "c"}, [], settings)
+
+
+def test_publish_single_record_requires_post_now(settings):
     at = FakeAirtable()
-    rid = at.create("Content Queue", [{"Format": "linkedin_post", "Status": "Media Ready"}])[0]["id"]
-    with pytest.raises(ValueError, match="only Approved"):
+    rid = at.create(QUEUE, [{"Format": "linkedin_post", "Status": "Ready for Review"}])[0]["id"]
+    with pytest.raises(ConfigError, match="not ready"):
         publishing.publish(settings, content_record_id=rid, at=at, blotato=FakeBlotato())
 
 
-# ====================================================== Stage 5: analytics
+# ====================================================== Stage 6: analytics
 def test_analytics_feedback_loop(settings):
     at = FakeAirtable()
-    at.create("Content Queue", [{"Format": "instagram_carousel", "Topic": TOPIC, "Status": "Published",
-                                 "Post URL": "https://www.instagram.com/p/MACHINE1/"}])
-    raw = [
+    at.create(QUEUE, [
+        {"Format": "instagram_carousel", "Topic": TOPIC, "Status": "Published",
+         "Post URL": "https://www.instagram.com/p/MACHINE1/"},
+        {"Format": "twitter_thread", "Topic": "studio_business", "Status": "Published",
+         "Post URL": "https://x.com/sixthgear/status/1800000000000000001"},
+        {"Format": "linkedin_post", "Topic": "client_case_study", "Status": "Published",
+         "Caption": "We lost a £40k pitch last month. Here is what we changed.",
+         "Post URL": "https://www.linkedin.com/feed/update/urn:li:share:7100000000000000001/"},
+    ])
+    ig_raw = [
         {"shortCode": "MACHINE1", "url": "https://www.instagram.com/p/MACHINE1/", "type": "Sidecar",
          "caption": "BTS", "likesCount": 900, "commentsCount": 80, "timestamp": "2026-12-10T10:00:00.000Z"},
         {"shortCode": "ORGANIC1", "url": "https://www.instagram.com/reel/ORGANIC1/", "type": "Video",
@@ -267,22 +447,61 @@ def test_analytics_feedback_loop(settings):
          "timestamp": "2026-12-09T10:00:00.000Z"},
         {"caption": "no shortcode"},
     ]
-    posts = [p for p in (analytics.normalise_post(r) for r in raw) if p]
-    assert [p["format"] for p in posts] == ["instagram_carousel", "instagram_reel"]
+    x_raw = [{"id": "1800000000000000001", "url": "https://x.com/sixthgear/status/1800000000000000001",
+              "text": "Hook", "likeCount": 40, "replyCount": 5, "retweetCount": 7, "quoteCount": 2,
+              "viewCount": 5000, "createdAt": "Tue Dec 08 10:00:00 +0000 2026"},
+             {"id": "1", "isRetweet": True}]
+    li_raw = [{"linkedinUrl": "https://www.linkedin.com/posts/sixthgear_activity-7100000000000000999-abcd",
+               "content": "We lost a £40k pitch last month. Here is what we changed. More text...",
+               "engagement": {"likes": 120, "comments": 30, "shares": 9},
+               "postedAt": {"date": "2026-12-07T10:00:00.000Z"}}]
+    posts = [p for p in (analytics.normalise_instagram(r) for r in ig_raw) if p]
+    posts += [p for p in (analytics.normalise_twitter(r) for r in x_raw) if p]
+    posts += [p for p in (analytics.normalise_linkedin(r) for r in li_raw) if p]
+    assert [p["format"] for p in posts] == ["instagram_carousel", "instagram_reel", "twitter_thread", "linkedin_post"]
+
     out = analytics.fetch_analytics(settings, FakeClaude(), at=at, posts=posts,
                                     store=storage.SQLiteStore(settings.sqlite_path))
-    assert out == {"posts": 2, "profile_topics": 2, "matched": 1}
-    rows = {r["fields"]["Shortcode"]: r["fields"] for r in at.list("Analytics")}
+    assert out["posts"] == 4 and out["matched"] == 3 and not out["warnings"]
+    assert out["by_platform"] == {"instagram": 2, "twitter": 1, "linkedin": 1}
+    rows = {r["fields"]["Post ID"]: r["fields"] for r in at.list("Analytics")}
     assert rows["MACHINE1"]["Source"] == "Content Machine" and rows["MACHINE1"]["Topic"] == TOPIC
     assert rows["ORGANIC1"]["Topic"] == "ai_video_tools" and rows["ORGANIC1"]["Views"] == 30000
+    tweet = rows["1800000000000000001"]
+    assert tweet["Platform"] == "X" and tweet["Reposts"] == 7 and tweet["Shares"] == 2
+    assert tweet["Engagement"] == 40 + 5 + 2 + 7 and tweet["Topic"] == "studio_business"
+    li = rows["7100000000000000999"]  # matched by caption: share and activity ids differ
+    assert li["Source"] == "Content Machine" and li["Reposts"] == 9 and li["Engagement"] == 159
     profile = feedback.load_profile(settings)
-    assert set(profile["topics"]) == {TOPIC, "ai_video_tools"}
+    assert set(profile["topics"]) == {TOPIC, "ai_video_tools", "studio_business", "client_case_study"}
+    assert set(profile["platforms"]) == {"instagram", "twitter", "linkedin"}
 
 
-def test_shortcode_parsing():
+def test_analytics_skips_unconfigured_platforms(settings, monkeypatch):
+    monkeypatch.setenv("APIFY_API_TOKEN", "apify_test")
+    monkeypatch.setenv("INSTAGRAM_USERNAME", "sixthgear")
+    monkeypatch.setenv("LINKEDIN_PROFILE_URL", "")
+    monkeypatch.setenv("TWITTER_USERNAME", "")
+    calls = []
+    monkeypatch.setattr(analytics, "run_actor", lambda token, actor, run_input: calls.append((actor, run_input)) or [])
+    warnings = []
+    assert analytics.scrape(settings, warnings) == []
+    assert [c[0] for c in calls] == ["apify/instagram-scraper"]
+    assert calls[0][1]["directUrls"] == ["https://www.instagram.com/sixthgear/"]
+    assert len(warnings) == 2 and "TWITTER_USERNAME" in warnings[1]
+
+    monkeypatch.setenv("INSTAGRAM_USERNAME", "")
+    with pytest.raises(ConfigError, match="No social account"):
+        analytics.scrape(settings, [])
+
+
+def test_post_id_parsing():
     assert analytics.shortcode_of("https://www.instagram.com/reel/AbC_1-2/?igsh=x") == "AbC_1-2"
     assert analytics.shortcode_of("https://www.instagram.com/sixthgear/p/XyZ/") == "XyZ"
     assert analytics.shortcode_of(None) is None
+    assert analytics.post_id_of("twitter", "https://twitter.com/a/status/123?s=20") == "123"
+    assert analytics.post_id_of("linkedin", "https://www.linkedin.com/feed/update/urn:li:activity:7123456789012/") \
+        == "7123456789012"
 
 
 # ===================================================== webhook server + CLI
@@ -315,6 +534,37 @@ def test_webhook_server(settings, monkeypatch):
             break
         time.sleep(0.05)
     assert job["status"] == "failed" and "apify down" in job["error"]
+
+
+def test_blueprint_and_ingest_webhooks(settings, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from content_ideas import server
+
+    monkeypatch.setenv("WEBHOOK_SECRET", "s3cret")
+    seen = {}
+    monkeypatch.setattr(pipeline, "run_blueprints",
+                        lambda s, trend_record_id=None: seen.setdefault("bp", []).append(trend_record_id)
+                        or {"blueprints": 1, "urls": ["https://notion.so/p"], "failed": []})
+    monkeypatch.setattr(pipeline, "run_daily", lambda s, sources=None: seen.setdefault("daily", sources) and {"ok": 1})
+    monkeypatch.setattr(pipeline, "run_create_posts", lambda s, trend_record_id=None, formats=None:
+                        {"trends": 1, "posts": 2, "failed": [], "trend_ids": ["recT"]})
+    monkeypatch.setattr(pipeline, "run_generate_media", lambda s, content_record_id=None:
+                        (_ for _ in ()).throw(RuntimeError("kie down")))
+    client = TestClient(server.create_app(settings))
+    h = {"X-Webhook-Secret": "s3cret"}
+
+    r = client.post("/webhooks/generate_notion_blueprint?wait=true", headers=h, json={"recordId": "recA"})
+    assert r.status_code == 200 and r.json()["result"]["urls"] == ["https://notion.so/p"] and seen["bp"] == ["recA"]
+
+    r = client.post("/webhooks/ingest_ideas?wait=true", headers=h)
+    assert r.status_code == 200 and seen["daily"] == ["manual"]
+
+    # create_post chains the blueprint and media; a failing follow-on stage doesn't fail the job
+    r = client.post("/webhooks/create_post?wait=true", headers=h, json={"trend_record_id": "recT"})
+    body = r.json()
+    assert r.status_code == 200 and body["status"] == "succeeded"
+    assert body["result"]["notion"] == [["https://notion.so/p"]] and "kie down" in body["result"]["media"]["error"]
 
 
 def test_server_refuses_without_secret(settings, monkeypatch):

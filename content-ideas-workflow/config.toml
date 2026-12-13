@@ -28,12 +28,18 @@ Marketing managers, founders and agencies at UK SMEs and mid-market brands \
 who commission video; plus creators and fellow filmmakers who follow the studio \
 for behind-the-scenes and workflow content.\
 """
+# Stage 2 scores Relevance against this persona: "would this person stop scrolling?"
+client_persona = """
+Sarah, 38, Head of Marketing at a UK B2B or consumer brand with 50-500 staff. Owns a video budget of £10k-£80k a year and briefs 2-6 projects annually (brand films, product launches, social cutdowns, case studies). Judged on pipeline and brand reach, time-poor, burnt before by agencies that over-promise. Wants proof of results, a clear process and fast turnaround; curious but sceptical about AI. Lives on LinkedIn, watches YouTube for research, scrolls Instagram for creative references.\
+"""
 tone = "Confident, practical, behind-the-scenes, no fluff. British English."
 platforms = [
   "Instagram (Reels, Carousels, Single Images)",
   "LinkedIn",
   "YouTube Shorts",
   "YouTube long-form",
+  "Twitter/X",
+  "Notion (production blueprints)",
   "Email newsletter",
 ]
 
@@ -44,6 +50,7 @@ model = "claude-opus-5-5"
 scoring_effort = "low"
 copy_effort = "medium"
 synthesis_effort = "high"
+blueprint_effort = "high"
 # Items sent to Claude per scoring request.
 scoring_batch_size = 25
 
@@ -83,8 +90,10 @@ min_posts_per_topic = 3   # ignore topics with fewer published posts
 max_boost = 1.0           # max +/- points added to the combined score
 
 [airtable]
-trends_table = "Daily Trends"
-content_table = "Content Queue"
+# All four tables live in the "Ideas & Trends" base (AIRTABLE_BASE_ID).
+ideas_table = "Ideas"              # team submissions via the Airtable form
+trends_table = "Ideas & Trends"    # every scored idea, automated or manual
+content_table = "Content Queue"    # one row per platform post
 analytics_table = "Analytics"
 
 [report]
@@ -94,6 +103,11 @@ top_web = 6
 # How many of the best scored items Claude sees when writing concepts.
 synthesis_context_items = 30
 output_dir = "output"
+
+[ideas]
+# Stage 1 manual ingestion: Ideas rows with Status empty or "Submitted" are scored.
+enabled = true
+max_per_run = 50
 
 [storage]
 sqlite_path = "data/content_ideas.sqlite3"
@@ -112,8 +126,9 @@ keywords = [
   "video production tips",
   "commercial filmmaking",
   "AI video editing",
-  "behind the scenes studio",
+  "studio behind-the-scenes",
   "brand video production",
+  "video marketing",
   "video marketing strategy",
 ]
 max_results_per_keyword = 15
@@ -181,15 +196,40 @@ topics = [
 # ---------------------------------------------------------------------------
 
 [generation]
-# Daily Trends rows scoring at least this are set to Approved automatically
+# Ideas & Trends rows scoring at least this are set to Approved automatically
 # (0 = every trend needs a human to set Status = Approved).
 auto_approve_min_score = 0
-# After create_post, render images straight away (webhook + CLI `run_all`).
+# Status given to team (form) ideas once scored. "Approved" sends them straight to copy
+# generation; "New" makes them wait for a human like automated trends.
+manual_ideas_status = "Approved"
+# After create_post (webhook), render images straight away.
 auto_generate_media = true
 max_trends_per_run = 5
-formats = ["instagram_carousel", "instagram_single", "instagram_reel", "linkedin_post", "youtube_short"]
+# Default formats per idea. A team idea's "Preferred Formats" overrides this.
+formats = [
+  "instagram_carousel",
+  "instagram_single",
+  "instagram_reel",
+  "linkedin_post",
+  "twitter_thread",
+  "youtube_short",
+  "youtube_long",
+]
 carousel_slides = 7
 reel_seconds = 30
+thread_tweets = 6          # tweets after the opener in an X thread
+long_form_minutes = 8      # target runtime for YouTube long-form outlines
+# Viral hook structures Claude picks from (and records in "Hook Structure").
+hook_structures = [
+  "Contrarian take (everyone says X, but...)",
+  "Numbers-led result (we did X in Y days)",
+  "Before / after transformation",
+  "Behind-the-curtain reveal",
+  "Mistake confession (the £5k mistake we made)",
+  "Myth vs reality",
+  "Step-by-step promise (how we... in 3 steps)",
+  "Question that names the pain",
+]
 hashtags_per_post = 8
 max_hashtags = 15
 brand_hashtags = ["#VideoProduction", "#Filmmaking", "#CreativeAgency"]
@@ -213,31 +253,62 @@ Premium commercial photography look. Cinematic studio lighting with deep shadows
 # Additional model-specific input fields, sent as-is.
 
 # ---------------------------------------------------------------------------
-# Stage 4: publishing (Blotato)
+# Stage 3b: Notion Production Blueprints
+# ---------------------------------------------------------------------------
+
+[notion]
+# NOTION_PARENT_PAGE_ID = the "Production Blueprints" database (or a page; blueprints
+# then become its sub-pages). Share it with your integration.
+auto_create = true            # create_post webhook also builds the blueprint
+max_per_run = 5
+status_property = "Status"    # select/status property, filled if it exists
+initial_status = "Pre-production"
+icon = "🎬"
+
+# ---------------------------------------------------------------------------
+# Stage 5: formula-driven publishing (Blotato)
 # ---------------------------------------------------------------------------
 
 [publishing]
 base_url = "https://backend.blotato.com"
-# false = a human sets Content Queue Status to Approved before anything posts.
-# true  = posts go out as soon as their images are rendered.
+# Records are selected by this Airtable formula. The default reads the formula field:
+#   ready_to_post = IF(AND({Status}="Approved", {Post Date}, NOT(IS_AFTER({Post Date}, NOW()))), "POST_NOW", "WAIT")
+ready_formula = "{ready_to_post}='POST_NOW'"
+ready_field = "ready_to_post"
+post_date_field = "Post Date"
+# false = a human sets Status = Approved and a Post Date before anything posts.
+# true  = finished posts are set Approved with Post Date = now (they go out on the next run).
 auto_publish = false
-# With no "Scheduled Time" on the record, use the next free slot in Blotato's queue.
-use_next_free_slot = true
+# false = post as soon as ready_to_post says POST_NOW (the Post Date is the schedule).
+# true  = hand the post to Blotato's next free queue slot instead.
+use_next_free_slot = false
 max_posts_per_run = 10
 youtube_privacy = "public"
 youtube_notify_subscribers = true
 youtube_contains_synthetic_media = false
 
 # ---------------------------------------------------------------------------
-# Stage 5: analytics feedback loop
+# Stage 6: analytics feedback loop
 # ---------------------------------------------------------------------------
 
 [analytics]
-# Apify actor: https://apify.com/apify/instagram-scraper
-actor_id = "apify/instagram-scraper"
+# Platforms without an account set are skipped with a warning.
+platforms = ["instagram", "linkedin", "twitter"]
 instagram_username = ""        # or INSTAGRAM_USERNAME in .env
+linkedin_profile_url = ""      # or LINKEDIN_PROFILE_URL (company page or profile URL)
+twitter_username = ""          # or TWITTER_USERNAME
+# Instagram actor: https://apify.com/apify/instagram-scraper
+actor_id = "apify/instagram-scraper"
 results_limit = 50
 lookback_days = 90             # re-scrape posts this recent (metrics keep growing)
 profile_window_days = 180      # posts used to build the performance profile
 classify_organic_posts = true  # Claude labels topics of posts made outside the machine
 [analytics.actor_input]
+[analytics.linkedin]
+# https://apify.com/harvestapi/linkedin-profile-posts (same actor as Stage 1 profiles)
+actor_id = "harvestapi/linkedin-profile-posts"
+[analytics.linkedin.actor_input]
+[analytics.twitter]
+# https://apify.com/apidojo/tweet-scraper - check its input schema; override fields here.
+actor_id = "apidojo/tweet-scraper"
+[analytics.twitter.actor_input]

@@ -4,15 +4,15 @@ name: Content machine
 
 on:
   schedule:
-    - cron: "17 6 * * *"     # daily       (UTC)
-    - cron: "23 8-20/2 * * *" # create-posts + generate-media
-    - cron: "41 * * * *"     # publish
-    - cron: "12 7 * * 1"     # digest (Mondays)
-    - cron: "37 22 * * *"    # analytics
+    - cron: "17 6 * * *"          # daily (UTC)
+    - cron: "23 8-20/2 * * *"     # create-posts + blueprint + generate-media
+    - cron: "4,19,34,49 * * * *"  # publish (ready_to_post = POST_NOW)
+    - cron: "12 7 * * 1"          # digest (Mondays)
+    - cron: "37 22 * * *"         # analytics
   workflow_dispatch:
     inputs:
       command:
-        description: "daily | create-posts | generate-media | publish | digest | analytics"
+        description: "daily | create-posts | blueprint | generate-media | publish | digest | analytics"
         required: true
         default: daily
 
@@ -46,8 +46,8 @@ jobs:
         run: |
           case "${{ github.event.schedule }}" in
             "17 6 * * *")      echo "cmd=daily" >> "$GITHUB_OUTPUT" ;;
-            "23 8-20/2 * * *") echo "cmd=create-posts+generate-media" >> "$GITHUB_OUTPUT" ;;
-            "41 * * * *")      echo "cmd=publish" >> "$GITHUB_OUTPUT" ;;
+            "23 8-20/2 * * *") echo "cmd=create-posts+blueprint+generate-media" >> "$GITHUB_OUTPUT" ;;
+            "4,19,34,49 * * * *") echo "cmd=publish" >> "$GITHUB_OUTPUT" ;;
             "12 7 * * 1")      echo "cmd=digest" >> "$GITHUB_OUTPUT" ;;
             "37 22 * * *")     echo "cmd=analytics" >> "$GITHUB_OUTPUT" ;;
             *)                 echo "cmd=${{ inputs.command }}" >> "$GITHUB_OUTPUT" ;;
@@ -59,14 +59,19 @@ jobs:
           PERPLEXITY_API_KEY: ${{ secrets.PERPLEXITY_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           KEY_AI_API_KEY: ${{ secrets.KEY_AI_API_KEY }}
+          NOTION_API_KEY: ${{ secrets.NOTION_API_KEY }}
+          NOTION_PARENT_PAGE_ID: ${{ secrets.NOTION_PARENT_PAGE_ID }}
           BLOTATO_API_KEY: ${{ secrets.BLOTATO_API_KEY }}
           BLOTATO_INSTAGRAM_ACCOUNT_ID: ${{ secrets.BLOTATO_INSTAGRAM_ACCOUNT_ID }}
           BLOTATO_LINKEDIN_ACCOUNT_ID: ${{ secrets.BLOTATO_LINKEDIN_ACCOUNT_ID }}
           BLOTATO_LINKEDIN_PAGE_ID: ${{ secrets.BLOTATO_LINKEDIN_PAGE_ID }}
           BLOTATO_YOUTUBE_ACCOUNT_ID: ${{ secrets.BLOTATO_YOUTUBE_ACCOUNT_ID }}
+          BLOTATO_TWITTER_ACCOUNT_ID: ${{ secrets.BLOTATO_TWITTER_ACCOUNT_ID }}
           AIRTABLE_API_KEY: ${{ secrets.AIRTABLE_API_KEY }}
           AIRTABLE_BASE_ID: ${{ secrets.AIRTABLE_BASE_ID }}
           INSTAGRAM_USERNAME: ${{ secrets.INSTAGRAM_USERNAME }}
+          LINKEDIN_PROFILE_URL: ${{ secrets.LINKEDIN_PROFILE_URL }}
+          TWITTER_USERNAME: ${{ secrets.TWITTER_USERNAME }}
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: "587"
           SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}

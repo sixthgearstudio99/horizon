@@ -26,7 +26,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("-v", "--verbose", action="store_true")
     sub = p.add_subparsers(dest="command", required=True)
 
-    d = sub.add_parser("daily", help="Stage 1-2: ingest trends, score them, store in Daily Trends")
+    d = sub.add_parser("daily", help="Stage 1-2: ingest trends, score them, store in Ideas & Trends")
     d.add_argument("--sources", type=_csv, default=list(pipeline.SOURCES),
                    help=f"Comma-separated subset of: {','.join(pipeline.SOURCES)}")
     d.add_argument("--from-raw", metavar="FILE", help="Re-score a saved output/raw-*.json instead of scraping")
@@ -35,21 +35,25 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     d.add_argument("--date", help="Override the run date (YYYY-MM-DD)")
 
     c = sub.add_parser("create-posts", help="Stage 3: write platform copy for Approved trends")
-    c.add_argument("--trend", metavar="RECORD_ID", help="Only this Daily Trends record")
+    c.add_argument("--trend", metavar="RECORD_ID", help="Only this Ideas & Trends record")
     c.add_argument("--formats", type=_csv, help="Subset of formats (default: generation.formats)")
 
-    m = sub.add_parser("generate-media", help="Stage 3: render images/carousels for Draft posts via Kie.ai")
+    b = sub.add_parser("blueprint", help="Stage 3: Notion Production Blueprint (script, shot list, edit guide)")
+    b.add_argument("--trend", metavar="RECORD_ID", help="Only this Ideas & Trends record "
+                   "(default: every Generated idea without a Notion Blueprint URL)")
+
+    m = sub.add_parser("generate-media", help="Stage 4: render images/carousels for Draft posts via Kie.ai")
     m.add_argument("--record", metavar="RECORD_ID", help="Only this Content Queue record")
 
-    pub = sub.add_parser("publish", help="Stage 4: publish Approved posts via Blotato and sync statuses")
+    pub = sub.add_parser("publish", help="Stage 5: publish posts whose ready_to_post is POST_NOW via Blotato, sync statuses")
     pub.add_argument("--record", metavar="RECORD_ID", help="Only this Content Queue record")
 
-    g = sub.add_parser("digest", help="Stage 4: weekly HTML digest from the last 7 days of trends")
+    g = sub.add_parser("digest", help="Stage 5: weekly HTML digest from the last 7 days of trends")
     g.add_argument("--no-email", action="store_true")
     g.add_argument("--days", type=int, default=7)
     g.add_argument("--date", help="Override the report date (YYYY-MM-DD)")
 
-    sub.add_parser("analytics", help="Stage 5: scrape Instagram metrics, update Analytics + scoring profile")
+    sub.add_parser("analytics", help="Stage 6: scrape Instagram/LinkedIn/X metrics, update Analytics + scoring profile")
 
     sub.add_parser("accounts", help="List the social accounts connected to Blotato (to find account IDs)")
 
@@ -71,6 +75,8 @@ def dispatch(args: argparse.Namespace) -> dict:
                                   run_date=date.fromisoformat(args.date) if args.date else None)
     if cmd == "create-posts":
         return pipeline.run_create_posts(settings, trend_record_id=args.trend, formats=args.formats)
+    if cmd == "blueprint":
+        return pipeline.run_blueprints(settings, trend_record_id=args.trend)
     if cmd == "generate-media":
         return pipeline.run_generate_media(settings, content_record_id=args.record)
     if cmd == "publish":

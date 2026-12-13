@@ -138,8 +138,8 @@
   {# ------------------------------------------- our account performance #}
   {% if r.top_topics %}
   <tr><td class="px" style="padding:22px 32px 4px 32px;">
-    <h2 style="margin:0 0 6px 0; font-size:20px;">What's working on our Instagram</h2>
-    <p style="margin:0 0 12px 0; font-size:13px; color:#71717a;">Engagement vs our account average, last {{ r.performance.get("post_count", 0) }} posts. This feeds back into trend scoring.</p>
+    <h2 style="margin:0 0 6px 0; font-size:20px;">What's working on our channels</h2>
+    <p style="margin:0 0 12px 0; font-size:13px; color:#71717a;">Engagement vs our average for each format, last {{ r.performance.get("post_count", 0) }} posts{% if r.performance.get("platforms") %} ({% for name, p in r.performance.platforms.items() %}{{ {"instagram": "Instagram", "linkedin": "LinkedIn", "twitter": "X"}.get(name, name) }}: {{ p.posts }} posts, median {{ p.median_engagement | int }} engagements{{ ", " if not loop.last }}{% endfor %}){% endif %}. This feeds back into idea scoring.</p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:13px;">
       {% for topic, s in r.top_topics %}
       <tr>
@@ -190,7 +190,7 @@
   {# ------------------------------------------------------------ footer #}
   <tr><td class="px" style="padding:18px 32px 26px 32px; font-size:12px; color:#a1a1aa; line-height:1.6; border-top:1px solid #ececea;">
     Generated {{ r.run_date.strftime('%A %d %B %Y') }} by the {{ business.name }} AI content ideas workflow
-    (YouTube, LinkedIn and Instagram via Apify, news via Tavily and Perplexity, scoring and concepts by Claude).
+    (YouTube and LinkedIn via Apify, news via Tavily and Perplexity, team ideas via Airtable, Instagram/LinkedIn/X engagement via Apify, scoring and concepts by Claude).
     Scores are AI estimates; check sources before publishing.<br>
     <a href="{{ business.website }}" style="color:#f97316;">{{ business.website | replace("https://", "") }}</a>
   </td></tr>

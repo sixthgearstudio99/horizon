@@ -235,18 +235,21 @@ manual_ideas_status = "Approved"
 auto_generate_media = true
 max_trends_per_run = 3
 # Default formats per idea. A team idea's "Preferred Formats" overrides this.
-# These three are fully automatic (images only, nothing to film).
-# Also available: instagram_reel and tiktok_video (scripts you film, then drop the video in
-# Airtable; they wait at "Needs Video" until you do), linkedin_post, twitter_thread,
-# youtube_short, youtube_long (add one here and set its BLOTATO_*_ACCOUNT_ID).
+# All five are made automatically: images, slides, and Reels / TikTok videos built from
+# your product photos and AI images (see [video]). Nothing to film.
+# Also available: linkedin_post, twitter_thread, youtube_short, youtube_long
+# (add one here and set its BLOTATO_*_ACCOUNT_ID).
 formats = [
   "instagram_carousel",
   "instagram_single",
+  "instagram_reel",
   "tiktok_slideshow",
+  "tiktok_video",
 ]
 carousel_slides = 6
 slideshow_slides = 5       # TikTok photo slideshow images
-reel_seconds = 30
+reel_seconds = 20         # target length of automatic Reels / TikTok videos
+reel_scenes = 7           # scenes (images) per automatic video
 thread_tweets = 6          # tweets after the opener in an X thread
 long_form_minutes = 8      # target runtime for YouTube long-form outlines
 # Viral hook structures Claude picks from (and records in "Hook Structure").
@@ -299,6 +302,34 @@ brand_style = """
 Minimal, editorial gallery look in the SixthGear palette: warm off-white (#F5F3EF) and near-black (#0E0E0E) with a single racing-red (#E10600) accent. Bold, condensed, uppercase sans-serif headlines with tight spacing. Cars rendered accurately and beautifully, like fine-art automotive prints; or real interiors (home office, lounge, garage) with framed car prints on the wall. Soft natural light, generous negative space. No manufacturer logos or badges, no team liveries, no watermarks, no other brand names."""
 [media.extra_input]
 # Additional model-specific input fields, sent as-is.
+
+[video]
+# Reels, TikTok videos and Shorts are built automatically (ffmpeg, free): each scene is a
+# product photo or an AI image with a slow push-in, on-screen text in the brand font and a
+# crossfade, set to a track from the music folder. The MP4 is uploaded to Blotato, which hosts it.
+# enabled = false: they wait at "Needs Video" for you to film them instead.
+enabled = true
+auto_formats = ["instagram_reel", "tiktok_video", "youtube_short"]
+# Royalty-free tracks you have the right to use (mp3/m4a/wav). One is picked per video.
+# Empty folder = silent video (add a sound in the app, or post TikToks as drafts).
+music_dir = "music"
+music_volume = 0.8
+font = "assets/fonts/ArchivoBlack-Regular.ttf"   # Archivo Black (SIL Open Font License)
+font_size = 74
+chars_per_line = 16
+text_top = 0.10                 # on-screen text position (fraction of the height)
+text_colour = "0xF5F3EF"        # brand off-white
+text_box_colour = "0x0E0E0E@0.82"
+accent_colour = "0xE10600"      # racing-red underline
+accent_bar = true
+width = 1080
+height = 1920
+fps = 30
+zoom = 0.08                     # slow push-in per scene
+transition_seconds = 0.4
+crf = 23
+max_bitrate = "3M"
+max_mb = 14                     # Blotato's direct upload limit is 15 MB
 
 # ---------------------------------------------------------------------------
 # Stage 3b: Notion Production Blueprints

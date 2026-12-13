@@ -167,8 +167,12 @@ class FakeClaude:
                     "image_product_handle": handles[0] if handles and f == "instagram_single" else "",
                     "image_prompt": "A 993 on a wet B-road at dusk" if f in ("instagram_single", "linkedin_post") else "",
                     "video_script": {"title": "Three-person shoot", "duration_seconds": 30,
-                                     "scenes": [{"timestamp": "0-3s", "visual": "Wide", "voiceover": "VO",
-                                                 "on_screen_text": "3 people"}],
+                                     "scenes": [{"timestamp": f"{i * 3}-{i * 3 + 3}s", "seconds": 3,
+                                                 "visual": "Wide", "voiceover": "",
+                                                 "on_screen_text": f"Scene {i} text",
+                                                 "product_handle": handles[0] if handles and i in (0, 3) else "",
+                                                 "image_prompt": "" if handles and i in (0, 3) else "a 993 at dawn"}
+                                                for i in range(4)],
                                      "video_prompt": "b-roll", "shot_list": ["Wide"]}
                     if f in ("instagram_reel", "tiktok_video", "youtube_short", "youtube_long") else
                     {"title": "", "duration_seconds": 0, "scenes": [], "video_prompt": "", "shot_list": []},

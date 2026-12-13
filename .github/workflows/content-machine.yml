@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       command:
-        description: "e.g. daily | daily --ingest-only | create-posts | blueprint | generate-media | publish | digest | analytics | accounts"
+        description: "e.g. daily | daily --ingest-only | create-posts | generate-media | publish | digest | analytics | accounts | products"
         required: true
         default: daily
 
@@ -62,6 +62,9 @@ jobs:
             *)                     cmds="$MANUAL" ;;
           esac
           echo "cmds=$cmds" >> "$GITHUB_OUTPUT"
+      - name: Install ffmpeg (builds the Reels and TikTok videos)
+        if: contains(steps.pick.outputs.cmds, 'generate-media')
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg)
       - name: Run
         env:
           CMDS: ${{ steps.pick.outputs.cmds }}

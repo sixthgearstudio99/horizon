@@ -48,6 +48,7 @@ def settings(tmp_path, monkeypatch):
     s.raw["storage"]["sqlite_path"] = str(tmp_path / "db.sqlite3")
     s.raw["feedback"]["profile_path"] = str(tmp_path / "profile.json")
     s.raw["products"]["enabled"] = False  # tests that need a catalogue use the `catalogue` fixture
+    s.raw["video"]["enabled"] = False     # the automatic-video test turns it on
     return s
 
 
@@ -267,7 +268,7 @@ def test_create_posts_and_media(settings):
     assert tags[:3] == ["#SixthGearStudios", "#ArtForTheDriven", "#AutomotiveArt"]
     assert "#aircooled" in tags and "#carart" in tags and len([t for t in tags if t.lower() == "#automotiveart"]) == 1
     assert "Featured Products" not in carousel  # no catalogue in this test
-    assert "[0-3s] VISUAL: Wide" in queue["instagram_reel"]["fields"]["Video Script"]
+    assert "[0-3s] VISUAL: Wide  [AI image: a 993 at dawn]" in queue["instagram_reel"]["fields"]["Video Script"]
     assert carousel["Hook Structure"] == "Contrarian take"
     assert queue["twitter_thread"]["fields"]["Thread"].count("---") == 2
     assert queue["youtube_long"]["fields"]["YouTube Title"]
@@ -842,3 +843,73 @@ def test_prompts_are_brand_driven(settings):
     settings.raw["business"].pop("customer_persona")
     settings.raw["business"]["client_persona"] = "Sarah"
     assert "Target customer persona: Sarah" in prompts.brand_brief(settings)
+
+
+# ====================================================== automatic videos
+def test_reels_are_built_automatically(settings, catalogue, tmp_path, monkeypatch):
+    """Real ffmpeg: product photo + AI scenes -> MP4 -> uploaded to Blotato -> Ready for Review."""
+    pytest.importorskip("shutil").which("ffmpeg") or pytest.skip("ffmpeg not installed")
+    import subprocess
+    from content_ideas import video
+    settings.raw["video"]["enabled"] = True
+    imgs = {}
+    for name, size in (("product", "600x900"), ("ai", "540x960")):
+        imgs[name] = tmp_path / f"{name}.png"
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", f"testsrc2=s={size}",
+                        "-frames:v", "1", str(imgs[name])], check=True)
+    music = tmp_path / "music"
+    music.mkdir()
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "sine=f=330:d=4",
+                    str(music / "track.mp3")], check=True)
+    settings.raw["video"]["music_dir"] = str(music)
+    # product photos and Kie results are served from local files
+    def download(url, dest):
+        dest.write_bytes(imgs["product" if "shopify" in url else "ai"].read_bytes())
+        return dest
+    monkeypatch.setattr(video, "download", download)
+
+    at = FakeAirtable()
+    trend_id = at.create(TRENDS, [{"Title": "Every generation of the 911", "Status": "Approved", "Score": 9,
+                                   "Key Summary": "Porsche 911 lineage", "Content Angle": "Lineage reveal"}])[0]["id"]
+    fc = FakeClaude()
+    generation.create_posts(settings, fc, at=at, trend_record_id=trend_id, formats=["instagram_reel", "tiktok_video"])
+    assert "BUILDS these videos automatically" in fc.calls[-1][2]
+    reel = next(r for r in at.list(QUEUE) if r["fields"]["Format"] == "instagram_reel")
+    scenes = json.loads(reel["fields"]["Video Scenes"])
+    assert scenes[0]["product_image_url"] == "https://cdn.shopify.com/911-flat.jpg"
+
+    uploads = []
+
+    class Bl(FakeBlotato):
+        def upload_media(self, url):
+            uploads.append(url)
+            return f"https://database.blotato.com/v{len(uploads)}.mp4"
+
+    kie = FakeKie()
+    out = generation.generate_media(settings, at=at, kie=kie, blotato=Bl())
+    assert out["videos"] == 2 and not out["failed"], at.list(QUEUE)
+    assert all(u.startswith("data:video/mp4;base64,") for u in uploads)
+    import base64
+    mp4 = tmp_path / "check.mp4"
+    mp4.write_bytes(base64.b64decode(uploads[0].split(",", 1)[1]))
+    probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height",
+                            "-of", "csv=p=0", str(mp4)], capture_output=True, text=True).stdout
+    assert "video,1080,1920" in probe and "audio" in probe
+    after = at.get(QUEUE, reel["id"])["fields"]
+    assert after["Status"] == "Ready for Review" and after["Video URL"] == "https://database.blotato.com/v1.mp4"
+    assert after["AI Images"] == 2 and after["Media"] == [{"url": after["Video URL"]}]
+    assert sum(len(jobs) for jobs, _ in kie.calls) == 4  # product scenes never go to Kie
+
+    # publishing reuses the Blotato-hosted video instead of uploading it again
+    blot = Bl()
+    approve(at, reel["id"])
+    publishing.publish(settings, content_record_id=reel["id"], at=at, blotato=blot)
+    assert blot.posts[0]["post"]["content"]["mediaUrls"] == ["https://database.blotato.com/v1.mp4"]
+    assert len(uploads) == 2
+
+
+def test_scene_timing():
+    from content_ideas import video
+    assert video.scene_seconds([{"seconds": 3}] * 4, 12) == [3.0] * 4
+    assert sum(video.scene_seconds([{"seconds": 10}] * 6, 20)) == pytest.approx(20, abs=0.1)
+    assert video.wrap("every 911 generation, in order", 16) == ["EVERY 911", "GENERATION, IN", "ORDER"]

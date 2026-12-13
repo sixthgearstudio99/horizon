@@ -250,7 +250,8 @@ def publish(settings: Settings, *, content_record_id: str | None = None, at: Air
         # Claim the record first so an overlapping run cannot publish it twice.
         at.update(queue_t, rid, {"Status": PUBLISHING})
         try:
-            hosted = [blotato.upload_media(u) for u in media_sources(fields)]
+            # Videos the machine built are already hosted by Blotato; everything else is uploaded now.
+            hosted = [u if "blotato.com/" in u else blotato.upload_media(u) for u in media_sources(fields)]
             body = build_body(fields, hosted, settings)
             sid = blotato.create_post(body)
             at.update(queue_t, rid, {"Status": SCHEDULED, "Blotato Submission ID": sid, "Error": ""})

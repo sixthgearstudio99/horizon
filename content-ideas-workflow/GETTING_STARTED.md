@@ -4,9 +4,12 @@ This guide gets the content machine running for SixthGear Studios on **Instagram
 automatically through Blotato, with every other cost kept as low as possible.
 
 What it does: it watches what car content is taking off (YouTube, Instagram car hashtags, car news),
-picks the ideas that suit your prints, writes Instagram carousels, single-image posts and TikTok photo
-slideshows in your brand voice, uses **real photos of your prints from your Shopify store** where they
-fit (AI images for the rest), names the print each post features, and posts them when you approve.
+picks the ideas that suit your prints, and **makes the posts for you**: Instagram carousels,
+single-image posts, Reels, TikTok photo slideshows and TikTok videos, in your brand voice. It uses
+**real photos of your prints from your Shopify store** where they fit (AI images for the rest), builds
+the Reels and TikTok videos itself (each scene a photo with slow movement, your on-screen text in your
+brand font, smooth fades, and music), names the print each post features, and posts them when you
+approve. Nothing to film.
 Your brand, offers and style are already filled in from sixthgearstudios.co.uk (see Step 5). You don't need to install
 anything: it all runs on GitHub's servers, and you do everything in your web browser.
 
@@ -20,7 +23,8 @@ Allow about an hour for the first setup.
 |---|---|
 | Blotato (posts to Instagram and TikTok) | Paid plan, roughly £20–£30 a month |
 | Claude (the AI writer) | Pay as you go, roughly £5–£15 a month. You top up credit in advance. |
-| Kie.ai (images) | About 2p per image, roughly £2–£5 a month |
+| Kie.ai (AI images, including video scenes) | About 2p per image, roughly £5–£10 a month with Reels and TikTok videos on |
+| Building the videos | Free (done on GitHub's servers) |
 | Apify, Tavily, Airtable, GitHub, Notion, Gmail | Free plans (Apify's free $5 a month covers the YouTube and Instagram trend searches as set up) |
 | Your Shopify product photos | Free (read from your store's public product feed; no key needed) |
 
@@ -131,8 +135,8 @@ If it says no products were read, tell me what the error says.
 1. **Ideas:** Actions → Run workflow → `daily`. After a few minutes, open the **Ideas & Trends**
    table: it should have scored ideas, best first. (Costs a few pence.)
 2. **Posts:** pick an idea you like and set its **Status** to **Approved**. Run `create-posts`, then
-   `generate-media`. Open **Content Queue**: you'll see a carousel, a single image and a TikTok photo
-   slideshow for that idea. **Featured Products** and **Product URLs** show which print each post is
+   `generate-media`. Open **Content Queue**: you'll see a carousel, a single image, a Reel, a TikTok
+   photo slideshow and a TikTok video for that idea. Open a Reel's **Media** to watch the video. **Featured Products** and **Product URLs** show which print each post is
    selling; slides that use a real product photo show it in **Media**.
 3. **One test post:** choose the **single image** post. Read the caption, edit anything you like,
    set **Status** to **Approved** and **Post Date** to now. Run `publish`. Check Instagram.
@@ -157,15 +161,16 @@ What you do, a few times a week, in Airtable:
 
 1. **Ideas & Trends:** set Status to **Approved** on ideas you like (or **Rejected**).
 2. **Content Queue:** read the drafted posts and edit them if you want.
-   * **Carousels, single images and TikTok slideshows** are ready once they show **Ready for Review**.
+   * **Everything (carousels, single images, Reels, TikTok slideshows and videos)** is ready once it shows
+     **Ready for Review**.
      Set Status to **Approved** and pick a **Post Date**. It goes out at the next posting time after
      that date. Captions say "link in bio", so point your Instagram and TikTok bio link at your store
      (or at the print in **Product URLs** if you're pushing one print that week).
-   * **Videos are optional.** If you'd like Reels or TikTok videos too (for example unboxing a print or
-     hanging it on a wall), choose them in an idea's **Preferred Formats**, or add `instagram_reel` /
-     `tiktok_video` to `formats` in `config.toml`. They arrive as **Needs Video** with a script to film;
-     drag the finished video into the **Media** column (or paste a public link into **Video URL**), then
-     set **Approved** and a **Post Date**. You can use the same video for both.
+   * **Want to use your own footage instead** (for example unboxing a print or hanging it on a wall)?
+     Paste a public link to your video into that post's **Video URL** before approving it: your video
+     is posted instead of the automatic one. To switch automatic videos off completely, set
+     `enabled = false` under `[video]` in `config.toml`; Reels and TikToks then wait at **Needs Video**
+     with a script for you to film.
 
 Nothing is ever posted unless you've set it to Approved and given it a date.
 
@@ -182,6 +187,11 @@ Nothing is ever posted unless you've set it to Approved and given it a date.
   first; click **Enable workflow** in the Actions tab to restart. (This doesn't apply to private projects.)
 * **Airtable's free plan** limits how often programs can use it each month. The timetable above is set
   to stay within it. If Airtable ever reports a limit, reduce the posting slots or upgrade.
+* **Music for the videos.** Put a few royalty-free tracks you're allowed to use (for example from the
+  YouTube Audio Library or Pixabay Music) in the `content-ideas-workflow/music` folder on GitHub
+  (**Add file → Upload files**). Each video gets one. With no tracks, videos are silent. Don't use chart
+  songs: Instagram and TikTok mute or remove posts with music the account isn't licensed for.
+  Instagram's and TikTok's own in-app music libraries can't be added by an automatic post.
 * **Product photos.** Slides and single images that feature a print use your store's own photos, as
   they are (no text is added to them; the caption does the talking). Instagram shows every image in a
   carousel at the shape of the first one, so square or 4:5 product photos look best.

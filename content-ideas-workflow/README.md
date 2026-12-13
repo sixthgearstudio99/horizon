@@ -4,7 +4,8 @@ An automated content pipeline for SixthGear Studios, a UK automotive art print b
 its Shopify store (sixthgearstudios.co.uk). It collects car-culture ideas from trend scrapers and from
 the team's own Airtable form, and scores them against the target customer persona and the brand
 brief in `config.toml` (taken from the website: voice, offers, brand rules, colours). It writes copy
-for every channel, features and links the store's real prints (read from the public Shopify product
+for every channel, builds Reels and TikTok videos automatically (`video.py`, ffmpeg), features and
+links the store's real prints (read from the public Shopify product
 feed), uses their product photos in carousels and single images, renders the remaining images with
 AI in the brand palette, and can build a Notion production blueprint for each idea. Posts go out when an Airtable formula says `POST_NOW`. Finally, it measures real
 engagement on Instagram, LinkedIn and X, and feeds the results back into scoring.
@@ -58,6 +59,8 @@ Make or Zapier.
 | `content_ideas/blueprint.py` | Stage 3: Notion Production Blueprints |
 | `content_ideas/media.py` | Stage 4: Kie.ai image and carousel tasks |
 | `content_ideas/products.py` | The Shopify catalogue (public products feed, cached) that posts feature |
+| `content_ideas/video.py` | Builds Reels / TikTok videos / Shorts from scene stills with ffmpeg, uploads them to Blotato |
+| `assets/fonts/`, `music/` | Archivo Black (OFL) for on-screen text; your royalty-free tracks for the videos |
 | `content_ideas/publishing.py` | Stage 5: formula-driven Blotato publishing and status sync |
 | `content_ideas/synthesis.py`, `report.py`, `templates/` | Stage 5: weekly digest (HTML and text email) |
 | `content_ideas/analytics.py` | Stage 6: Instagram, LinkedIn and X metrics → Analytics → performance profile |
@@ -155,6 +158,7 @@ next `daily` run. For instant scoring, add the automation in §4.
 | Platform, Topic | Single select | |
 | Hook, Hook Structure, Caption, Hashtags, Call To Action, Angle | Long text | edit freely before approving |
 | Thread | Long text | X thread tweets after the opener (the Caption), separated by a line containing `---` |
+| Video Scenes | Long text | JSON: one entry per scene (seconds, on-screen text, product photo or AI image prompt) that the automatic video is built from |
 | Slides, Image Prompt, Image Prompts Used, Video Script, Video Prompt | Long text | Video Script = scene-by-scene script / YouTube outline |
 | YouTube Title | Single line text | |
 | Featured Products, Product URLs | Long text | the store's prints this post features, one per line (title / product page) |
@@ -299,7 +303,15 @@ Each blueprint page contains:
   Kie's temporary URLs. AI images follow `[media] brand_style`: the site's off-white, near-black and
   racing-red palette, bold condensed uppercase headlines, no manufacturer logos or badges.
 * Images and slides done → `Ready for Review`. X threads have no media, so they go straight there.
-* Reels, Shorts and long-form → `Needs Video`. The record holds the full script and an AI video
+* **Reels, TikTok videos and Shorts are built automatically** (`[video]`, on by default). Claude
+  writes ~7 scenes (2–5 s each); each is one image (a product photo, shown whole on a blurred
+  background, or a 9:16 AI image from Kie.ai) with a slow push-in, its on-screen text in Archivo Black
+  on a dark box with a racing-red underline, and a 0.4 s crossfade, over a track from `music/`
+  (silent if empty). ffmpeg renders a 1080×1920 H.264 MP4 (kept under 14 MB), which is uploaded to
+  Blotato as a base64 data URI (`POST /v2/media`, 15 MB limit, as in Blotato's official n8n node);
+  the hosted URL goes into **Video URL** and **Media**, and the post goes to `Ready for Review`.
+  Publishing reuses that URL. The GitHub workflow installs ffmpeg when it runs `generate-media`.
+* Long-form YouTube (and every video when `[video] enabled = false`) → `Needs Video`. The record holds the full script and an AI video
   prompt. Shoot or generate the video, paste its URL into **Video URL**, then approve it.
 * If any image fails, the record is set to `Failed` and the reason is written to Error.
 
@@ -522,7 +534,10 @@ and the Apify actors' input and output formats weren't verified. Check these on 
 8. **Shopify product feed.** Written to Shopify's public `/products.json` format, but the store
    couldn't be reached from the build environment. Run `products` once: it lists every print it
    read. If it reads nothing, set `[products] feed_url`.
-9. **Instagram hashtag trends** use the same actor as analytics, on hashtag pages. Run
+9. **Automatic videos.** Rendering is tested end to end with ffmpeg here; Blotato's data-URI upload
+   comes from its official n8n node but hasn't been called with a real key. Approve one Reel first and
+   check it on Instagram.
+10. **Instagram hashtag trends** use the same actor as analytics, on hashtag pages. Run
    `daily --sources instagram --ingest-only` and check `output/raw-*.json`.
 
 ## 8. Rough monthly running cost (shipped Instagram + TikTok budget settings)

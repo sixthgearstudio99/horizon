@@ -157,8 +157,8 @@ class FakeClaude:
                 } for n, f in enumerate(fmt, 1)],
             }
         if "angle" in props:  # copy package
-            post_props = props["posts"]["items"]["properties"]
-            formats = post_props["format"]["enum"]
+            formats = props["posts"]["required"]
+            post_props = props["posts"]["properties"][formats[0]]["properties"]
             handles = [h for h in post_props["product_handles"]["items"]["enum"] if h]
             self.catalogue_handles = handles
             posts = []
@@ -187,7 +187,7 @@ class FakeClaude:
                     if f in ("instagram_reel", "tiktok_video", "youtube_short", "youtube_long") else
                     {"title": "", "duration_seconds": 0, "scenes": [], "video_prompt": "", "shot_list": []},
                 })
-            return {"topic": TOPIC, "angle": "Lean crews", "posts": posts}
+            return {"topic": TOPIC, "angle": "Lean crews", "posts": {p["format"]: p for p in posts}}
         if "posts" in props:  # analytics topic classification
             refs = [p["ref"] for p in json.loads(prompt.split("<posts>")[1].split("</posts>")[0])]
             return {"posts": [{"ref": r, "topic": "car_culture_and_scene"} for r in refs]}

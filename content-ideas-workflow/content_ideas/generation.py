@@ -66,12 +66,13 @@ def package_schema(settings: Settings, formats: list[str], handles: list[str] | 
              "required": ["headline", "body", "product_handle", "image_prompt"],
              "properties": {"headline": _S, "body": _S, "product_handle": _handle_enum(handles, True),
                             "image_prompt": _S}}
-    post = {
+    def post(fmt: str) -> dict[str, Any]:
+        return {
         "type": "object", "additionalProperties": False,
         "required": ["format", "hook_structure", "hook", "caption", "thread", "hashtags", "call_to_action",
                      "product_handles", "slides", "image_product_handle", "image_prompt", "video_script"],
         "properties": {
-            "format": {"type": "string", "enum": formats},
+            "format": {"type": "string", "enum": [fmt]},
             "hook_structure": _S,
             "hook": _S,
             "thread": {"type": "array", "items": _S},
@@ -90,12 +91,14 @@ def package_schema(settings: Settings, formats: list[str], handles: list[str] | 
                                "shot_list": {"type": "array", "items": _S}},
             },
         },
-    }
+        }
+    # One required key per format, so Claude has to write every post (an array let it stop at one).
     return {
         "type": "object", "additionalProperties": False,
         "required": ["topic", "angle", "posts"],
         "properties": {"topic": {"type": "string", "enum": topics(settings)}, "angle": _S,
-                       "posts": {"type": "array", "items": post}},
+                       "posts": {"type": "object", "additionalProperties": False, "required": list(formats),
+                                 "properties": {f: post(f) for f in formats}}},
     }
 
 
@@ -236,7 +239,10 @@ def generate_package(trend: dict[str, Any], settings: Settings, claude: Claude, 
         schema=package_schema(settings, formats, [p.handle for p in catalogue or []]),
         effort=settings.section("claude").get("copy_effort", "medium"),
     )
-    got = [p["format"] for p in data.get("posts", [])]
+    posts = data.get("posts") or []
+    if isinstance(posts, dict):
+        data["posts"] = posts = [{**post, "format": fmt} for fmt, post in posts.items()]
+    got = [p["format"] for p in posts]
     missing = set(formats) - set(got)
     if missing:
         log.warning("Copy package is missing formats: %s", ", ".join(sorted(missing)))

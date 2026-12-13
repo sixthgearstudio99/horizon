@@ -1,0 +1,41 @@
+{{ business.name | upper }} · WEEKLY CONTENT IDEAS · {{ r.week_label }}
+
+{{ r.synthesis.week_headline }}
+
+{{ r.synthesis.executive_summary }}
+
+Scraped {{ r.stats.get("ingested", 0) }} · passed filters {{ r.stats.get("passed_thresholds", 0) }} · scored {{ r.stats.get("scored", 0) }} · relevant {{ r.stats.get("relevant", 0) }}
+{% for w in r.warnings %}! {{ w }}
+{% endfor %}
+== 1. TRENDING ON YOUTUBE ==
+{% for b in r.synthesis.youtube_insights %}- {{ b }}
+{% endfor %}
+{% for v in r.youtube %}* {{ v.title }} ({{ v.author }}, {{ v.views | compact }} views) virality {{ v.virality_score }}/10
+  {{ v.key_summary }}
+  {{ v.url }}
+{% endfor %}
+== LINKEDIN INSIGHTS ==
+{% for b in r.synthesis.linkedin_insights %}- {{ b }}
+{% endfor %}
+{% for p in r.linkedin %}* {{ p.author }}: {{ p.title }} ({{ p.engagement }} engagements) virality {{ p.virality_score }}/10
+  {{ p.key_summary }}
+  {{ p.url }}
+{% endfor %}
+{% if r.web %}== INDUSTRY NEWS ==
+{% for w in r.web %}* {{ w.title }} ({{ w.author }})
+  {{ w.key_summary }}
+  {{ w.url }}
+{% endfor %}{% endif %}
+== 2. FIVE READY-TO-PRODUCE CONCEPTS ==
+{% for c in r.synthesis.concepts %}
+{{ loop.index }}. [{{ c.format_label }} · {{ c.effort }} effort] {{ c.working_title }}
+   Platforms: {{ c.platforms | join(", ") }}
+   Hook: "{{ c.hook }}"
+   {{ c.concept }}
+{% for step in c.outline %}   - {{ step }}
+{% endfor %}   Why now: {{ c.why_now }}
+   Production: {{ c.production_notes }}
+   CTA: {{ c.call_to_action }}
+{% endfor %}
+--
+{{ business.website }}

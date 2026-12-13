@@ -1,0 +1,50 @@
+# Copy to .github/workflows/content-ideas-weekly.yml to run the workflow on
+# GitHub's servers every Monday. Add the secrets under
+# Settings -> Secrets and variables -> Actions first.
+name: Weekly content ideas
+
+on:
+  schedule:
+    - cron: "12 7 * * 1"   # Mondays 07:12 UTC
+  workflow_dispatch: {}
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: content-ideas-workflow
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: content-ideas-workflow/requirements.txt
+      - run: pip install -r requirements.txt
+      # SQLite history (used to skip already-reported items) is kept between runs.
+      - uses: actions/cache@v4
+        with:
+          path: content-ideas-workflow/data
+          key: content-ideas-db-${{ github.run_id }}
+          restore-keys: content-ideas-db-
+      - run: python -m content_ideas
+        env:
+          APIFY_API_TOKEN: ${{ secrets.APIFY_API_TOKEN }}
+          PERPLEXITY_API_KEY: ${{ secrets.PERPLEXITY_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          AIRTABLE_API_KEY: ${{ secrets.AIRTABLE_API_KEY }}
+          AIRTABLE_BASE_ID: ${{ secrets.AIRTABLE_BASE_ID }}
+          AIRTABLE_TABLE_NAME: Content Ideas
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: "587"
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          REPORT_FROM: ${{ secrets.REPORT_FROM }}
+          REPORT_TO: ${{ secrets.REPORT_TO }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: content-ideas-report
+          path: content-ideas-workflow/output/

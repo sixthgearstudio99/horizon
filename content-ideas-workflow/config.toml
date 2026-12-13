@@ -1,0 +1,128 @@
+# ---------------------------------------------------------------------------
+# Sixth Gear Studios - AI Content Ideas Workflow: target & niche configuration
+# Edit this file to change what gets scraped, how it is scored and what
+# Claude is told about the business. Secrets live in .env, not here.
+# ---------------------------------------------------------------------------
+
+[business]
+name = "Sixth Gear Studios"
+website = "https://sixthgearstudios.co.uk"
+location = "United Kingdom"
+description = """
+Sixth Gear Studios is a UK creative studio producing commercial video, studio \
+production, video editing and media production for brands and businesses. It \
+uses modern AI video tools inside a professional creative workflow to deliver \
+high-quality video marketing faster.\
+"""
+niche = [
+  "Commercial video production",
+  "Studio production",
+  "Video editing",
+  "Media production",
+  "AI video tools",
+  "Creative studio workflows",
+  "Video marketing",
+]
+audience = """
+Marketing managers, founders and agencies at UK SMEs and mid-market brands \
+who commission video; plus creators and fellow filmmakers who follow the studio \
+for behind-the-scenes and workflow content.\
+"""
+tone = "Confident, practical, behind-the-scenes, no fluff. British English."
+platforms = [
+  "LinkedIn",
+  "YouTube Shorts",
+  "YouTube long-form",
+  "TikTok / Instagram Reels",
+  "Email newsletter",
+]
+
+[claude]
+# Override with CLAUDE_MODEL in .env if needed.
+model = "claude-opus-5-5"
+# Effort per stage: low | medium | high | xhigh | max
+scoring_effort = "low"
+synthesis_effort = "high"
+# Items sent to Claude per scoring request.
+scoring_batch_size = 25
+
+[thresholds]
+# Step B hard filters, applied before any LLM call.
+youtube_min_views = 2000
+linkedin_min_engagement = 50       # likes + comments + reposts
+# Items Claude rates below this relevance (1-10) are dropped.
+min_relevance = 5
+# Skip items already stored in a previous run (saves tokens, avoids repeats).
+skip_previously_seen = true
+
+[report]
+top_youtube = 8
+top_linkedin = 6
+top_web = 6
+# How many of the best scored items Claude sees when writing concepts.
+synthesis_context_items = 30
+output_dir = "output"
+
+[storage]
+sqlite_path = "data/content_ideas.sqlite3"
+# "attachment" (Airtable Attachment field) or "url" (URL / text field)
+airtable_thumbnail_field_type = "attachment"
+
+# ---------------------------------------------------------------------------
+# Step A sources
+# ---------------------------------------------------------------------------
+
+[youtube]
+enabled = true
+# Apify actor: https://apify.com/streamers/youtube-scraper
+actor_id = "streamers/youtube-scraper"
+keywords = [
+  "video production tips",
+  "commercial filmmaking",
+  "AI video editing",
+  "behind the scenes studio",
+  "brand video production",
+  "video marketing strategy",
+]
+max_results_per_keyword = 15
+max_shorts_per_keyword = 10
+# Extra actor input, merged over the defaults the script builds. Use it to
+# match the actor's current input schema without touching code.
+[youtube.actor_input]
+sortingOrder = "views"
+dateFilter = "month"
+
+[linkedin]
+enabled = true
+# Hashtag / keyword search actor: https://apify.com/harvestapi/linkedin-post-search
+search_actor_id = "harvestapi/linkedin-post-search"
+hashtags = ["#VideoProduction", "#Filmmaking", "#CreativeAgency", "#AIVideo", "#VideoMarketing"]
+max_posts_per_hashtag = 25
+# Profile posts actor: https://apify.com/harvestapi/linkedin-profile-posts
+profile_actor_id = "harvestapi/linkedin-profile-posts"
+# Industry voices / competitors to monitor (full profile or company URLs).
+profiles = [
+  # "https://www.linkedin.com/company/example-production-company/",
+  # "https://www.linkedin.com/in/example-creative-director/",
+]
+max_posts_per_profile = 10
+
+[linkedin.search_actor_input]
+sortBy = "relevance"
+postedLimit = "week"
+
+[linkedin.profile_actor_input]
+postedLimit = "week"
+
+[web]
+enabled = true
+# Override with PERPLEXITY_MODEL in .env if needed.
+model = "sonar-pro"
+recency = "week"   # hour | day | week | month
+max_trends = 10
+topics = [
+  "commercial video production and advertising industry news",
+  "AI video generation and AI editing tools for professional studios",
+  "video marketing trends for brands on LinkedIn, YouTube and TikTok",
+  "UK creative and production industry news",
+]

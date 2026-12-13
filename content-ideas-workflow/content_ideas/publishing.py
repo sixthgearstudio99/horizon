@@ -19,8 +19,9 @@ Blotato (https://backend.blotato.com, header `blotato-api-key`):
   GET  /v2/posts/{postSubmissionId}             -> {"status": "in-progress|published|failed",
                                                     "publicUrl"?, "errorMessage"?}
 Instagram picks single image vs carousel from the number of mediaUrls; Reels set target.mediaType "reel".
-TikTok videos: target {targetType: "tiktok", privacyLevel, disabledComments/Duet/Stitch, isBrandedContent,
-isYourBrand, isAiGenerated, autoAddMusic, isDraft}.
+TikTok: target {targetType: "tiktok", privacyLevel, disabledComments/Duet/Stitch, isBrandedContent,
+isYourBrand, isAiGenerated, autoAddMusic, isDraft}; several images = a photo slideshow, which also takes
+a title (TikTok shows up to 90 characters).
 X threads: the first tweet is content.text, the rest go in content.additionalPosts [{text, mediaUrls}].
 """
 
@@ -193,10 +194,13 @@ def build_body(fields: dict[str, Any], media_urls: list[str], settings: Settings
             "disabledStitch": False,
             "isBrandedContent": False,
             "isYourBrand": bool(cfg.get("tiktok_is_your_brand", True)),
-            "isAiGenerated": bool(cfg.get("tiktok_ai_generated", False)),
-            "autoAddMusic": False,
+            # Labelled AI-generated when the setting says so or any image in the post was AI-rendered.
+            "isAiGenerated": bool(cfg.get("tiktok_ai_generated", False)) or int(fields.get("AI Images") or 0) > 0,
+            "autoAddMusic": fmt == "tiktok_slideshow" and bool(cfg.get("tiktok_slideshow_auto_music", True)),
             "isDraft": bool(cfg.get("tiktok_post_as_draft", False)),
         })
+        if fmt == "tiktok_slideshow":
+            target["title"] = (fields.get("Hook") or "")[:90]
     if platform == "youtube":
         target.update({
             "title": (fields.get("YouTube Title") or fields.get("Hook") or "")[:100],

@@ -12,6 +12,7 @@ import requests
 
 from ..config import Settings
 from ..models import ContentItem, stable_id
+from ..prompts import a_kind
 from ._util import dedupe, to_datetime
 
 log = logging.getLogger(__name__)
@@ -51,12 +52,12 @@ def build_payload(settings: Settings) -> dict[str, Any]:
         f"Today is {date.today().isoformat()}. Find the {cfg.get('max_trends', 10)} most significant, "
         f"genuinely trending news stories, launches and discussions from the past {cfg.get('recency', 'week')} "
         f"across these topics:\n{topics}\n\n"
-        f"The reader is {biz.get('name')}, a {biz.get('location', 'UK')} studio focused on: "
-        f"{', '.join(biz.get('niche', []))}. Prefer concrete, verifiable items (tool releases, platform "
-        "algorithm changes, campaign case studies, industry data) over evergreen advice. "
+        f"The reader is {biz.get('name')}, {a_kind(settings)} ({biz.get('location', 'UK')}), focused on: "
+        f"{', '.join(biz.get('niche', []))}. Prefer concrete, verifiable items (reveals, launches, "
+        "anniversaries, records, events, viral moments) over evergreen advice. "
         "For each item give the original source URL, the publication name, the publication date "
         "(YYYY-MM-DD), a short category label, a 2-3 sentence summary and one sentence on why it matters "
-        "to a commercial video studio. Return JSON only."
+        f"to {biz.get('name')}'s audience. Return JSON only."
     )
     return {
         "model": settings.perplexity_model,

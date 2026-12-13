@@ -1,4 +1,4 @@
-# Sixth Gear Studios content machine: runs every stage on GitHub's servers.
+# SixthGear Studios content machine: runs every stage on GitHub's servers.
 # Keys live in Settings -> Secrets and variables -> Actions (never in files: this repo is public).
 # Times are UTC (UK winter time; an hour earlier in UK summer time). GitHub can start
 # scheduled runs a few minutes late.

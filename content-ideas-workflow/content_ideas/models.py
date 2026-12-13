@@ -8,7 +8,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, computed_field
 
-Platform = Literal["YouTube", "YouTube Shorts", "LinkedIn", "Web", "Manual"]
+Platform = Literal["YouTube", "YouTube Shorts", "Instagram", "LinkedIn", "Web", "Manual"]
 
 
 def stable_id(url: str) -> str:
@@ -106,23 +106,8 @@ class ContentItem(BaseModel):
         return data
 
 
-ConceptFormat = Literal[
-    "short_form_hook",
-    "linkedin_thought_leadership",
-    "youtube_tutorial",
-    "newsletter_highlight",
-]
-
-FORMAT_LABELS: dict[str, str] = {
-    "short_form_hook": "Short-form hook",
-    "linkedin_thought_leadership": "LinkedIn thought leadership",
-    "youtube_tutorial": "YouTube tutorial",
-    "newsletter_highlight": "Newsletter highlight",
-}
-
-
 class ContentConcept(BaseModel):
-    format: ConceptFormat
+    format: str  # one of config [report] concept_formats
     working_title: str
     platforms: list[str]
     hook: str
@@ -136,12 +121,12 @@ class ContentConcept(BaseModel):
 
     @property
     def format_label(self) -> str:
-        return FORMAT_LABELS.get(self.format, self.format)
+        return self.format
 
 
 class WeeklySynthesis(BaseModel):
     week_headline: str
     executive_summary: str
     youtube_insights: list[str]
-    linkedin_insights: list[str]
+    social_insights: list[str]
     concepts: list[ContentConcept]

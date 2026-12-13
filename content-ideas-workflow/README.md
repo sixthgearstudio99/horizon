@@ -1,17 +1,21 @@
-# Sixth Gear Studios: AI Content Machine
+# SixthGear Studios: AI Content Machine
 
-An automated pipeline for Sixth Gear Studios. It collects ideas from trend scrapers and from the
-team's own Airtable form, and scores them against the target client persona. It writes copy for
-every channel, builds a full Notion production blueprint for each idea, and renders images and
-carousels. Posts go out when an Airtable formula says `POST_NOW`. Finally, it measures real
+An automated content pipeline for SixthGear Studios, a UK automotive art print brand selling through
+its Shopify store (sixthgearstudios.co.uk). It collects car-culture ideas from trend scrapers and from
+the team's own Airtable form, and scores them against the target customer persona and the brand
+brief in `config.toml` (taken from the website: voice, offers, brand rules, colours). It writes copy
+for every channel, features and links the store's real prints (read from the public Shopify product
+feed), uses their product photos in carousels and single images, renders the remaining images with
+AI in the brand palette, and can build a Notion production blueprint for each idea. Posts go out when an Airtable formula says `POST_NOW`. Finally, it measures real
 engagement on Instagram, LinkedIn and X, and feeds the results back into scoring.
 
-> **Setting it up for Sixth Gear (Instagram + TikTok)? Start with [GETTING_STARTED.md](GETTING_STARTED.md):**
+> **Setting it up for SixthGear (Instagram + TikTok)? Start with [GETTING_STARTED.md](GETTING_STARTED.md):**
 > a plain-English, browser-only guide. This README is the full technical reference.
 
-Supported channels: Instagram (Reels, Carousels, Single Images), TikTok, LinkedIn, YouTube (Shorts and
+Supported channels: Instagram (Reels, Carousels, Single Images), TikTok (photo slideshows and videos), LinkedIn, YouTube (Shorts and
 long-form), Twitter/X, Notion and an email newsletter (the weekly digest). The shipped `config.toml`
-posts to **Instagram and TikTok only**, on budget settings. To add another channel, add its format to
+posts to **Instagram and TikTok only**, on budget settings, with formats that need no filming
+(Instagram carousel, Instagram single image, TikTok photo slideshow). To add another channel, add its format to
 `[generation] formats` and set its `BLOTATO_*_ACCOUNT_ID`.
 
 ```
@@ -45,14 +49,15 @@ Make or Zapier.
 
 | Path | Purpose |
 |---|---|
-| `config.toml` | Business profile and **client persona**, keywords, hashtags, hook structures, topics, thresholds, formats and stage switches. Edit this, not the code. |
+| `config.toml` | Brand profile (from the website), **customer persona**, offers, brand rules, keywords, hashtags, hook structures, topics, thresholds, formats and stage switches. Edit this, not the code. |
 | `.env.example` | Every API key and account ID. Copy it to `.env`. |
-| `content_ideas/sources/` | Stage 1: `youtube.py`, `linkedin.py` (Apify), `tavily.py`, `perplexity.py`, `manual.py` (Airtable form ideas) |
+| `content_ideas/sources/` | Stage 1: `youtube.py`, `instagram.py`, `linkedin.py` (Apify), `tavily.py`, `perplexity.py`, `manual.py` (Airtable form ideas) |
 | `content_ideas/scoring.py`, `prompts.py`, `feedback.py` | Stage 2: thresholds, persona-based Claude scoring, performance boost |
 | `content_ideas/storage.py`, `airtable.py` | SQLite history and the Airtable client (upserts, paging, rate limiting) |
 | `content_ideas/generation.py` | Stage 3: multi-platform copy packages |
 | `content_ideas/blueprint.py` | Stage 3: Notion Production Blueprints |
 | `content_ideas/media.py` | Stage 4: Kie.ai image and carousel tasks |
+| `content_ideas/products.py` | The Shopify catalogue (public products feed, cached) that posts feature |
 | `content_ideas/publishing.py` | Stage 5: formula-driven Blotato publishing and status sync |
 | `content_ideas/synthesis.py`, `report.py`, `templates/` | Stage 5: weekly digest (HTML and text email) |
 | `content_ideas/analytics.py` | Stage 6: Instagram, LinkedIn and X metrics → Analytics → performance profile |
@@ -75,13 +80,14 @@ pip install -r requirements-dev.txt
 cp .env.example .env               # fill in keys (table below)
 pytest -q                          # offline check, needs no keys
 python -m content_ideas accounts   # lists Blotato account IDs → put them in .env
+python -m content_ideas products   # checks the Shopify product feed (lists every print it read)
 ```
 
 ### Keys
 
 | Variable | Used by | Where |
 |---|---|---|
-| `APIFY_API_TOKEN` | YouTube and LinkedIn ingestion; Instagram, LinkedIn and X analytics | console.apify.com → Settings → Integrations |
+| `APIFY_API_TOKEN` | YouTube and Instagram trend ingestion (and LinkedIn, if enabled); Instagram, LinkedIn and X analytics | console.apify.com → Settings → Integrations |
 | `TAVILY_API_KEY` (`TAVLY_API_KEY` also accepted) | Daily news search | app.tavily.com |
 | `PERPLEXITY_API_KEY` | Structured trend summaries | perplexity.ai → Settings → API |
 | `ANTHROPIC_API_KEY` | Scoring, copy, blueprints, digest (or run `ant auth login` once instead) | platform.claude.com |
@@ -107,10 +113,10 @@ missing single-select options are created automatically.
 | Field | Type | Notes |
 |---|---|---|
 | Idea | Single line text | primary field; required on the form |
-| Brief | Long text | what, why, any client or shoot context |
+| Brief | Long text | what, why, which car or print, any context |
 | Reference URL | URL | optional inspiration |
 | Submitted By | Single line text, or Collaborator | |
-| Preferred Formats | Multiple select | options: `Instagram Carousel`, `Instagram Single Image`, `Instagram Reel`, `LinkedIn Post`, `X Thread`, `YouTube Short`, `YouTube Long-form` |
+| Preferred Formats | Multiple select | options: `Instagram Carousel`, `Instagram Single Image`, `Instagram Reel`, `TikTok Photo Slideshow`, `TikTok Video`, `LinkedIn Post`, `X Thread`, `YouTube Short`, `YouTube Long-form` |
 | Status | Single select | `Submitted`, `Scoring`, `Scored` (hide on the form) |
 | Score, Topic, AI Feedback, Pipeline Record ID, Notion Blueprint URL | Number / text / long text / text / URL | written back by the machine (hide on the form) |
 
@@ -128,7 +134,7 @@ next `daily` run. For instant scoring, add the automation in §4.
 | Virality Score, Relevance Score | Number | components (relevance = fit with the client persona) |
 | Performance Boost | Number (decimal) | from analytics feedback, −1 to +1 |
 | Topic | Single select | labels from `[scoring] topics` |
-| Platform | Single select | YouTube, YouTube Shorts, LinkedIn, Web, Manual |
+| Platform | Single select | YouTube, YouTube Shorts, Instagram, LinkedIn, Web, Manual |
 | Source Type | Single select | `Automated`, `Manual` |
 | Date | Date | |
 | Source URL | URL or text | upsert key (team ideas use `airtable://ideas/rec…`) |
@@ -145,13 +151,16 @@ next `daily` run. For instant scoring, add the automation in §4.
 |---|---|---|
 | Name | Single line text | primary field |
 | Status | Single select | `Draft`, `Rendering`, `Ready for Review`, `Needs Video`, `Approved`, `Publishing`, `Scheduled`, `Published`, `Failed` |
-| Format | Single select | `instagram_carousel`, `instagram_single`, `instagram_reel`, `linkedin_post`, `twitter_thread`, `youtube_short`, `youtube_long` |
+| Format | Single select | `instagram_carousel`, `instagram_single`, `instagram_reel`, `linkedin_post`, `twitter_thread`, `tiktok_slideshow`, `tiktok_video`, `youtube_short`, `youtube_long` |
 | Platform, Topic | Single select | |
 | Hook, Hook Structure, Caption, Hashtags, Call To Action, Angle | Long text | edit freely before approving |
 | Thread | Long text | X thread tweets after the opener (the Caption), separated by a line containing `---` |
 | Slides, Image Prompt, Image Prompts Used, Video Script, Video Prompt | Long text | Video Script = scene-by-scene script / YouTube outline |
 | YouTube Title | Single line text | |
-| Media | Attachment | rendered images (Airtable keeps copies) |
+| Featured Products, Product URLs | Long text | the store's prints this post features, one per line (title / product page) |
+| Product Image URL | URL | single images: the product photo used instead of an AI image |
+| AI Images | Number | how many of the post's images were AI-rendered (TikTok posts with any are labelled AI-generated) |
+| Media | Attachment | product photos and rendered images (Airtable keeps copies) |
 | Media URLs | Long text | one URL per line |
 | Video URL | URL | **you** add the edited Reel, Short or long-form video here |
 | **Post Date** | Date, with time (use GMT/UTC) | when the post should go out |
@@ -223,12 +232,13 @@ Each blueprint page contains:
 ## 2. How it works
 
 ### Stage 1: Hybrid ingestion (`daily`)
-* **Automated:** YouTube (`streamers/youtube-scraper`) and LinkedIn
-  (`harvestapi/linkedin-post-search`, `…/linkedin-profile-posts`) run as Apify actors on your
-  keywords ("commercial filmmaking", "AI video editing", "studio behind-the-scenes", "video
-  marketing" and more), hashtags and watched profiles. Tavily runs each `[tavily]` query as a news
-  search over the last day. Perplexity (`sonar-pro`) returns a structured JSON list of the day's
-  biggest stories.
+* **Automated:** YouTube (`streamers/youtube-scraper`) runs on your `[youtube] keywords`
+  ("Porsche 911 history", "motorsport history documentary", "JDM legends", "classic car restoration")
+  and Instagram (`apify/instagram-scraper` on hashtag pages) on your `[instagram] hashtags`
+  (#porsche911, #aircooled, #jdmlegends, #motorsporthistory), both as Apify actors. Tavily runs each
+  `[tavily]` query (car reveals, anniversaries, auction records, motorsport history, UK car events) as
+  a news search over the last day. LinkedIn (`harvestapi/linkedin-post-search`) and Perplexity
+  (`sonar-pro`) are supported but off in the shipped config.
 * **Manual:** rows in **Ideas** whose Status is blank or `Submitted` are read and marked `Scoring`,
   so a parallel run skips them. If scoring fails, they go back to `Submitted` with the error in AI
   Feedback.
@@ -236,11 +246,12 @@ Each blueprint page contains:
   others and reports a warning.
 
 ### Stage 2: Scoring (`daily`, continued)
-1. **Hard filters:** YouTube needs at least 2,000 views and LinkedIn at least 50 engagements. URLs
+1. **Hard filters:** YouTube needs at least 2,000 views, Instagram 300 likes + comments and
+   LinkedIn 50 engagements. URLs
    seen in earlier runs are skipped. Team ideas and web stories skip the view filter.
 2. **Claude** scores items in batches. **Virality** (1–10) is based on momentum and hook strength.
-   **Relevance** (1–10) asks whether the `client_persona` in `config.toml` would stop scrolling and
-   whether it showcases Sixth Gear. Each item also gets a topic from your fixed list. Claude also
+   **Relevance** (1–10) asks whether the `customer_persona` in `config.toml` would stop scrolling
+   and want the brand's prints. Each item also gets a topic from your fixed list. Claude also
    sees your accounts' engagement history. Team ideas are always kept, and Claude's feedback on
    them is written back to the Ideas row.
 3. **Score** = 0.4 × virality + 0.6 × relevance + performance boost, clamped to 1–10.
@@ -255,10 +266,15 @@ Each blueprint page contains:
 * **`create-posts`** takes `Approved` ideas, highest score first, and marks each one `Generating`.
   Claude writes one post per format. For team ideas, the formats come from the idea's Preferred
   Formats; otherwise from `generation.formats`. Every post gets a hook, its **hook structure** (from
-  `hook_structures`), a caption, hashtags (always including #VideoProduction, #Filmmaking and
-  #CreativeAgency) and a CTA. Per format:
-  * **Instagram:** caption, 7 carousel slides with image prompts, a single-image prompt, and a
-    30-second Reel script.
+  `hook_structures`), a caption, hashtags (always including #SixthGearStudios, #ArtForTheDriven and
+  #AutomotiveArt) and a CTA ("link in bio" plus the named print; only offers listed in `[business]
+  offers`). Claude also sees the ~40 store products closest to the idea (`products.py`: the public
+  `{website}/products.json` feed, cached for 12 hours) and picks the 0-3 each post features. It can
+  only choose real product handles: the schema restricts it to the catalogue. Per format:
+  * **Instagram:** caption, 6 carousel slides (each either a product photo or an AI image prompt),
+    a single image (product photo or AI prompt), and optionally a 30-second Reel script.
+  * **TikTok photo slideshow:** 5 vertical slides (hook, one beat per slide, the print), a short
+    caption and a title.
   * **LinkedIn:** the viral structure: hook line, re-hook, short skimmable body, one takeaway,
     closing question.
   * **X thread:** an opener plus 6 tweets of 270 characters or fewer.
@@ -275,10 +291,13 @@ Each blueprint page contains:
   The `create_post` webhook runs this step automatically (`notion.auto_create`).
 
 ### Stage 4: Media (`generate-media`)
-* Every image goes to Kie.ai (`POST /jobs/createTask`, default model `google/nano-banana` at about 1K, 4:5; `nano-banana-pro` at 2K renders slide text better).
+* Slides and single images that feature a product use that product's real photo from the store, as
+  is (a product used on several slides shows a different photo each time). Nothing is rendered for them.
+* Every other image goes to Kie.ai (`POST /jobs/createTask`, default model `google/nano-banana` at about 1K, 4:5; `nano-banana-pro` at 2K renders slide text better).
   Carousel slides render their headline as typography. The task is polled through
   `GET /jobs/recordInfo`, and results are stored as Airtable attachments, so the links outlive
-  Kie's temporary URLs.
+  Kie's temporary URLs. AI images follow `[media] brand_style`: the site's off-white, near-black and
+  racing-red palette, bold condensed uppercase headlines, no manufacturer logos or badges.
 * Images and slides done → `Ready for Review`. X threads have no media, so they go straight there.
 * Reels, Shorts and long-form → `Needs Video`. The record holds the full script and an AI video
   prompt. Shoot or generate the video, paste its URL into **Video URL**, then approve it.
@@ -295,13 +314,15 @@ Each blueprint page contains:
   4. Posts it immediately (`POST /v2/posts`):
      * Instagram infers single image vs carousel from the media count; Reels use
        `mediaType: reel`.
+     * TikTok: several images make a photo slideshow (with a title and TikTok's own music); posts
+       with AI images are sent with `isAiGenerated`.
      * X threads are sent as the opener plus `additionalPosts`, after a 280-character check.
      * LinkedIn posts as you, or as your page if `BLOTATO_LINKEDIN_PAGE_ID` is set.
      * YouTube Shorts and long-form get a title and privacy settings.
 * Each run also moves `Scheduled` posts to `Published` (with Post URL and Published At) or to
   `Failed`.
 * **`digest`** reads the last 7 days of stored trends. Claude writes the headline, YouTube and
-  LinkedIn insights, and 5 ready-to-produce concepts. The HTML and text report shows top trends
+  Instagram insights, and 5 ready-to-post concepts across `[report] concept_formats`. The HTML and text report shows top trends
   with their scores, a "what's working" engagement section from Stage 6, and the concepts. It is
   saved to `output/` and emailed.
 
@@ -445,7 +466,7 @@ of the options below.
 | digest | Mondays |
 | analytics | nightly |
 
-**GitHub Actions** (what Sixth Gear uses): `.github/workflows/content-machine.yml` at the repo root.
+**GitHub Actions** (what SixthGear uses): `.github/workflows/content-machine.yml` at the repo root.
 Add the keys as repository secrets; `data/` is cached between runs. To fit free-plan limits
 (Airtable API calls, Apify credit) it runs the full trend scrape Mon/Wed/Fri, team ideas and news
 daily, copy and images twice a day, `publish` at four posting slots (07:55, 11:55, 16:55, 18:55 UTC),
@@ -498,6 +519,11 @@ and the Apify actors' input and output formats weren't verified. Check these on 
 6. **`setup-airtable`.** Written to Airtable's documented metadata API, but not run against a real
    base. If it reports a field-type error, create that field by hand using the tables above.
 7. **Instagram shares** aren't exposed by most scrapers, so Shares often stays empty there.
+8. **Shopify product feed.** Written to Shopify's public `/products.json` format, but the store
+   couldn't be reached from the build environment. Run `products` once: it lists every print it
+   read. If it reads nothing, set `[products] feed_url`.
+9. **Instagram hashtag trends** use the same actor as analytics, on hashtag pages. Run
+   `daily --sources instagram --ingest-only` and check `output/raw-*.json`.
 
 ## 8. Rough monthly running cost (shipped Instagram + TikTok budget settings)
 

@@ -135,7 +135,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     if not secret:
         raise RuntimeError("WEBHOOK_SECRET is not set; refusing to start an unauthenticated server")
     runner = JobRunner()
-    app = FastAPI(title="Sixth Gear Studios Content Machine", version="3.0.0")
+    app = FastAPI(title="SixthGear Studios Content Machine", version="3.0.0")
     app.state.runner = runner
 
     def auth(x_webhook_secret: str | None = Header(None), authorization: str | None = Header(None)) -> None:

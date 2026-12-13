@@ -1,7 +1,13 @@
 # Getting started: Instagram + TikTok
 
-This guide gets the content machine running for Sixth Gear Studios on **Instagram and TikTok**, posting
-automatically through Blotato, with every other cost kept as low as possible. You don't need to install
+This guide gets the content machine running for SixthGear Studios on **Instagram and TikTok**, posting
+automatically through Blotato, with every other cost kept as low as possible.
+
+What it does: it watches what car content is taking off (YouTube, Instagram car hashtags, car news),
+picks the ideas that suit your prints, writes Instagram carousels, single-image posts and TikTok photo
+slideshows in your brand voice, uses **real photos of your prints from your Shopify store** where they
+fit (AI images for the rest), names the print each post features, and posts them when you approve.
+Your brand, offers and style are already filled in from sixthgearstudios.co.uk (see Step 5). You don't need to install
 anything: it all runs on GitHub's servers, and you do everything in your web browser.
 
 Allow about an hour for the first setup.
@@ -15,7 +21,8 @@ Allow about an hour for the first setup.
 | Blotato (posts to Instagram and TikTok) | Paid plan, roughly £20–£30 a month |
 | Claude (the AI writer) | Pay as you go, roughly £5–£15 a month. You top up credit in advance. |
 | Kie.ai (images) | About 2p per image, roughly £2–£5 a month |
-| Apify, Tavily, Airtable, GitHub, Notion, Gmail | Free plans |
+| Apify, Tavily, Airtable, GitHub, Notion, Gmail | Free plans (Apify's free $5 a month covers the YouTube and Instagram trend searches as set up) |
+| Your Shopify product photos | Free (read from your store's public product feed; no key needed) |
 
 Prices are approximate and change; check each site when you sign up.
 
@@ -95,16 +102,27 @@ scored at the next morning run.
 
 ---
 
-## Step 5: Describe your ideal client
+## Step 5: Check your brand settings and products
 
-The AI scores every idea by asking "would our ideal client care about this?", so this matters.
+Your brand is already described from your website: what you sell, your tagline and voice ("Art for the
+driven"), your offers (free UK delivery, buy 2 save 15% / 3+ save 25%, 10% off with the paddock
+newsletter, personalised posters, 14-day returns), your colours for AI images (off-white, near-black,
+racing red), and rules such as "never imply a car maker endorses us" and "no manufacturer logos".
 
-1. In the project on GitHub, open `content-ideas-workflow/config.toml`.
-2. Click the pencil icon (Edit).
-3. Find `client_persona` near the top and replace the example ("Sarah, 38, Head of Marketing…") with a
-   few sentences about who you want to win as clients: their job, company size, budget, what they care
-   about, where they spend time online.
+1. In the project on GitHub, open `content-ideas-workflow/config.toml` and click the pencil icon (Edit).
+2. Read the `[business]` section at the top and change anything that's wrong. In particular:
+   * `customer_persona`: the AI scores every idea by asking "would this person stop scrolling, and want
+     a print?". The example is "Tom, 36, Golf R owner who dreams of an air-cooled 911". Rewrite it to
+     match your real best customers.
+   * `offers`: keep this list current. The AI only ever mentions offers from this list, so remove one
+     when it ends (and add seasonal ones, such as a Christmas delivery cut-off, while they're on).
+3. Further down, `[instagram] hashtags` and `[youtube] keywords` decide which trends it watches. Swap in
+   the cars and eras your best-selling prints cover.
 4. Click **Commit changes**.
+
+Then check it can read your products: **Actions → Content machine → Run workflow**, type `products`,
+run it, and open the **Run** step. You should see each print with its number of photos and its link.
+If it says no products were read, tell me what the error says.
 
 ---
 
@@ -113,8 +131,9 @@ The AI scores every idea by asking "would our ideal client care about this?", so
 1. **Ideas:** Actions → Run workflow → `daily`. After a few minutes, open the **Ideas & Trends**
    table: it should have scored ideas, best first. (Costs a few pence.)
 2. **Posts:** pick an idea you like and set its **Status** to **Approved**. Run `create-posts`, then
-   `generate-media`. Open **Content Queue**: you'll see a carousel, a single image, a Reel and a
-   TikTok for that idea.
+   `generate-media`. Open **Content Queue**: you'll see a carousel, a single image and a TikTok photo
+   slideshow for that idea. **Featured Products** and **Product URLs** show which print each post is
+   selling; slides that use a real product photo show it in **Media**.
 3. **One test post:** choose the **single image** post. Read the caption, edit anything you like,
    set **Status** to **Approved** and **Post Date** to now. Run `publish`. Check Instagram.
 
@@ -128,7 +147,7 @@ The machine runs itself on this timetable (UK times in winter; an hour later in 
 
 | When | What happens |
 |---|---|
-| Every morning, 6:17 | Finds and scores new ideas (YouTube and LinkedIn trends on Mon/Wed/Fri, news and your team's ideas every day) |
+| Every morning, 6:17 | Finds and scores new ideas (YouTube and Instagram trends on Mon/Wed/Fri, car news and your team's ideas every day) |
 | 9:23 and 15:23 | Writes posts and makes images for ideas you've approved |
 | 7:55, 11:55, 16:55, 18:55 | Publishes anything whose date has arrived |
 | Monday 7:12 | Sends the weekly summary email |
@@ -138,11 +157,15 @@ What you do, a few times a week, in Airtable:
 
 1. **Ideas & Trends:** set Status to **Approved** on ideas you like (or **Rejected**).
 2. **Content Queue:** read the drafted posts and edit them if you want.
-   * **Carousels and single images** are ready once they show **Ready for Review**. Set Status to
-     **Approved** and pick a **Post Date**. It goes out at the next posting time after that date.
-   * **Reels and TikToks** show **Needs Video**. Film it using the script in **Video Script**, then
-     drag the finished video file into the **Media** column (or paste a public download link into
-     **Video URL**). Then set **Approved** and a **Post Date**. You can use the same video for both.
+   * **Carousels, single images and TikTok slideshows** are ready once they show **Ready for Review**.
+     Set Status to **Approved** and pick a **Post Date**. It goes out at the next posting time after
+     that date. Captions say "link in bio", so point your Instagram and TikTok bio link at your store
+     (or at the print in **Product URLs** if you're pushing one print that week).
+   * **Videos are optional.** If you'd like Reels or TikTok videos too (for example unboxing a print or
+     hanging it on a wall), choose them in an idea's **Preferred Formats**, or add `instagram_reel` /
+     `tiktok_video` to `formats` in `config.toml`. They arrive as **Needs Video** with a script to film;
+     drag the finished video into the **Media** column (or paste a public link into **Video URL**), then
+     set **Approved** and a **Post Date**. You can use the same video for both.
 
 Nothing is ever posted unless you've set it to Approved and given it a date.
 
@@ -159,6 +182,12 @@ Nothing is ever posted unless you've set it to Approved and given it a date.
   first; click **Enable workflow** in the Actions tab to restart. (This doesn't apply to private projects.)
 * **Airtable's free plan** limits how often programs can use it each month. The timetable above is set
   to stay within it. If Airtable ever reports a limit, reduce the posting slots or upgrade.
+* **Product photos.** Slides and single images that feature a print use your store's own photos, as
+  they are (no text is added to them; the caption does the talking). Instagram shows every image in a
+  carousel at the shape of the first one, so square or 4:5 product photos look best.
+* **AI images and cars.** AI images show cars without badges or logos, and TikTok posts that contain
+  AI images are labelled "AI-generated" automatically, as TikTok requires. Check that cars look right
+  before approving: enthusiasts spot a wrong detail instantly.
 * **Images with text.** The cheaper image model sometimes misspells carousel headlines. Check slides
   before approving. If it happens a lot, change `model` under `[media]` in `config.toml` to
   `nano-banana-pro` (about 9p per image instead of 2p).

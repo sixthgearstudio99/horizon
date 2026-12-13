@@ -21,7 +21,7 @@ def _csv(value: str) -> list[str]:
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    p = argparse.ArgumentParser(prog="content_ideas", description="Sixth Gear Studios AI content machine")
+    p = argparse.ArgumentParser(prog="content_ideas", description="SixthGear Studios AI content machine")
     p.add_argument("--config", help="Path to config.toml (default: project config.toml)")
     p.add_argument("-v", "--verbose", action="store_true")
     sub = p.add_subparsers(dest="command", required=True)
@@ -54,6 +54,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     g.add_argument("--date", help="Override the report date (YYYY-MM-DD)")
 
     sub.add_parser("analytics", help="Stage 6: scrape Instagram/LinkedIn/X metrics, update Analytics + scoring profile")
+
+    sub.add_parser("products", help="Read the Shopify product feed and list what posts can feature")
 
     sub.add_parser("accounts", help="List the social accounts connected to Blotato (to find account IDs)")
 
@@ -92,6 +94,17 @@ def dispatch(args: argparse.Namespace) -> dict:
     if cmd == "setup-airtable":
         from .airtable_setup import setup
         return setup(settings, dry_run=args.dry_run)
+    if cmd == "products":
+        from . import products
+        if not settings.section("products").get("enabled", True):
+            raise pipeline.NothingToDo("Products are turned off in config.toml [products]")
+        got = products.load(settings, refresh=True)
+        if not got:
+            raise ConfigError(f"No products read from {products.feed_url(settings)}; "
+                              "check the website address or set [products] feed_url")
+        for prod in got:
+            print(f"{prod.title}  ({len(prod.images)} photos)  {prod.url}")
+        return {"products": len(got), "feed": products.feed_url(settings)}
     if cmd == "accounts":
         from .generation import FORMATS
         from .publishing import ACCOUNT_ENV, client

@@ -19,7 +19,7 @@ from typing import Any, Iterable
 from .airtable import Airtable, formula_str
 from .config import ConfigError, Settings
 from .llm import Claude
-from .prompts import brand_brief
+from .prompts import a_kind, brand_brief
 
 log = logging.getLogger(__name__)
 
@@ -64,22 +64,26 @@ BLUEPRINT_SCHEMA: dict[str, Any] = _obj({
 
 
 def blueprint_system(settings: Settings) -> str:
-    return f"""You are the executive producer and director at a UK commercial video studio. You write \
-production blueprints that a small crew can pick up and shoot from with no further meetings.
+    name = settings.business.get("name", "the brand")
+    return f"""You are the creative producer for {name}, {a_kind(settings)}. You write content \
+production blueprints that a one- or two-person team can pick up and shoot from with no further meetings, \
+usually with a phone, natural light and the products themselves (e.g. a print being unboxed, hung on a \
+wall, styled in a room, compared with the real car).
 
 {brand_brief(settings)}
 
 Rules:
-- British English. Practical, specific, achievable by a 2-4 person crew in one shoot day unless the idea needs more.
+- British English. Practical, specific, achievable in a few hours unless the idea needs more.
 - script: every scene in order with duration, location, exactly what is seen, the voiceover/dialogue, on-screen text.
-- shot_list: every shot needed for the script (A-roll and B-roll), numbered like 1A, 1B, 2A. Real shot types, \
-lenses (e.g. 35mm, 85mm, 24-70mm), movement (static, handheld, gimbal push-in, slider) and kit.
-- editing_guidelines: concrete instructions an editor can follow (cut rhythm, grade look, music style and BPM range, \
-caption style, safe zones for 9:16, which versions to export).
-- ai_video_prompts: text-to-video prompts for any shot that AI b-roll could supplement, naming the shot it is for.
-- distribution: how this blueprint's footage becomes each platform asset (Reel, Short, carousel, LinkedIn, X, \
-long-form, newsletter).
-- Never invent client names, statistics or results."""
+- shot_list: every shot needed for the script, numbered like 1A, 1B, 2A, with shot type, framing, lens \
+(phone main/wide/telephoto is fine), movement (static, handheld push-in, gimbal) and kit.
+- editing_guidelines: concrete instructions (cut rhythm, grade look in the brand palette, music style and BPM \
+range, caption style, safe zones for 9:16, which versions to export).
+- ai_video_prompts: text-to-video prompts only where AI b-roll genuinely helps, naming the shot; never \
+footage that imitates a real car maker's advert or shows its logos.
+- distribution: how the footage becomes each platform asset (Instagram Reel, TikTok, carousel, TikTok photo \
+slideshow, newsletter), each pointing to the store.
+- Never invent statistics, reviews or customer stories."""
 
 
 def blueprint_prompt(idea: dict[str, Any], posts: list[dict[str, Any]]) -> str:

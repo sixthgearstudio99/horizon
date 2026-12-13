@@ -1,9 +1,9 @@
 ---
-description: Run a stage of the Sixth Gear Studios AI content machine and summarise the result
-argument-hint: "<daily|create-posts|blueprint|generate-media|publish|digest|analytics|setup-airtable|accounts|status> [flags]"
+description: Run a stage of the SixthGear Studios AI content machine and summarise the result
+argument-hint: "<daily|create-posts|blueprint|generate-media|publish|digest|analytics|setup-airtable|accounts|products|status> [flags]"
 ---
 
-Run the Sixth Gear Studios content machine in `content-ideas-workflow/`. Requested stage: `$ARGUMENTS`
+Run the SixthGear Studios content machine in `content-ideas-workflow/`. Requested stage: `$ARGUMENTS`
 (if empty, use `daily`).
 
 1. Check `content-ideas-workflow/.env` exists. If not, stop and tell me to copy `.env.example`

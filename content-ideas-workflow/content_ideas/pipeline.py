@@ -12,12 +12,13 @@ from . import analytics, blueprint, emailer, feedback, generation, publishing, r
 from .config import ConfigError, Settings
 from .llm import Claude
 from .models import ContentItem
-from .sources import linkedin, manual, perplexity, tavily, youtube
+from .sources import instagram, linkedin, manual, perplexity, tavily, youtube
 
 log = logging.getLogger(__name__)
 
 SOURCES: dict[str, tuple[str, Callable[[Settings], list[ContentItem]]]] = {
     "youtube": ("youtube", youtube.fetch),
+    "instagram": ("instagram", instagram.fetch),
     "linkedin": ("linkedin", linkedin.fetch),
     "tavily": ("tavily", tavily.fetch),
     "perplexity": ("web", perplexity.fetch),

@@ -33,6 +33,11 @@ class ImageJob:
     task_id: str | None = None
     urls: list[str] = field(default_factory=list)
     error: str | None = None
+    direct_url: str | None = None  # an existing image (e.g. a product photo): used as-is, not rendered
+
+    @property
+    def is_ai(self) -> bool:
+        return not self.direct_url
 
 
 class KieAI:
@@ -79,7 +84,10 @@ class KieAI:
         resolution "" leaves it out (models without the field); max_prompt_chars > 0 trims long prompts.
         """
         for job in jobs:
-            prompt = job.prompt[:max_prompt_chars] if max_prompt_chars > 0 else job.prompt
+            if job.direct_url:
+                job.urls = [job.direct_url]
+                continue
+            prompt =job.prompt[:max_prompt_chars] if max_prompt_chars > 0 else job.prompt
             inputs = {"prompt": prompt, "aspect_ratio": job.aspect_ratio, "output_format": output_format}
             if resolution:
                 inputs["resolution"] = resolution

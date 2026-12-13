@@ -20,7 +20,7 @@ class ReportData:
     week_label: str
     synthesis: WeeklySynthesis
     youtube: list[ContentItem]
-    linkedin: list[ContentItem]
+    social: list[ContentItem]
     web: list[ContentItem]
     stats: dict[str, int] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
@@ -72,7 +72,8 @@ def build_report_data(settings: Settings, run_date: date, week_label: str, synth
         week_label=week_label,
         synthesis=synthesis,
         youtube=[i for i in scored if i.platform.startswith("YouTube")][: cfg.get("top_youtube", 8)],
-        linkedin=[i for i in scored if i.platform == "LinkedIn"][: cfg.get("top_linkedin", 6)],
+        social=[i for i in scored if i.platform in ("Instagram", "LinkedIn")][
+            : cfg.get("top_social", cfg.get("top_linkedin", 6))],
         web=[i for i in scored if i.platform == "Web"][: cfg.get("top_web", 6)],
         stats=stats,
         warnings=warnings,

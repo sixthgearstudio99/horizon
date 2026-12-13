@@ -14,14 +14,14 @@
   {{ v.key_summary }}
   {{ v.url }}
 {% endfor %}
-== LINKEDIN INSIGHTS ==
-{% for b in r.synthesis.linkedin_insights %}- {{ b }}
+== TRENDING ON INSTAGRAM ==
+{% for b in r.synthesis.social_insights %}- {{ b }}
 {% endfor %}
-{% for p in r.linkedin %}* {{ p.author }}: {{ p.title }} ({{ p.engagement }} engagements) score {{ p.score }}/10
+{% for p in r.social %}* {{ p.author }}: {{ p.title }} ({{ p.engagement }} engagements) score {{ p.score }}/10
   {{ p.key_summary }}
   {{ p.url }}
 {% endfor %}
-{% if r.web %}== INDUSTRY NEWS ==
+{% if r.web %}== CAR NEWS ==
 {% for w in r.web %}* {{ w.title }} ({{ w.author }})
   {{ w.key_summary }}
   {{ w.url }}
@@ -29,7 +29,7 @@
 {% if r.top_topics %}== WHAT'S WORKING ON OUR INSTAGRAM ==
 {% for topic, s in r.top_topics %}- {{ topic }}: {{ '%.2f' % s.index }}x average ({{ s.posts }} posts)
 {% endfor %}
-{% endif %}== 2. FIVE READY-TO-PRODUCE CONCEPTS ==
+{% endif %}== 2. FIVE READY-TO-POST CONCEPTS ==
 {% for c in r.synthesis.concepts %}
 {{ loop.index }}. [{{ c.format_label }} · {{ c.effort }} effort] {{ c.working_title }}
    Platforms: {{ c.platforms | join(", ") }}

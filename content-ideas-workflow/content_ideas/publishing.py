@@ -29,7 +29,7 @@ from __future__ import annotations
 
 import logging
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from .airtable import Airtable
@@ -103,18 +103,23 @@ def parse_time(value: Any) -> datetime | None:
     return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
 
 
+def ahead(settings: Settings) -> timedelta:
+    """How far ahead posts are handed to Blotato with a scheduledTime ([publishing] schedule_ahead_hours)."""
+    return timedelta(hours=float(settings.section("publishing").get("schedule_ahead_hours", 0)))
+
+
 def check_ready(fields: dict[str, Any], settings: Settings, now: datetime | None = None) -> None:
     """Python mirror of the ready_to_post formula; guards against a mis-built Airtable formula."""
     cfg = settings.section("publishing")
     field = cfg.get("ready_field", "ready_to_post")
-    if field in fields and fields[field] != POST_NOW:
+    if field in fields and fields[field] != POST_NOW and not ahead(settings):
         raise NotReady(f"{field} is {fields[field]!r}")
     if fields.get("Status") != APPROVED:
         raise NotReady(f"Status is {fields.get('Status')!r}, not {APPROVED!r}")
     when = parse_time(fields.get(cfg.get("post_date_field", "Post Date")))
     if when is None:
         raise NotReady("Post Date is empty")
-    if when > (now or datetime.now(timezone.utc)):
+    if when > (now or datetime.now(timezone.utc)) + ahead(settings):
         raise NotReady(f"Post Date {when.isoformat()} is in the future")
 
 
@@ -213,8 +218,12 @@ def build_body(fields: dict[str, Any], media_urls: list[str], settings: Settings
     body: dict[str, Any] = {"post": {"accountId": account_id, "content": content, "target": target}}
     # The Post Date already elapsed (that is what POST_NOW means), so post now. Opt-in only:
     # hand the timing to Blotato's queue instead.
+    # With schedule_ahead_hours, a Post Date still to come is passed on for Blotato to post at that time.
+    when = parse_time(fields.get(cfg.get("post_date_field", "Post Date")))
     if cfg.get("use_next_free_slot", False):
         body["useNextFreeSlot"] = True
+    elif when and when > datetime.now(timezone.utc) + timedelta(minutes=2):
+        body["scheduledTime"] = when.isoformat().replace("+00:00", "Z")
     return body
 
 
@@ -224,7 +233,7 @@ def publish(settings: Settings, *, content_record_id: str | None = None, at: Air
     """Send POST_NOW queue records to Blotato, then refresh Scheduled ones."""
     if settings.manual_posting and blotato is None:
         from .pipeline import NothingToDo  # pipeline imports this module
-        raise NothingToDo('Manual posting mode ([publishing] mode = "manual"): you post from Airtable yourself')
+        raise NothingToDo('Manual posting mode: you post from Airtable yourself ([publishing] mode = "manual", or no BLOTATO_API_KEY yet)')
     at = at or settings.airtable()
     queue_t = settings.table("content")
     blotato = blotato or client(settings)

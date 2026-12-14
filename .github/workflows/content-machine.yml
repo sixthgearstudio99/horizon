@@ -1,27 +1,27 @@
 # SixthGear Studios content machine: runs every stage on GitHub's servers.
 # Keys live in Settings -> Secrets and variables -> Actions (never in files: this repo is public).
-# Times are UTC (UK winter time; an hour earlier in UK summer time). GitHub can start
-# scheduled runs a few minutes late.
+# Runs are started by cron-job.org on UK time (see below and GETTING_STARTED.md).
 name: Content machine
 
 on:
-  schedule:
-    - cron: "17 6 * * 1,3,5"       # ideas: full scrape (Mon/Wed/Fri) + team ideas + news
-    - cron: "17 6 * * 0,2,4,6"     # ideas: team ideas + news only (other days, no Apify cost)
-    - cron: "23 9 * * *"           # make the day's posts: copy, images, videos
-    # Automatic posting through Blotato is off ([publishing] mode = "manual"). To turn it on, add:
-    #   - cron: "55 7,11,16,18 * * *"   and a matching   "55 7,11,16,18 * * *") cmds="publish" ;;   line below
-    - cron: "12 7 * * 1"           # weekly digest email (Mondays)
-    - cron: "37 21 * * 0"          # Instagram results -> Analytics (Sundays)
+  # Started each day by cron-job.org (GitHub's own scheduler ran hours late or not at all).
+  # It calls the workflow_dispatch API with one of these commands (see GETTING_STARTED.md):
+  #   06:17 daily    morning-ideas                 (full scrape Mon/Wed/Fri, news only other days;
+  #                                                 Mondays also send the weekly digest)
+  #   09:23 daily    create-posts;generate-media;publish   (the day's posts, images and videos; with
+  #                  Blotato set up, publish schedules them at [publishing] post_times)
+  #   21:37 Sunday   analytics                     (how your posts did)
+  # Posting: [publishing] mode = "blotato" posts automatically once BLOTATO_API_KEY is set; until then
+  # (or with mode = "manual") you post from Airtable yourself.
   workflow_dispatch:
     inputs:
       command:
-        description: "e.g. daily | daily --ingest-only | create-posts | generate-media | publish | digest | analytics | accounts | products"
+        description: "e.g. morning-ideas | daily | daily --ingest-only | create-posts | generate-media | publish | digest | analytics | accounts | products"
         required: true
         default: daily
 
 concurrency:
-  group: content-machine-${{ github.event.schedule || inputs.command }}
+  group: content-machine-${{ inputs.command }}
   cancel-in-progress: false
 
 permissions:
@@ -52,15 +52,16 @@ jobs:
         id: pick
         env:
           MANUAL: ${{ inputs.command }}
+          EMAIL: ${{ secrets.SMTP_HOST }}
         run: |
-          case "${{ github.event.schedule }}" in
-            "17 6 * * 1,3,5")      cmds="daily" ;;
-            "17 6 * * 0,2,4,6")    cmds="daily --sources manual,tavily" ;;
-            "23 9 * * *")          cmds="create-posts;generate-media" ;;
-            "12 7 * * 1")          cmds="digest" ;;
-            "37 21 * * 0")         cmds="analytics" ;;
-            *)                     cmds="$MANUAL" ;;
-          esac
+          cmds="$MANUAL"
+          if [ "$MANUAL" = "morning-ideas" ]; then
+            case "$(TZ=Europe/London date +%u)" in
+              1) cmds="daily"; [ -n "$EMAIL" ] && cmds="daily;digest" ;;  # Monday: + digest email if set up
+              3|5) cmds="daily" ;;                            # Wed, Fri: full scrape
+              *) cmds="daily --sources manual,tavily" ;;      # other days: news only, no Apify cost
+            esac
+          fi
           echo "cmds=$cmds" >> "$GITHUB_OUTPUT"
       - name: Install ffmpeg (builds the Reels and TikTok videos)
         if: contains(steps.pick.outputs.cmds, 'generate-media')

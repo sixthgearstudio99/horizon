@@ -34,6 +34,7 @@ def settings(tmp_path, monkeypatch):
     for var in ("AIRTABLE_API_KEY", "AIRTABLE_BASE_ID", "SMTP_HOST", "REPORT_TO", "REPORT_FROM",
                 "AIRTABLE_TOKEN"):
         monkeypatch.setenv(var, "")
+    monkeypatch.setenv("BLOTATO_API_KEY", "blt_test")
     monkeypatch.setenv("BLOTATO_INSTAGRAM_ACCOUNT_ID", "acc-ig")
     monkeypatch.setenv("BLOTATO_LINKEDIN_ACCOUNT_ID", "acc-li")
     monkeypatch.setenv("BLOTATO_YOUTUBE_ACCOUNT_ID", "acc-yt")
@@ -52,6 +53,9 @@ def settings(tmp_path, monkeypatch):
     # Most tests exercise the Blotato + AI-image path; the manual-posting tests switch these back.
     s.raw["media"]["ai_images"] = True
     s.raw["publishing"]["mode"] = "blotato"
+    # Most tests use the formula field and a human approval; the auto-posting test switches these on.
+    s.raw["publishing"].update(auto_publish=False, schedule_ahead_hours=0,
+                               ready_formula="{ready_to_post}='POST_NOW'")
     return s
 
 
@@ -891,24 +895,25 @@ def test_reels_are_built_automatically(settings, catalogue, tmp_path, monkeypatc
     kie = FakeKie()
     out = generation.generate_media(settings, at=at, kie=kie, blotato=Bl())
     assert out["videos"] == 2 and not out["failed"], at.list(QUEUE)
-    assert all(u.startswith("data:video/mp4;base64,") for u in uploads)
-    import base64
+    assert not uploads  # videos go into Airtable, not straight to Blotato
+    mp4s = [u for u in at.uploads if u[3] == "video/mp4"]
+    assert len(mp4s) == 2 and all(len(u[4]) <= 4.8 * 1024 * 1024 for u in mp4s)
     mp4 = tmp_path / "check.mp4"
-    mp4.write_bytes(base64.b64decode(uploads[0].split(",", 1)[1]))
+    mp4.write_bytes(mp4s[0][4])
     probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height",
                             "-of", "csv=p=0", str(mp4)], capture_output=True, text=True).stdout
     assert "video,1080,1920" in probe and "audio" in probe
     after = at.get(QUEUE, reel["id"])["fields"]
-    assert after["Status"] == "Ready for Review" and after["Video URL"] == "https://database.blotato.com/v1.mp4"
-    assert after["AI Images"] == 2 and after["Media"] == [{"url": after["Video URL"]}]
+    assert after["Status"] == "Ready for Review" and after["Media"][0]["filename"].endswith(".mp4")
+    assert after["AI Images"] == 2
     assert sum(len(jobs) for jobs, _ in kie.calls) == 4  # product scenes never go to Kie
 
-    # publishing reuses the Blotato-hosted video instead of uploading it again
+    # publishing hands Blotato the Airtable copy of the video
     blot = Bl()
     approve(at, reel["id"])
     publishing.publish(settings, content_record_id=reel["id"], at=at, blotato=blot)
+    assert uploads == [after["Media"][0]["url"]]
     assert blot.posts[0]["post"]["content"]["mediaUrls"] == ["https://database.blotato.com/v1.mp4"]
-    assert len(uploads) == 2
 
 
 def test_scene_timing():
@@ -971,7 +976,7 @@ def test_manual_posting_pack(settings, catalogue, tmp_path, monkeypatch):
     vid = after["tiktok_video"]
     mp4 = next(u for u in at.uploads if u[3] == "video/mp4")
     assert len(mp4[4]) < 4.8 * 1024 * 1024 and mp4[4][4:8] == b"ftyp"
-    assert vid["Media"] == [{"id": f"att{at.uploads.index(mp4) + 1}"}] and "Video URL" not in vid
+    assert [m["id"] for m in vid["Media"]] == [f"att{at.uploads.index(mp4) + 1}"] and "Video URL" not in vid
 
     with pytest.raises(pipeline.NothingToDo, match="Manual posting"):
         publishing.publish(settings, at=at)
@@ -1031,3 +1036,38 @@ def test_queue_matching_skips_platforms_without_analytics():
     analytics.match_queue(posts, queue)  # used to raise KeyError: 'tiktok'
     assert analytics.post_id_of("tiktok", queue[0]["fields"]["Post URL"]) == "7400000000000000001"
     assert "content_record_id" not in posts[0]
+
+
+
+def test_auto_posting_spreads_the_day(settings):
+    from datetime import datetime, timezone
+    settings.raw["publishing"].update(auto_publish=True, schedule_ahead_hours=36,
+                                      ready_formula="AND({Status}='Approved', {Post Date})",
+                                      post_times={"instagram": ["12:30", "18:00"], "tiktok": ["17:00"]})
+    morning = datetime(2026, 12, 14, 9, 23, tzinfo=timezone.utc)  # winter: London = UTC
+    times = [generation.post_slot(settings, "instagram", n, morning).strftime("%d %H:%M") for n in range(3)]
+    assert times == ["14 12:30", "14 18:00", "15 12:30"]
+    assert generation.post_slot(settings, "tiktok", 0, morning).strftime("%d %H:%M") == "14 17:00"
+    evening = datetime(2026, 12, 14, 21, 0, tzinfo=timezone.utc)
+    assert generation.post_slot(settings, "tiktok", 0, evening).strftime("%d %H:%M") == "15 17:00"
+
+    at = FakeAirtable()
+    seeded_trend(at)
+    generation.create_posts(settings, FakeClaude(), at=at, formats=["instagram_carousel", "instagram_single"])
+    generation.generate_media(settings, at=at, kie=FakeKie())
+    dates = sorted(r["fields"]["Post Date"] for r in at.list(QUEUE))
+    assert all(r["fields"]["Status"] == "Approved" for r in at.list(QUEUE)) and dates[0] != dates[1]
+
+    blot = FakeBlotato()
+    out = publishing.publish(settings, at=at, blotato=blot)
+    assert out["submitted"] == 2  # both handed over now, each with its own time
+    assert sorted(p["scheduledTime"] for p in blot.posts) == [d.replace("+00:00", "Z") for d in dates]
+
+
+def test_blotato_mode_without_a_key_stays_manual(settings, monkeypatch):
+    monkeypatch.setenv("BLOTATO_API_KEY", "")
+    settings.raw["publishing"].update(mode="blotato", auto_publish=True)
+    assert settings.manual_posting
+    assert generation.ready_fields(settings, "instagram") == {"Status": "Ready for Review"}
+    with pytest.raises(pipeline.NothingToDo, match="Manual posting"):
+        publishing.publish(settings, at=FakeAirtable())

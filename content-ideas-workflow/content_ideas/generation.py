@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -382,10 +382,29 @@ def preferred_formats(fields: dict[str, Any]) -> list[str]:
     return out
 
 
-def ready_fields(settings: Settings) -> dict[str, Any]:
-    """Status for a post whose assets are done: human review, or straight to Approved."""
-    if settings.section("publishing").get("auto_publish", False):
-        return {"Status": APPROVED, "Post Date": datetime.now(timezone.utc).isoformat()}
+def post_slot(settings: Settings, platform: str | None, n: int, now: datetime | None = None) -> datetime:
+    """The n-th posting time for a platform, from [publishing] post_times (UK times).
+
+    Slots already past today move to tomorrow; more posts than slots spill onto the next days."""
+    from zoneinfo import ZoneInfo
+    cfg = settings.section("publishing")
+    zone = ZoneInfo(cfg.get("timezone", "Europe/London"))
+    times = (cfg.get("post_times") or {}).get(platform or "") or []
+    now = now or datetime.now(timezone.utc)
+    if not times:
+        return now
+    local_now = now.astimezone(zone)
+    hour, minute = (int(x) for x in times[n % len(times)].split(":"))
+    when = local_now.replace(hour=hour, minute=minute, second=0, microsecond=0) + timedelta(days=n // len(times))
+    if when <= local_now:
+        when += timedelta(days=1)
+    return when.astimezone(timezone.utc)
+
+
+def ready_fields(settings: Settings, platform: str | None = None, n: int = 0) -> dict[str, Any]:
+    """Status for a post whose assets are done: human review, or straight to Approved with a posting time."""
+    if settings.section("publishing").get("auto_publish", False) and not settings.manual_posting:
+        return {"Status": APPROVED, "Post Date": post_slot(settings, platform, n).isoformat()}
     return {"Status": READY}
 
 
@@ -578,7 +597,6 @@ def _build_video(rid: str, fields: dict[str, Any], settings: Settings, clients: 
     if errors:
         raise RuntimeError("; ".join(errors))
     seconds = video.scene_seconds(scenes, float(settings.section("generation").get("reel_seconds", 30)))
-    manual = settings.manual_posting
     with video.tempdir() as tmp:
         tmp = Path(tmp)
         shots = []
@@ -588,14 +606,11 @@ def _build_video(rid: str, fields: dict[str, Any], settings: Settings, clients: 
                 continue
             img = video.download(job.urls[0], tmp / f"scene-{n}{_image_ext(job.urls[0])}")
             shots.append(video.Shot(img, secs, sc.get("on_screen_text", ""), "cover" if job.is_ai else "contain"))
-        limit = float(video.cfg(settings).get("max_mb_airtable", 4.8)) if manual else None
+        # Into Airtable either way: you can watch it there, and Blotato copies it from there when posting.
+        limit = float(video.cfg(settings).get("max_mb_airtable", 4.8))
         mp4 = video.build(shots, tmp / f"{rid}.mp4", settings, seed=rid, max_mb=limit)
-        if manual:
-            att = _upload(rid, mp4, "video/mp4", clients)
-            hosted = {"Media": [{"id": att.get("id")}]}
-        else:
-            url = clients.blotato.upload_media(video.data_uri(mp4))
-            hosted = {"Video URL": url, "Media": [{"url": url}]}
+        att = _upload(rid, mp4, "video/mp4", clients)
+        hosted = {"Media": [{"id": att.get("id")}]}
     return {
         **hosted,
         "Media URLs": "\n".join(j.urls[0] for j in jobs if j.urls) or None,
@@ -657,10 +672,16 @@ def generate_media(settings: Settings, *, content_record_id: str | None = None,
         records = at.list(queue_t, formula=f"{{Status}}={formula_str(DRAFT)}",
                           max_records=int(cfg.get("max_records_per_run", 10)))
     summary = {"records": 0, "images": 0, "videos": 0, "failed": []}
+    slots: dict[str, int] = {}  # posts given a posting time so far, per platform
+
+    def ready(fields: dict[str, Any]) -> dict[str, Any]:
+        platform = FORMATS.get(fields.get("Format"), {}).get("platform")
+        n = slots[platform] = slots.get(platform, -1) + 1
+        return ready_fields(settings, platform, n)
 
     def done(rid: str, fields: dict[str, Any], out: dict[str, Any], items: int) -> None:
         extra = {"How To Post": how_to_post(fields, items, int(out.get("AI Images") or 0))} if manual else {}
-        at.update(queue_t, rid, {**ready_fields(settings), **out, **extra, "Error": ""})
+        at.update(queue_t, rid, {**ready(fields), **out, **extra, "Error": ""})
         summary["records"] += 1
 
     for rec in records:
@@ -686,7 +707,7 @@ def generate_media(settings: Settings, *, content_record_id: str | None = None,
             summary["videos"] += 1
             continue
         if kind is None:  # text-only (X threads)
-            at.update(queue_t, rid, ready_fields(settings))
+            at.update(queue_t, rid, ready(fields))
             summary["records"] += 1
             continue
         jobs = _image_jobs(fields, settings)

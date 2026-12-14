@@ -133,21 +133,62 @@ Once that works, you can leave it to run on its own.
 
 ---
 
+## Step 6: Start it every day with cron-job.org (free, 10 minutes)
+
+GitHub's own scheduler started runs hours late, or not at all, so a free outside service starts them.
+
+1. **A GitHub token that can only start this workflow.** github.com → your picture → **Settings →
+   Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
+   Name: `cron-job.org`. Expiration: the longest offered (put a reminder in your calendar to renew it).
+   Repository access: **Only select repositories → horizon**. Permissions → Repository permissions →
+   **Actions: Read and write**. Generate, and copy the token (starts `github_pat_`).
+2. **Sign up at cron-job.org** (free). Settings: set your time zone to **Europe/London**.
+3. **Create 3 cron jobs** (Create cronjob). For each one:
+   * URL: `https://api.github.com/repos/sixthgearstudio99/horizon/actions/workflows/content-machine.yml/dispatches`
+   * Schedule: as in the table below (choose **Custom** for the Sunday one).
+   * **Advanced** tab: Request method **POST**. Headers (Add header, one at a time):
+     `Authorization` = `Bearer ` followed by your token · `Accept` = `application/vnd.github+json` ·
+     `Content-Type` = `application/json`. Request body: the text in the table.
+
+| Title | When | Request body |
+|---|---|---|
+| Ideas | Every day 06:17 | `{"ref":"main","inputs":{"command":"morning-ideas"}}` |
+| Posts | Every day 09:23 | `{"ref":"main","inputs":{"command":"create-posts;generate-media;publish"}}` |
+| Analytics | Sundays 21:37 | `{"ref":"main","inputs":{"command":"analytics"}}` |
+
+4. Click **Test run** on the Posts job: GitHub answers **204** and a new run appears in the Actions tab.
+   (401 = the token is wrong; 404 or 403 = the token isn't allowed into horizon or lacks Actions access.)
+
+## Step 7: Automatic posting with Blotato (optional, about $29/month)
+
+Without this you post from Airtable yourself (the daily routine below). With it, posts go out on their own.
+
+1. Sign up at **blotato.com**, connect your **Instagram** (a professional account linked to a Facebook
+   Page) and **TikTok** accounts, then Settings → **API** → copy the API key.
+2. GitHub → Settings → Secrets and variables → Actions → New repository secret: `BLOTATO_API_KEY`.
+3. Actions → Content machine → Run workflow → `accounts`. The run lists your connected accounts and
+   their IDs: add them as secrets `BLOTATO_INSTAGRAM_ACCOUNT_ID` and `BLOTATO_TIKTOK_ACCOUNT_ID`.
+4. That's it: from the next 9:23 run, posts are made and scheduled at the times above, and their status
+   and link fill in on Airtable (Scheduled → Published) on the next day's run. To check a post before it
+   goes out, set `auto_publish = false` under `[publishing]`: posts then wait for you to set Status to
+   Approved and a Post Date.
+
+---
+
 ## Your weekly routine
 
-The machine runs itself on this timetable (UK times in winter; an hour later in summer):
+The machine runs on this timetable (UK times, all year), started by cron-job.org (step 6 below):
 
 | When | What happens |
 |---|---|
-| Every morning, 6:17 | Finds and scores new ideas (YouTube and Instagram trends on Mon/Wed/Fri, car news and your team's ideas every day) |
-| 9:23 | Makes the day's posts (the best new idea, or one you approved): copy, images and videos |
-| Monday 7:12 | Sends the weekly summary email |
-| Sunday evening | Checks how your Instagram posts did and learns from it |
+| Every morning, 6:17 | Finds and scores new ideas (YouTube and Instagram trends on Mon/Wed/Fri, car news and your team's ideas every day). Mondays also send the weekly summary email, if email is set up |
+| 9:23 | Makes the day's posts (the best new idea, or one you approved): copy, images and videos. With Blotato set up, it also schedules them: Instagram at 12:30, 18:00 and 20:00, TikTok at 17:00 and 19:30 (change these in `post_times` under `[publishing]`) |
+| Sunday 21:37 | Checks how your Instagram posts did and learns from it |
 
 Ideas scoring 8/10 or more are made into posts automatically (one idea a day). You can also set
 Status to **Approved** on any idea in **Ideas & Trends** that you like; it's made next.
 
-**What you do each day, on your phone (about 10 minutes):**
+**Without Blotato, what you do each day, on your phone (about 10 minutes):**
 
 1. Open the Airtable app → **Content Queue** → your "Ready to post" view.
 2. For each post you want to use: download what's in **Media**, copy the **Post Text**, and follow the
@@ -170,8 +211,6 @@ print, hanging it)? Post that instead with the same Post Text.
 * **The project is public on GitHub.** Your keys are safe in Secrets, but the run logs in the Actions tab
   can be seen by anyone. Consider making the project private (Settings → General → Danger Zone → Change
   visibility). It stays free: this uses roughly 300–400 of the 2,000 free minutes a month.
-* **GitHub pauses schedules on public projects** that have had no changes for 60 days. GitHub emails you
-  first; click **Enable workflow** in the Actions tab to restart. (This doesn't apply to private projects.)
 * **Airtable's free plan** limits how often programs can use it each month. The timetable above is set
   to stay within it. If Airtable ever reports a limit, reduce the posting slots or upgrade.
 * **Music.** Videos come out silent, so you add a trending sound in Instagram or TikTok when you post

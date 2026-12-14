@@ -362,21 +362,26 @@ icon = "🏁"
 # ---------------------------------------------------------------------------
 
 [publishing]
-# "manual" (default): you post from Airtable yourself. Each post gets its images / video in Media,
+# "blotato": posts go out automatically through Blotato (needs BLOTATO_API_KEY and the account IDs).
+# "manual": you post from Airtable yourself. Each post gets its images / video in Media,
 # a ready-to-paste Post Text (caption + hashtags) and How To Post steps. No Blotato needed.
-# "blotato": posts go out automatically through Blotato (paid) when ready_to_post says POST_NOW.
-mode = "manual"
+mode = "blotato"
 base_url = "https://backend.blotato.com"
-# Records are selected by this Airtable formula. The default reads the formula field:
-#   ready_to_post = IF(AND({Status}="Approved", {Post Date}, NOT(IS_AFTER({Post Date}, NOW()))), "POST_NOW", "WAIT")
-ready_formula = "{ready_to_post}='POST_NOW'"
-ready_field = "ready_to_post"
+# Records to publish: Approved with a Post Date (timing is checked in Python against the Post Date).
+ready_formula = "AND({Status}='Approved', {Post Date})"
+ready_field = "ready_to_post"   # optional formula field; ignored while schedule_ahead_hours > 0
 post_date_field = "Post Date"
 # false = a human sets Status = Approved and a Post Date before anything posts.
-# true  = finished posts are set Approved with Post Date = now (they go out on the next run).
-auto_publish = false
-# false = post as soon as ready_to_post says POST_NOW (the Post Date is the schedule).
-# true  = hand the post to Blotato's next free queue slot instead.
+# true  = finished posts are set Approved with the next free posting time below.
+auto_publish = true
+# When the day's posts go out (UK times). Each post takes the next free time for its platform,
+# so the 3 Instagram posts and 2 TikToks are spread over the day instead of landing at once.
+timezone = "Europe/London"
+post_times = { instagram = ["12:30", "18:00", "20:00"], tiktok = ["17:00", "19:30"] }
+# Posts due within this many hours are handed to Blotato with that time, so one publish run straight
+# after generate-media schedules the whole day. 0 = only post what is already due.
+schedule_ahead_hours = 36
+# true = ignore the times above and use Blotato's next free queue slot instead.
 use_next_free_slot = false
 max_posts_per_run = 10
 # TikTok: PUBLIC_TO_EVERYONE | FOLLOWER_OF_CREATOR | MUTUAL_FOLLOW_FRIENDS | SELF_ONLY

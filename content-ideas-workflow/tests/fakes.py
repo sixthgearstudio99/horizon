@@ -37,6 +37,9 @@ class FakeAirtable:
             parts.append(cur)
             results = [self._match(fields, part) for part in parts]
             return all(results) if fn.group(1) == "AND" else any(results)
+        bare = re.fullmatch(r"\{(.+?)\}", formula)  # a bare field: true when it has a value
+        if bare:
+            return bool(fields.get(bare.group(1)))
         m = re.fullmatch(r"\{(.+?)\}\s*(=|!=)\s*'(.*)'", formula)
         assert m, f"unsupported formula in fake: {formula}"
         name, op, value = m.groups()
@@ -63,6 +66,10 @@ class FakeAirtable:
 
     def update(self, table, record_id, fields):
         self.calls.append(("update", table, record_id, fields))
+        # Like Airtable, {"id": ...} keeps an uploaded attachment as it is (url, filename and all).
+        known = {a["id"]: a for a in getattr(self, "uploaded_attachments", [])}
+        fields = {k: [known.get(a.get("id"), a) if isinstance(a, dict) else a for a in v]
+                  if isinstance(v, list) else v for k, v in fields.items()}
         self._t(table)[record_id].update({k: v for k, v in fields.items() if v is not None})
         return {"id": record_id, "fields": dict(self._t(table)[record_id])}
 
@@ -71,6 +78,7 @@ class FakeAirtable:
         self.uploads.append((record_id, field, filename, content_type, data))
         att = {"id": f"att{len(self.uploads)}", "url": f"https://v5.airtableusercontent.com/{filename}",
                "filename": filename, "type": content_type, "size": len(data)}
+        self.uploaded_attachments = getattr(self, "uploaded_attachments", []) + [att]
         for table in self.tables.values():
             if record_id in table:
                 table[record_id].setdefault(field, []).append(att)

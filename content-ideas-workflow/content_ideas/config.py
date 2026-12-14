@@ -91,8 +91,11 @@ class Settings:
 
     @property
     def manual_posting(self) -> bool:
-        """[publishing] mode = "manual": you post from Airtable yourself; Blotato isn't used."""
-        return str(self.section("publishing").get("mode", "manual")).lower() != "blotato"
+        """You post from Airtable yourself: [publishing] mode = "manual", or "blotato" with no
+        BLOTATO_API_KEY yet (so the machine keeps making ready-to-post packs until Blotato is set up)."""
+        if str(self.section("publishing").get("mode", "manual")).lower() != "blotato":
+            return True
+        return not self.env("BLOTATO_API_KEY")
 
     @property
     def smtp_enabled(self) -> bool:

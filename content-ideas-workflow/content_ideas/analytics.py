@@ -33,6 +33,7 @@ log = logging.getLogger(__name__)
 IG_CODE = re.compile(r"instagram\.com/(?:[^/]+/)?(?:p|reel|reels|tv)/([A-Za-z0-9_-]+)")
 TWEET_ID = re.compile(r"(?:twitter|x)\.com/[^/]+/status(?:es)?/(\d+)")
 LI_ID = re.compile(r"(?:activity|share|ugcPost)[:-](\d{10,})")
+TIKTOK_ID = re.compile(r"tiktok\.com/.*?/(?:video|photo)/(\d+)")
 
 
 def shortcode_of(url: str | None) -> str | None:
@@ -41,8 +42,8 @@ def shortcode_of(url: str | None) -> str | None:
 
 
 def post_id_of(platform: str, url: str | None) -> str | None:
-    pattern = {"instagram": IG_CODE, "twitter": TWEET_ID, "linkedin": LI_ID}[platform]
-    m = pattern.search(url or "")
+    pattern = {"instagram": IG_CODE, "twitter": TWEET_ID, "linkedin": LI_ID, "tiktok": TIKTOK_ID}.get(platform)
+    m = pattern.search(url or "") if pattern else None
     return m.group(1) if m else None
 
 
@@ -52,6 +53,8 @@ def platform_of(url: str | None) -> str | None:
         return "instagram"
     if "linkedin.com" in url:
         return "linkedin"
+    if "tiktok.com" in url:
+        return "tiktok"
     if "twitter.com" in url or "x.com/" in url:
         return "twitter"
     return None
@@ -180,6 +183,12 @@ def scrape(settings: Settings, warnings: list[str] | None = None) -> list[dict[s
             raw = run_actor(settings.require_env("APIFY_API_TOKEN"), actor, run_input)
             got = [p for p in (normalise(r) for r in raw) if p]
             log.info("Scraped %d %s posts", len(got), name)
+            # Scrapers report problems (private account, wrong handle) as an item with an error field.
+            errors = {str(pick(r, "errorDescription", "error")) for r in raw
+                      if isinstance(r, dict) and pick(r, "errorDescription", "error")}
+            if errors and not got:
+                warnings.append(f"{name} analytics found no posts for {handle!r}: {'; '.join(sorted(errors))[:300]}")
+                log.warning("%s scraper said: %s", name, "; ".join(sorted(errors))[:300])
             posts += got
         except ConfigError:
             raise

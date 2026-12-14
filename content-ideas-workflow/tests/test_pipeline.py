@@ -1021,3 +1021,13 @@ def test_skipped_formats_are_asked_for_again(settings):
     package = generation.generate_package({"Title": "993 at 30"}, settings, claude, formats)
     assert [p["format"] for p in package["posts"]] == formats
     assert claude.copy_calls == 3
+
+
+def test_queue_matching_skips_platforms_without_analytics():
+    queue = [{"id": "recT", "fields": {"Format": "tiktok_video", "Caption": "x" * 40,
+                                       "Post URL": "https://www.tiktok.com/@sixthgearstudios/video/7400000000000000001"}},
+             {"id": "recS", "fields": {"Format": "tiktok_slideshow", "Caption": "y" * 40}}]
+    posts = [{"platform": "instagram", "post_id": "abc", "caption": "z" * 40, "format": "instagram_single"}]
+    analytics.match_queue(posts, queue)  # used to raise KeyError: 'tiktok'
+    assert analytics.post_id_of("tiktok", queue[0]["fields"]["Post URL"]) == "7400000000000000001"
+    assert "content_record_id" not in posts[0]

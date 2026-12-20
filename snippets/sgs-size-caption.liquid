@@ -9,17 +9,22 @@
   @param {variant} [variant] - The variant for this size with the other options chosen
   @param {product} product_resource - The product
   @param {string} [sale_win] - The open offer window, if any
+  @param {boolean} [show_price] - false when the price is already on the pill: then only the cm size
 
   @example
   {% render 'sgs-size-caption', index: 0, selected: true, label: value_label, variant: tile_variant, product_resource: product, sale_win: sgs_sale_win %}
 {%- enddoc -%}
 {%- assign label_parts = label | strip | split: ' / ' -%}
 <p class="sgs-size-caption" data-sgs-caption="{{ index }}"{% unless selected %} hidden{% endunless %}>
+  {%- if show_price == false -%}
+    {%- if label_parts.size > 1 -%}{{ label_parts[1] }}{%- endif -%}
+  {%- else -%}
   {%- if label_parts.size > 1 -%}{{ label_parts[1] }} · {% endif -%}
   {%- if variant != blank -%}
     <span class="sgs-tile-price">
       {%- if sale_win != blank -%}{% render 'sgs-sale-price', product_resource: product_resource, window: sale_win, amount: variant.price, part: 'now' %}{%- endif -%}
       <span class="sgs-tile-price__normal">{{ variant.price | money_without_trailing_zeros }}</span>
     </span>
+  {%- endif -%}
   {%- endif -%}
 </p>

@@ -1594,7 +1594,7 @@ html body .sgs-trustrow .sgs-trustrow__item--estimate {
   }
 }
 
-/* ---------- Delivery date right under Add to cart (snippets/sgs-getby.liquid) ---------- */
+/* ---------- Delivery line right under Add to cart (snippets/sgs-getby.liquid) ---------- */
 html body .product-form-buttons > .sgs-getby {
   flex: 0 0 100%;
   min-width: 0;
@@ -1620,19 +1620,6 @@ html body .sgs-getby__icon {
   display: block !important;
   flex-shrink: 0;
   color: var(--sgs-text, #EFE7DA);
-}
-
-html body .sgs-getby__line strong {
-  font-weight: 700;
-  color: var(--sgs-getby-date, #EFE7DA);
-}
-
-html body .sgs-getby__xmas {
-  display: block;
-  font-size: 12px;
-  line-height: 1.4;
-  text-align: center;
-  color: var(--sgs-text-2, #B8B0A3);
 }
 
 /* The delivery date shows once: under Add to cart. The trust row's date range stays only where there
@@ -2043,4 +2030,521 @@ html body .sgs-info__summary .sgs-label {
   letter-spacing: 0 !important;
   text-transform: none !important;
   color: inherit !important;
+}
+
+/* ==========================================================================
+   Product page polish (phones first; desktop unchanged unless noted)
+   ========================================================================== */
+
+/* First screen on phones: the poster is capped at 55% of the screen height (whole poster, never
+   cropped), with less air around it and the thumbnails, so title, price and stars show without
+   scrolling on a 390 x 844 screen */
+@media screen and (max-width: 749px) {
+  media-gallery .product-media-container--image {
+    padding: 6px 8px 8px !important;
+  }
+
+  media-gallery .product-media {
+    justify-content: center;
+  }
+
+  /* Full card width at the image's own shape. Not width: auto: with the image's "sizes" set to
+     67vw, Safari then drew it at 261px wide with empty bands above and below. */
+  media-gallery .product-media {
+    align-items: center;
+  }
+
+  media-gallery .product-media__image {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 55vh;
+    max-height: 55svh;
+    align-self: center;
+    object-fit: contain;
+  }
+
+  media-gallery slideshow-controls {
+    padding-inline: max(16px, var(--page-margin, 16px));
+    margin-block: 4px 0;
+  }
+
+  .product-information .product-details > :first-child {
+    margin-top: 4px;
+  }
+}
+
+/* Size pills: two lines, the size and its price (Bone; dark on the chosen pill) */
+.variant-option.sgs-size-pills .variant-option__button-label {
+  height: auto;
+  min-height: 56px;
+  padding-block: 6px;
+}
+
+.variant-option.sgs-size-pills .variant-option__button-label .sgs-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  line-height: 1.15;
+}
+
+.sgs-pill__price:empty {
+  display: none;
+}
+
+.sgs-pill__price {
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+}
+
+/* Finish pills with their "from" price: a little less side padding so they stay on one line */
+@media screen and (max-width: 749px) {
+  .sgs-finish .sgs-finish__card {
+    padding-inline: 10px !important;
+  }
+}
+
+/* Returns line, under the delivery line */
+html body .sgs-getby__returns {
+  display: block;
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--sgs-text-2, #B8B0A3);
+}
+
+/* Sticky add-to-cart bar: the size and price in full ("12×18 in · £25"); the separate price is
+   left out because it is in that line. On phones the title makes room for it. */
+.sticky-add-to-cart__bar .sticky-add-to-cart__price {
+  display: none !important;
+}
+
+.sticky-add-to-cart__bar .sticky-add-to-cart__variant {
+  overflow: visible !important;
+  white-space: nowrap;
+  text-overflow: clip !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.sgs-sticky-price {
+  font-weight: 600;
+}
+
+@media screen and (max-width: 749px) {
+  .sticky-add-to-cart__bar .sticky-add-to-cart__title {
+    display: none !important;
+  }
+
+  .sticky-add-to-cart__bar .sticky-add-to-cart__variant {
+    font-size: 15px !important;
+    font-weight: 500;
+    color: var(--sgs-text, #EFE7DA) !important;
+  }
+
+  .sticky-add-to-cart__bar .sticky-add-to-cart__info {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+/* The page keeps room at the bottom for the bar (height measured in sections/product-information.liquid) */
+.sgs-has-sticky .page-wrapper > footer {
+  padding-bottom: var(--sgs-sticky-space, 96px);
+}
+
+/* ==========================================================================
+   Section spacing on phones: at most 64px between one section's content and the next
+   (32px each side). Desktop unchanged.
+   ========================================================================== */
+@media screen and (max-width: 749px) {
+  :is(.sgs-grid, .sgs-cols, .sgs-news) {
+    padding-top: 32px !important;
+    padding-bottom: 32px !important;
+  }
+
+  .sgs-ccopy {
+    padding-top: 32px !important;
+    padding-bottom: 32px !important;
+  }
+
+  results-list.product-grid-container {
+    padding-bottom: 32px !important;
+  }
+
+  .sgs-footer__top {
+    padding-top: 32px !important;
+  }
+}
+
+/* ==========================================================================
+   Glass cards: one card look across the store, matching the Gift Trio cards. Product cards
+   (homepage, Complete the garage, collection grids), the product page buy box, gallery, What you
+   get tiles, FAQ and Buy it with. No backdrop blur: over the flat page green a tint, a Bone edge
+   and a top highlight look the same and cost nothing while scrolling. Real blur stays only on the
+   header, sticky bar and cart drawer.
+   ========================================================================== */
+:root {
+  --sgs-card-tint: rgb(22 74 58 / 0.5);
+  --sgs-card-edge: rgb(239 231 218 / 0.15);
+  --sgs-card-edge-hover: rgb(239 231 218 / 0.3);
+  --sgs-card-hl: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0) 160px);
+  --sgs-card-radius: 18px;
+  --sgs-card-pad: 10px;
+  --sgs-card-inner-radius: 10px;
+}
+
+.sgs-glass-card,
+.sgs-glass-surface,
+.sgs-card,
+.product-grid .product-card,
+.sgs-bw,
+.sgs-specs2__tile,
+html body .product-details .sgs-pdp-faq,
+.product-information media-gallery {
+  border: 0 !important;
+  border-radius: var(--sgs-card-radius) !important;
+  background: var(--sgs-card-hl), var(--sgs-card-tint) !important;
+  box-shadow: inset 0 0 0 1px var(--sgs-card-edge) !important;
+}
+
+/* Product cards: the image sits inside the card with matching corners; title and price keep the
+   card's padding plus a little more, so no text touches the edge */
+.sgs-card,
+.product-grid .product-card {
+  box-sizing: border-box;
+  padding: var(--sgs-card-pad);
+}
+
+.sgs-card .sgs-card__link {
+  gap: 14px;
+}
+
+.sgs-card__media,
+.product-grid .product-card .card-gallery {
+  border-radius: var(--sgs-card-inner-radius) !important;
+}
+
+.sgs-card .sgs-card__info {
+  padding: 0 6px 6px;
+}
+
+.product-grid .product-card .product-card__content {
+  padding: 0 6px 6px;
+}
+
+.product-grid .product-card .card-gallery {
+  margin-inline: -6px;
+}
+
+/* Product page gallery: one rounded card around the images (and the thumbnails on phones) */
+.product-information media-gallery {
+  box-sizing: border-box;
+  padding: var(--sgs-card-pad);
+}
+
+.product-information media-gallery .product-media-container--image {
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+.product-information media-gallery .product-media__image {
+  border-radius: var(--sgs-card-inner-radius) !important;
+  box-shadow: none !important;
+}
+
+@media screen and (max-width: 749px) {
+  .product-information media-gallery {
+    margin-inline: max(16px, var(--page-margin, 16px));
+    width: auto !important;
+  }
+}
+
+@media screen and (min-width: 750px) {
+  .product-information media-gallery {
+    padding: 16px;
+  }
+}
+
+/* What you get tiles, FAQ and Buy it with: the same card */
+.sgs-specs2__tile {
+  border-radius: 14px !important;
+}
+
+html body .product-details .sgs-pdp-faq {
+  --sgs-text: #EFE7DA;
+  --sgs-text-rgb: 239 231 218;
+  --sgs-text-2: #B8B0A3;
+  --sgs-line: rgb(239 231 218 / 0.15);
+  --color-foreground: 239 231 218;
+  padding: 18px 20px;
+  color: var(--sgs-text);
+}
+
+html body .product-details .sgs-pdp-faq :is(.sgs-info__body, .sgs-info__body p) {
+  color: var(--sgs-text-2) !important;
+}
+
+/* Hover (desktop pointer only): the card lifts 2px and its edge brightens */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .sgs-card,
+  .product-grid .product-card,
+  .sgs-trio {
+    transition:
+      transform 200ms ease-out,
+      box-shadow 200ms ease-out;
+  }
+
+  .sgs-card:hover,
+  .product-grid .product-card:hover,
+  .sgs-trio:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      inset 0 0 0 1px var(--sgs-card-edge-hover),
+      0 10px 24px rgb(4 18 14 / 0.3) !important;
+  }
+}
+
+/* Cards in a row share one height (a card without a make label no longer ends short) */
+.sgs-grid__item > .sgs-card,
+.product-grid .product-grid__item > .product-card {
+  height: 100%;
+}
+
+/* What you get tiles: room on both sides of the text when four share a row */
+.sgs-specs2__tile {
+  padding-inline: 12px !important;
+}
+
+/* Grid cards never use a real blur: Horizon's quick-add button (shown on desktop hover) gets a
+   solid Bottle Green instead of its frosted background */
+.product-grid .quick-add__button {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background-color: rgb(15 55 43 / 0.92) !important;
+  color: var(--sgs-text, #EFE7DA) !important;
+}
+
+
+/* ==========================================================================
+   Product page conversion pass (phones first)
+   ========================================================================== */
+
+/* Finish pills: two lines like the size pills (name / "from £59"), and a small "Ready to hang"
+   badge on the Framed pill's top edge, in the same style as "Most popular" on the sizes */
+html body .sgs-finish .sgs-finish__options .sgs-finish__card {
+  flex-direction: column;
+  gap: 2px;
+  height: auto;
+  min-height: 56px;
+  padding-block: 6px;
+  line-height: 1.15;
+  overflow: visible;
+}
+
+.sgs-finish .sgs-finish__price {
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.sgs-finish__badge {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  padding: 2px 8px;
+  border: 1px solid rgb(239 231 218 / 0.3);
+  border-radius: 999px;
+  background: #0F372B;
+  color: #EFE7DA;
+  font-family: var(--sgs-font-body);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.sgs-finish .sgs-finish__card--on .sgs-finish__badge {
+  border-color: #EFE7DA;
+}
+
+.product-details .sgs-finish .sgs-finish__label {
+  margin-bottom: 12px;
+}
+
+/* Offer strip under Add to cart: the whole sentence, on two lines if the screen is narrow, never
+   cut off with an ellipsis */
+html body .product-details .sgs-buy2 {
+  max-height: none;
+}
+
+html body .product-details .sgs-buy2__text {
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+  text-wrap: balance;
+  line-height: 1.35;
+}
+
+/* Delivery line: the van sits with the words (it used to hang at the far left when they wrapped) */
+html body .sgs-getby__line {
+  display: block;
+  text-wrap: balance;
+}
+
+html body .sgs-getby__icon {
+  display: inline-block !important;
+  margin-inline-end: 6px;
+  vertical-align: -3px;
+}
+
+/* Tap targets of at least 44px: the star rating link, "More payment options", "Shop all prints"
+   and the Buy it with print (its whole text block opens the print) */
+.sgs-revline {
+  min-height: 44px;
+  margin-block: -6px;
+}
+
+.product-details .shopify-payment-button__more-options {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.sgs-grid__view-all {
+  min-height: 44px;
+}
+
+.sgs-bw__info {
+  position: relative;
+}
+
+.sgs-bw__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+
+.sgs-bw__title::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+/* Taps answer straight away on the buy controls (no double-tap zoom wait) */
+:is(.sgs-finish__card, .variant-option.sgs-size-pills .variant-option__button-label, .sgs-bw__add, .sgs-trio__tier, .sgs-trio__add, button[ref='addToCartButton']) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Drawers and pop-ups: scrolling to the end of the cart or a pop-up doesn't scroll the page behind
+   it (iPhone), and their native controls and scrollbars follow the dark look */
+.theme-drawer__dialog,
+.cart-drawer__content,
+.quick-add-modal,
+.search-modal__content,
+.dialog-modal,
+.menu-drawer {
+  overscroll-behavior: contain;
+  color-scheme: dark;
+}
+
+.sgs-bw__meta {
+  white-space: nowrap;
+}
+
+/* ---------- Theme sale price on unframed prints (snippets/sgs-theme-sale.liquid) ----------
+   The normal price struck through, the price you pay in Bone, and a Vermilion badge: white, bold,
+   19px. The struck price has its own class because .compare-at-price is hidden further up. The cart
+   shows Shopify's own discounted prices (.sgs-cart-was), never one worked out here. */
+.sgs-theme-sale__was {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--sgs-text-2, #B8B0A3);
+  text-decoration-line: line-through;
+  text-decoration-thickness: 1.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.sgs-sale-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: var(--sgs-accent, #E8392B);
+  color: #fff;
+  font-family: var(--sgs-font-body, Inter, sans-serif);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+/* Wherever a price block carries the badge, let it wrap onto its own line instead of overflowing */
+[ref='priceContainer']:has(.sgs-sale-badge) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+/* Product page: the crossed-out price first, the price you pay beside it, then the badge */
+.product-details product-price .sgs-theme-sale__was {
+  order: 1;
+  font-size: 20px;
+  color: rgb(239 231 218 / 0.75);
+  text-decoration-thickness: 2px;
+}
+
+.product-details product-price .sgs-theme-sale__now {
+  order: 2;
+}
+
+.product-details product-price .sgs-sale-badge {
+  order: 3;
+}
+
+/* Custom product cards (home, recommendations) */
+.sgs-card__price-sale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+/* A cart line Shopify has discounted: the real normal price, struck through, beside what is charged */
+.cart-items__unit-price-wrapper .compare-at-price.sgs-cart-was {
+  display: inline !important;
+  margin-inline-start: 6px;
+  font-weight: 400;
+}
+
+/* ==========================================================================
+   Product page argument: the sticky bar's size and price
+   ========================================================================== */
+
+/* Phones: the size and the price stack, so a longer price ("£31.50") never runs under the button */
+@media screen and (max-width: 749px) {
+  .sticky-add-to-cart__bar .sticky-add-to-cart__variant {
+    white-space: normal !important;
+    line-height: 1.25;
+  }
+
+  .sticky-add-to-cart__bar .sgs-sticky-size,
+  .sticky-add-to-cart__bar .sgs-sticky-price {
+    display: block;
+  }
+
+  .sticky-add-to-cart__bar .sgs-sticky-sep {
+    display: none;
+  }
 }

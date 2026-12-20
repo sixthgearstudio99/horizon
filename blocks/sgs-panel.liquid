@@ -1,0 +1,42 @@
+{%- comment -%}
+  SixthGear: a glass card that holds other blocks, e.g. the product page buy box (title to Add to
+  cart and the delivery lines). The card look is the shared one in assets/sgs-studio.css (Glass
+  cards): Bottle Green tint a little lighter than the page, a 1px Bone edge, a soft highlight at the
+  top, 18px corners. No backdrop blur. The blocks inside keep the same spacing as outside it.
+{%- endcomment -%}
+<div class="sgs-panel sgs-glass-card" {{ block.shopify_attributes }}>
+  {% content_for 'blocks' %}
+</div>
+
+{% stylesheet %}
+  .sgs-panel {
+    display: flex;
+    flex-direction: column;
+    gap: inherit;
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 16px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .sgs-panel {
+      padding: 24px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Panel",
+  "tag": null,
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "A glass card around the blocks inside it."
+    }
+  ],
+  "blocks": [{ "type": "@theme" }, { "type": "@app" }],
+  "presets": [{ "name": "Panel" }]
+}
+{% endschema %}

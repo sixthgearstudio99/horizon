@@ -557,3 +557,78 @@
   ) {
   display: none !important;
 }
+
+/* ---------- "What our customers say" on phones: full heading, full-width cards, whole text ----------
+   Judge.me clamps the heading to one line (cut with an ellipsis where the font runs wider, as in
+   Safari), sizes cards to about two thirds of the screen and clamps the review text. On phones the
+   heading may wrap, each card takes the width between the arrows, and the review text and product
+   name show in full, in Bone. Star ratings are unchanged. */
+[id*='sgs_reviews_carousel'] .jdgm-title {
+  display: block !important;
+  overflow: visible !important;
+  white-space: normal !important;
+  text-overflow: clip !important;
+  -webkit-line-clamp: unset !important;
+  text-wrap: balance;
+}
+
+@media screen and (max-width: 749px) {
+  /* Judge.me shows the cards through a window (.jdgm-cards-wrapper) between the two arrows and
+     slides them by each card's measured width. Slimmer arrows give the window more room, and each
+     card is exactly the window's width, so one whole card shows at a time, never cropped. */
+  [id*='sgs_reviews_carousel'] .jdgm-content {
+    gap: 4px !important;
+  }
+
+  [id*='sgs_reviews_carousel'] .jdgm-content > .jdgm-arrow {
+    flex: 0 0 32px !important;
+    width: 32px !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  [id*='sgs_reviews_carousel'] .jdgm-cards-wrapper {
+    max-width: none !important;
+    container-type: inline-size;
+  }
+
+  [id*='sgs_reviews_carousel'] .jdgm-card {
+    flex: 0 0 100cqw !important;
+    width: 100cqw !important;
+    max-width: none !important;
+  }
+
+  [id*='sgs_reviews_carousel'] .jdgm-text,
+  [id*='sgs_reviews_carousel'] .jdgm-text > p {
+    display: block !important;
+    overflow: visible !important;
+    max-height: none !important;
+    -webkit-line-clamp: unset !important;
+    text-overflow: clip !important;
+  }
+
+  [id*='sgs_reviews_carousel'] .jdgm-product-name,
+  [id*='sgs_reviews_carousel'] .jdgm-product-name > a {
+    display: block !important;
+    color: var(--sgs-text, #EFE7DA) !important;
+    overflow: visible !important;
+    white-space: normal !important;
+    text-overflow: clip !important;
+    -webkit-line-clamp: unset !important;
+  }
+}
+
+/* Phones: no empty band under the reviews carousel before the email signup (at most 64px from the
+   last review to the next section's content) */
+@media screen and (max-width: 749px) {
+  [id*='sgs_reviews_carousel'] .jdgm-widget.jdgm-cards-carousel,
+  [id*='sgs_reviews_carousel'] .jdgm-cards-carousel > .jdgm-content {
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  html body .shopify-section[id$='__sgs_reviews_carousel'] .spacing-style {
+    padding-block-end: 8px !important;
+  }
+}

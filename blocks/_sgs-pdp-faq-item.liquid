@@ -1,6 +1,7 @@
 {%- liquid
   # SixthGear: one question in the product FAQ (blocks/sgs-pdp-faq.liquid). The answer can differ for
-  # custom posters, framed prints, unframed prints, and unframed prints without a framed version;
+  # custom posters, framed prints, unframed prints in a panoramic size (2:1, e.g. 20x10, 22x11 or
+  # 30x15, read from the chosen size), unframed prints, and unframed prints without a framed version;
   # [bracketed words] link to the framed version (custom.framed_version), or stay plain text
   # without one. An email address set on the question becomes a mailto link.
   assign bs = block.settings
@@ -21,6 +22,39 @@
     render 'sgs-is-custom', product_resource: product_resource, handles: settings.sgs_wall_excluded_handles
   endcapture
 
+  # Panoramic: the chosen size (else the first available one) is about twice as wide as it is tall
+  assign is_panoramic = false
+  if bs.answer_panoramic != blank
+    assign chosen_variant = product_resource.selected_or_first_available_variant
+    for option in product_resource.options_with_values
+      assign option_name = option.name | downcase
+      if option_name contains 'size'
+        assign option_index = option.position | minus: 1
+        capture size_key
+          render 'sgs-size-key', value: chosen_variant.options[option_index]
+        endcapture
+        assign dims = size_key | strip | remove: 'cm' | split: 'x'
+        if dims.size == 2
+          assign dim_a = dims[0] | plus: 0
+          assign dim_b = dims[1] | plus: 0
+          assign dim_long = dim_a
+          assign dim_short = dim_b
+          if dim_b > dim_a
+            assign dim_long = dim_b
+            assign dim_short = dim_a
+          endif
+          # 2:1 and wider (a ratio of 1.8 or more); 2:3 and 3:4 sizes are standard
+          assign long_x10 = dim_long | times: 10
+          assign short_x18 = dim_short | times: 18
+          if dim_short > 0 and long_x10 >= short_x18
+            assign is_panoramic = true
+          endif
+        endif
+        break
+      endif
+    endfor
+  endif
+
   assign answer = bs.answer | strip
   if sgs_custom contains 'true' and bs.answer_custom != blank
     assign answer = bs.answer_custom | strip
@@ -31,6 +65,8 @@
     if bs.answer_framed != blank
       assign answer = bs.answer_framed | strip
     endif
+  elsif is_panoramic
+    assign answer = bs.answer_panoramic | strip
   elsif has_version == false and bs.answer_unframed_no_version != blank
     assign answer = bs.answer_unframed_no_version | strip
   elsif bs.answer_unframed != blank
@@ -98,6 +134,12 @@
       "id": "answer_unframed",
       "label": "Answer on unframed prints",
       "info": "Optional. Used instead on unframed prints. [Bracketed words] link to the framed version (custom.framed_version)."
+    },
+    {
+      "type": "textarea",
+      "id": "answer_panoramic",
+      "label": "Answer on panoramic unframed prints",
+      "info": "Optional. Used instead on unframed prints in a 2:1 size (e.g. 20x10, 22x11, 30x15 in). [Bracketed words] link to the framed version (custom.framed_version)."
     },
     {
       "type": "textarea",

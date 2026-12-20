@@ -1,6 +1,6 @@
 {%- liquid
-  # SixthGear: three frame details with icons, on framed prints only (tag "framed" or "Framed" in
-  # the title, the same rule as the collection grids: snippets/sgs-framed-tag.liquid). Text and
+  # SixthGear: three frame details with icons, on framed prints only (tag "framed", the framed
+  # metafields, or "Framed" in the title; whichever collection the page was opened from). Text and
   # on/off in Theme settings > SixthGear: product page trust.
   assign show = settings.sgs_frame_feat_enabled
   if closest.product == blank
@@ -8,8 +8,12 @@
   endif
   if show
     capture is_framed
-      render 'sgs-framed-tag', product_resource: closest.product
+      render 'sgs-is-framed', product_resource: closest.product
     endcapture
+    assign framed_title = closest.product.title | downcase | remove: 'unframed'
+    if framed_title contains 'framed'
+      assign is_framed = 'true'
+    endif
     unless is_framed contains 'true'
       assign show = false
     endunless

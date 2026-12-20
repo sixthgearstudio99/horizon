@@ -7,6 +7,8 @@
   #   all_reviews_count, as in Judge.me's All Reviews Counter)
   # Nothing at all when Judge.me has no reviews, or fewer than Theme settings > SixthGear: reviews.
   # Display only: nothing here goes into structured data.
+  # One message, never two: on a print with no reviews of its own, Judge.me's product review widget
+  # (its "Be the first to write a review") is hidden, so only the labelled store rating shows.
   assign bs = block.settings
   assign product_resource = closest.product
 
@@ -15,6 +17,7 @@
     render 'sgs-product-review-count', product_resource: product_resource
   endcapture
   assign count = product_count | strip | plus: 0
+  assign own_count = count
   assign rating = 0
   assign is_product = false
   if count > 0
@@ -73,6 +76,14 @@
     endif
   endif
 -%}
+
+{%- if own_count == 0 and request.design_mode != true -%}
+  <style>
+    .shopify-section:has(.jdgm-review-widget):not(:has(.jdgm-cards-carousel, [id*='sgs_reviews_carousel'])) {
+      display: none !important;
+    }
+  </style>
+{%- endif -%}
 
 {%- if show -%}
   <div class="sgs-revline-wrap" {{ block.shopify_attributes }}>

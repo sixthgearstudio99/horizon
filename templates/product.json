@@ -130,7 +130,7 @@
                 "sgs_review_line": {
                   "type": "sgs-review-line",
                   "settings": {
-                    "store_text": "[rating]",
+                    "store_text": "Store rating [rating] from [count] reviews",
                     "product_text": "[rating]",
                     "anchor": "reviews",
                     "product_anchor": "judgeme_product_reviews"
@@ -627,6 +627,7 @@
                     "question": "Will it fit a standard frame?",
                     "answer": "Yes, our sizes fit standard frames.",
                     "answer_framed": "",
+                    "answer_panoramic": "Panoramic sizes need a made-to-measure frame — or choose [Framed] and it arrives ready to hang.",
                     "answer_unframed": "",
                     "answer_unframed_no_version": "",
                     "answer_custom": "Custom prints come in a 2:1 panoramic size (20 × 10, 22 × 11 or 30 × 15 in), so choose a frame made for that exact size, or choose Framed above.",

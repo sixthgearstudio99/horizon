@@ -8,9 +8,16 @@
   assign bs = block.settings
   assign product_resource = closest.product
 
+  # Framed print: the framed tag or metafields, or "Framed" in the title. Not the listing rule
+  # (snippets/sgs-framed-tag.liquid), which treats a framed print as unframed when the page was
+  # opened from a framed collection (/collections/framed-prints/products/...)
   capture is_framed
-    render 'sgs-framed-tag', product_resource: product_resource
+    render 'sgs-is-framed', product_resource: product_resource
   endcapture
+  assign framed_title = product_resource.title | downcase | remove: 'unframed'
+  if framed_title contains 'framed'
+    assign is_framed = 'true'
+  endif
 
   assign size_count = 0
   assign all_standard = true

@@ -3,7 +3,9 @@
   # the collections listed in "Show on collections" (the Gifts for Car Lovers collection by
   # default). Every price is read live from the products' variants:
   # - Small / Medium / Large = the 1st / 2nd / 3rd value of each product's Size option
-  # - the total is the three variants' prices added up
+  # - the total is the three variants' current prices added up: each one's sale price while the
+  #   theme sale is on (snippets/sgs-theme-sale.liquid, the same figure as its product page and
+  #   checkout), else its price
   # - the saving is half the cheapest of the three (the "3rd print half price" automatic
   #   discount), shown only while "Show trio saving" and Theme settings > SixthGear: Buy 2 offer
   #   are both on
@@ -136,7 +138,14 @@
               break
             endif
             assign ids = ids | append: chosen.id | append: ','
-            assign total = total | plus: chosen.price
+            capture chosen_price
+              render 'sgs-theme-sale', product_resource: pr, part: 'price', variant: chosen
+            endcapture
+            assign chosen_price = chosen_price | strip
+            if chosen_price == blank
+              assign chosen_price = chosen.price
+            endif
+            assign total = total | plus: chosen_price
             if cheapest == 0 or chosen.price < cheapest
               assign cheapest = chosen.price
             endif

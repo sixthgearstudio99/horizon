@@ -3309,21 +3309,34 @@
         "type": "text",
         "id": "sgs_why_2_text",
         "label": "Point 2: text",
-        "default": "Sizes up to 24x36 in, shot like a film still.",
-        "info": "Shown on every print, so keep it true for all of them."
+        "default": "Sizes up to [size] in, shot like a film still.",
+        "info": "[size] becomes the print's largest size, e.g. 24x36 or 30x15."
       },
       {
         "type": "text",
         "id": "sgs_why_3_title",
         "label": "Point 3: title",
         "default": "Framed and ready to hang",
-        "info": "On unframed prints that have a framed version, this point links to it (the same page as the Framed finish button)."
+        "info": "Shown on framed prints."
       },
       {
         "type": "text",
         "id": "sgs_why_3_text",
         "label": "Point 3: text",
         "default": "No frame hunting. Hang it the day it arrives."
+      },
+      {
+        "type": "text",
+        "id": "sgs_why_3_title_unframed",
+        "label": "Point 3 on unframed prints: title",
+        "default": "Rolled in a protective tube, ready for your frame",
+        "info": "Shown instead of point 3 on unframed prints."
+      },
+      {
+        "type": "text",
+        "id": "sgs_why_3_text_unframed",
+        "label": "Point 3 on unframed prints: text",
+        "info": "Optional."
       }
     ]
   },

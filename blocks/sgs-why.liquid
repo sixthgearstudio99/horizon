@@ -1,8 +1,10 @@
 {%- doc -%}
   SixthGear Studios: "Why SixthGear", three short points with simple line icons, under the trust row
-  on product pages. Heading and all text from Theme settings > SixthGear: product page argument. On an
-  unframed print that has a framed version, the third point links to it (the same page as the Framed
-  finish button, kept on the chosen size). Not on gift cards.
+  on product pages. Heading and all text from Theme settings > SixthGear: product page argument.
+  [size] in a point's text becomes this print's largest size (by area, from its Size option), e.g.
+  24x36 or 30x15. The third point follows the finish: framed prints show "Framed and ready to hang",
+  unframed prints their own point ("Rolled in a protective tube, ready for your frame"). Not on gift
+  cards.
 {%- enddoc -%}
 
 {%- liquid
@@ -18,17 +20,47 @@
     assign show = false
   endif
 
-  # Point 3 links to the framed version from an unframed print (custom.framed_version, like the Finish button)
+  # Point 3 follows the finish: unframed prints show their own point instead of "Framed and ready to hang"
   capture sgs_framed
     render 'sgs-is-framed', product_resource: p
   endcapture
-  assign framed_href = ''
-  unless sgs_framed contains 'true'
-    assign framed_ref = p.metafields.custom.framed_version.value
-    if framed_ref != blank and framed_ref.url != blank and framed_ref.id != p.id
-      assign framed_href = framed_ref.url
+  assign is_framed = false
+  if sgs_framed contains 'true'
+    assign is_framed = true
+  endif
+  assign title_lower = p.title | downcase | remove: 'unframed'
+  if title_lower contains 'framed'
+    assign is_framed = true
+  endif
+
+  # [size]: the largest size this print comes in, by area, e.g. 24x36 or 30x15
+  assign largest_size = ''
+  assign largest_area = 0
+  for option in p.options_with_values
+    assign option_name = option.name | downcase
+    if option_name contains 'size'
+      for value in option.values
+        capture size_key
+          render 'sgs-size-key', value: value.name
+        endcapture
+        assign size_key = size_key | strip
+        if size_key contains 'cm'
+          continue
+        endif
+        assign dims = size_key | split: 'x'
+        if dims.size == 2
+          assign dim_a = dims[0] | plus: 0
+          assign dim_b = dims[1] | plus: 0
+          assign size_area = dim_a | times: dim_b
+          if size_area > largest_area
+            assign largest_area = size_area
+            assign largest_size = size_key
+          endif
+        endif
+      endfor
+      break
     endif
-  endunless
+  endfor
   assign heading = settings.sgs_why_heading | strip
 -%}
 
@@ -44,8 +76,19 @@
         {%- liquid
           assign title_key = 'sgs_why_' | append: i | append: '_title'
           assign text_key = 'sgs_why_' | append: i | append: '_text'
+          if i == 3 and is_framed == false
+            assign title_key = 'sgs_why_3_title_unframed'
+            assign text_key = 'sgs_why_3_text_unframed'
+          endif
           assign title = settings[title_key] | strip
           assign text = settings[text_key] | strip
+          if text contains '[size]'
+            if largest_size != blank
+              assign text = text | replace: '[size]', largest_size
+            else
+              assign text = ''
+            endif
+          endif
         -%}
         {%- if title != blank -%}
           <li class="sgs-why__item">
@@ -61,11 +104,7 @@
                 <svg class="sgs-why__icon" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5v3"/><path d="M12 5.5l-6 4.5M12 5.5l6 4.5"/><rect x="4" y="10" width="16" height="11" rx="1"/><rect x="7" y="13" width="10" height="5" rx=".5"/></svg>
             {%- endcase -%}
             <span class="sgs-why__copy">
-              {%- if i == 3 and framed_href != blank -%}
-                <a class="sgs-why__title sgs-why__link" href="{{ framed_href }}" data-sgs-why-link>{{ title | escape }}</a>
-              {%- else -%}
-                <span class="sgs-why__title">{{ title | escape }}</span>
-              {%- endif -%}
+              <span class="sgs-why__title">{{ title | escape }}</span>
               {%- if text != blank -%}
                 <span class="sgs-why__text">{{ text | escape }}</span>
               {%- endif -%}
@@ -74,20 +113,6 @@
         {%- endif -%}
       {%- endfor -%}
     </ul>
-    {%- if framed_href != blank -%}
-      <script>
-        (function () {
-          // Same page as the Framed finish button, so it keeps the size chosen above
-          var link = document.currentScript.parentElement.querySelector('[data-sgs-why-link]');
-          if (!link) return;
-          var sync = function () {
-            var pill = document.querySelector('[data-sgs-finish-link]');
-            if (pill && pill.href) link.href = pill.href;
-          };
-          ['pointerdown', 'focus', 'click'].forEach(function (ev) { link.addEventListener(ev, sync); });
-        })();
-      </script>
-    {%- endif -%}
   </section>
 {%- elsif request.design_mode -%}
   <p class="sgs-why sgs-why--editor" {{ block.shopify_attributes }}>Why SixthGear: switched off or empty in Theme settings > SixthGear: product page argument.</p>

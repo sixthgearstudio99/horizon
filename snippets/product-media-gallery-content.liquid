@@ -134,6 +134,20 @@
   else
     assign sorted_media = selected_product.media
   endif
+
+  # SixthGear: framed prints aren't sold in the US, so US visitors don't see the shared "Framed
+  # Orders" picture. Matched by its file name: if the picture is ever replaced, update it here.
+  if localization.country.iso_code == 'US'
+    assign us_media = '' | split: ','
+    for media in sorted_media
+      if media.preview_image.src contains 'A68C1127-FEB9-4723-8DB5-9175D8682B16'
+        continue
+      endif
+      assign found_media = sorted_media | where: 'id', media.id
+      assign us_media = us_media | concat: found_media
+    endfor
+    assign sorted_media = us_media
+  endif
   assign has_image_drop = sorted_media | has: 'media_type', 'image'
 
   # Determine if we're in single column mode (carousel or grid with one column)

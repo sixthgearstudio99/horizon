@@ -163,6 +163,21 @@
           assign other_media = product.media | reject: 'src', product.featured_media
           assign media_list_to_show = product.featured_media | concat: other_media
 
+          # SixthGear: US visitors don't see the shared "Framed Orders" picture (framed prints
+          # aren't sold there), as in snippets/product-media-gallery-content.liquid
+          if localization.country.iso_code == 'US'
+            assign us_media = '' | split: ','
+            for media in media_list_to_show
+              if media.preview_image.src contains 'A68C1127-FEB9-4723-8DB5-9175D8682B16'
+                assign generic_media_size = generic_media_size | minus: 1
+                continue
+              endif
+              assign found_media = media_list_to_show | where: 'id', media.id
+              assign us_media = us_media | concat: found_media
+            endfor
+            assign media_list_to_show = us_media
+          endif
+
           # Don't overfetch media if we don't need to
           assign max_visible_slide_count = 1
           if settings.product_card_carousel

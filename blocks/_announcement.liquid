@@ -65,7 +65,7 @@
     {% endif %}
   >
     <p class="announcement-bar__text">
-      {{ display_text }}
+      {% render 'sgs-market-text', html: display_text %}
     </p>
 
     {% if block_settings.link != blank %}

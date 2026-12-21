@@ -13,6 +13,10 @@
 
 {%- liquid
   assign framed = product_resource.metafields.custom.framed_version.value
+  # Framed prints ship in the UK only; elsewhere, only a print with its own US framed version links to one
+  if localization.country.iso_code != 'GB'
+    assign framed = product_resource.metafields.custom.framed_version_us.value
+  endif
   if framed != blank and framed.url != blank and framed.id != product_resource.id and text != blank
     assign parts = text | split: '['
     assign before = parts.first

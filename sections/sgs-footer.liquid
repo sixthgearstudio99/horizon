@@ -27,7 +27,7 @@
           {%- endif -%}
         </a>
         {%- if s.tagline != blank -%}
-          <p class="sgs-footer__tagline">{{ s.tagline }}</p>
+          <p class="sgs-footer__tagline">{% render 'sgs-market-text', html: s.tagline %}</p>
         {%- endif -%}
 
         {%- if has_social -%}

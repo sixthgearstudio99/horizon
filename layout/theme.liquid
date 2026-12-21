@@ -67,6 +67,14 @@
       {%- render 'theme-editor' -%}
     {% endif %}
 
+    {%- comment -%} SixthGear: framed prints are sold in the UK only, so menus elsewhere leave out the framed collection {%- endcomment -%}
+    {%- if localization.country.iso_code != 'GB' -%}
+      <style>
+        a[href$='/collections/framed-prints'],
+        li:has(> a[href$='/collections/framed-prints']) { display: none !important; }
+      </style>
+    {%- endif -%}
+
     {{ content_for_header }}
   </head>
 
@@ -195,7 +203,12 @@
         data-product-transition="{{ settings.transition_to_main_product }}"
         data-template="{{ template }}"
       >
-        {{ content_for_layout }}
+        {%- comment -%} SixthGear: US visitors get US delivery and print wording {%- endcomment -%}
+        {% if localization.country.iso_code == 'US' %}
+          {%- render 'sgs-market-text', html: content_for_layout -%}
+        {% else %}
+          {{ content_for_layout }}
+        {% endif %}
       </main>
 
       <footer>

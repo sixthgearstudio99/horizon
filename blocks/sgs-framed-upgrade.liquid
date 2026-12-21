@@ -5,6 +5,10 @@
   assign bs = block.settings
   assign product_resource = closest.product
   assign framed = product_resource.metafields.custom.framed_version.value
+  # Framed prints ship in the UK only; elsewhere, only a print with its own US framed version links to one
+  if localization.country.iso_code != 'GB'
+    assign framed = product_resource.metafields.custom.framed_version_us.value
+  endif
 
   assign show = true
   if framed == blank or framed.url == blank or framed.id == product_resource.id or product_resource.gift_card?

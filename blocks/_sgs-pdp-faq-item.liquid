@@ -12,6 +12,10 @@
     render 'sgs-is-framed', product_resource: product_resource
   endcapture
   assign framed_version = product_resource.metafields.custom.framed_version.value
+  # Framed prints ship in the UK only; elsewhere, only a print with its own US framed version links to one
+  if localization.country.iso_code != 'GB'
+    assign framed_version = product_resource.metafields.custom.framed_version_us.value
+  endif
   assign has_version = false
   if framed_version != blank and framed_version.url != blank and framed_version.id != product_resource.id
     assign has_version = true

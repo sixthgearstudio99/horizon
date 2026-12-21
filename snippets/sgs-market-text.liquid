@@ -1,0 +1,52 @@
+{%- doc -%}
+  SixthGear Studios: page wording by market. US visitors get US delivery and print wording, and no
+  mention of framed prints (they're sold in the UK only); everyone else gets the text exactly as
+  written. Used on the page content (layout/theme.liquid), the product section (re-rendered on its
+  own when the size changes), the announcement bar and the footer. New UK wording added in the theme
+  editor or a product description needs a line here to change for US visitors.
+
+  @param {string} html - The text or HTML to show
+
+  @example
+  {% render 'sgs-market-text', html: section.settings.tagline %}
+{%- enddoc -%}
+
+{%- liquid
+  if localization.country.iso_code == 'US'
+    assign html = html | replace: 'From £25 · Free UK delivery', 'Free US delivery'
+    assign html = html | replace: 'Free UK delivery · Taxes included', 'Free US delivery'
+    assign html = html | replace: 'FREE UK Delivery', 'FREE US Delivery'
+    assign html = html | replace: 'Free UK delivery', 'Free US delivery'
+    assign html = html | replace: 'free UK delivery', 'free US delivery'
+    assign html = html | replace: 'Complimentary UK delivery', 'Free US delivery'
+    assign html = html | replace: 'UK delivery is free', 'US delivery is free'
+    assign html = html | replace: 'delivery is free across the UK', 'delivery is free across the US'
+    assign html = html | replace: 'for car lovers in the UK is easier', 'for car lovers is easier'
+    assign html = html | replace: 'rinted in the UK', 'rinted in the USA'
+    assign html = html | replace: 'rinted to order in the UK', 'rinted to order in the USA'
+    assign html = html | replace: 'ade to order in the UK', 'ade to order in the USA'
+    assign html = html | replace: 'print it in the UK', 'print it in the USA'
+    assign html = html | replace: 'printed and shipped from the UK', 'printed and shipped from the USA'
+    assign html = html | replace: '2 to 4 working days', '3 to 5 business days'
+    assign html = html | replace: '2–4 working days', '3–5 business days'
+    assign html = html | replace: 'working days', 'business days'
+    assign html = html | replace: 'Pick an unframed print, rolled in a tube for your own frame, or, for many designs, a framed version in a black wooden frame with a clear Perspex front, ready to hang when it arrives.', 'Every print arrives rolled in a tube, ready for your own frame.'
+    assign html = html | replace: 'Choose an unframed print, rolled in a tube, or, for many designs, a framed version in a black wooden frame with a clear Perspex front, ready to hang.', 'Every print arrives rolled in a tube, ready for your own frame.'
+    assign html = html | replace: 'Choose an unframed print, rolled in a tube, or a framed one in a black wooden frame with a clear Perspex front, ready to hang.', 'Every print arrives rolled in a tube, ready for your own frame.'
+    assign html = html | replace: 'Choose an unframed print, sent rolled in a tube, or framed Porsche wall art in a black wooden frame with a clear Perspex front, ready to hang.', 'Every print arrives rolled in a tube, ready for your own frame.'
+    assign html = html | replace: 'Many designs also come as framed car prints, in a black wooden frame with a clear Perspex front and ready to hang, or you can order an unframed print, sent rolled in a tube.', 'Every print arrives rolled in a tube, ready for your own frame.'
+    assign html = html | replace: 'available framed and ready to hang, or unframed to fit a standard frame', 'supplied unframed to fit a standard frame'
+    assign html = html | replace: 'Every design comes unframed, or in a black frame ready to hang.', 'Every print arrives rolled in a tube, ready for your own frame.'
+    assign html = html | replace: 'Framed or unframed', 'Ready for your frame'
+    assign html = html | replace: ', framed or unframed.', '.'
+    assign html = html | replace: 'grew up wanting, framed and ready to hang.', 'grew up wanting, ready for your wall.'
+    assign html = html | replace: 'Framed and ready to hang, or rolled in a tube for his own frame.', 'Rolled in a tube, ready for his own frame.'
+    assign html = html | replace: 'Framed car wall art for garages', 'Car wall art for garages'
+    assign html = html | replace: ' Want it done for you? Choose Framed and it arrives ready to hang.', ''
+    assign html = html | replace: ' — or choose Framed and it arrives ready to hang.', '.'
+    assign html = html | replace: ', or choose Framed above.', '.'
+    assign html = html | replace: 'Unframed: Supplied as an unframed print that fits standard frames / Framed: Arrives in a black wooden frame with a clear Perspex front, ready to hang', 'Supplied as an unframed print that fits standard frames'
+    assign html = html | replace: 'Unframed: supplied as an unframed print that fits standard frames / Framed: arrives in a black wooden frame with a clear Perspex front, ready to hang', 'Supplied as an unframed print that fits standard frames'
+  endif
+  echo html
+-%}

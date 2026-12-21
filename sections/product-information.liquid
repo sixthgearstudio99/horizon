@@ -1,3 +1,5 @@
+{%- comment -%} SixthGear: captured so its wording can follow the visitor's market (snippets/sgs-market-text.liquid) {%- endcomment -%}
+{%- capture sgs_section_html -%}
 <script type="application/ld+json">
   {{ closest.product | structured_data }}
 </script>
@@ -255,6 +257,8 @@
   product_details: product_details,
   additional_blocks: additional_blocks
 %}
+{%- endcapture -%}
+{%- render 'sgs-market-text', html: sgs_section_html -%}
 
 {% stylesheet %}
   .sticky-add-to-cart__bar {

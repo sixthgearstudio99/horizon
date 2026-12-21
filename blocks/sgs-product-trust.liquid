@@ -16,7 +16,7 @@
 
   # "Choose Framed above": only when this print has a framed version, so the Finish toggle is there
   assign has_framed_version = false
-  if closest.product.metafields.custom.framed_version.value != blank
+  if localization.country.iso_code == 'GB' and closest.product.metafields.custom.framed_version.value != blank
     assign has_framed_version = true
   endif
 -%}

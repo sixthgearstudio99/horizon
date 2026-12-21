@@ -18,6 +18,11 @@
   # sum from the visitor's own UK date, in case this page was cached on an earlier day.
   assign min_days = bs.production_min | plus: bs.delivery_min
   assign max_days = bs.production_max | plus: bs.delivery_max
+  # US orders: 5 to 10 business days in all, as in the US shipping rate's name
+  if localization.country.iso_code == 'US'
+    assign min_days = 5
+    assign max_days = 10
+  endif
   if max_days < min_days
     assign max_days = min_days
   endif

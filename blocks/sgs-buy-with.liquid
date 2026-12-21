@@ -67,6 +67,10 @@
     if twin != blank
       assign twin_ids = twin_ids | append: twin.id | append: ','
     endif
+    assign twin = current.metafields.custom.framed_version_us.value
+    if twin != blank
+      assign twin_ids = twin_ids | append: twin.id | append: ','
+    endif
     assign twin = current.metafields.custom.unframed_version.value
     if twin != blank
       assign twin_ids = twin_ids | append: twin.id | append: ','

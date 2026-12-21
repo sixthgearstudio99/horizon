@@ -258,7 +258,14 @@
   additional_blocks: additional_blocks
 %}
 {%- endcapture -%}
-{%- render 'sgs-market-text', html: sgs_section_html -%}
+{%- capture sgs_framed -%}{% render 'sgs-is-framed', product_resource: closest.product %}{%- endcapture -%}
+{%- liquid
+  assign sgs_framed_page = false
+  if sgs_framed contains 'true'
+    assign sgs_framed_page = true
+  endif
+  render 'sgs-market-text', html: sgs_section_html, framed: sgs_framed_page
+-%}
 
 {% stylesheet %}
   .sticky-add-to-cart__bar {

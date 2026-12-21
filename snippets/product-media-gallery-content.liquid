@@ -135,8 +135,8 @@
     assign sorted_media = selected_product.media
   endif
 
-  # SixthGear: framed prints aren't sold in the US, so US visitors don't see the shared "Framed
-  # Orders" picture. Matched by its file name: if the picture is ever replaced, update it here.
+  # SixthGear: the shared "Framed Orders" picture describes the UK frame, so US visitors don't
+  # see it. Matched by its file name: if the picture is ever replaced, update it here.
   if localization.country.iso_code == 'US'
     assign us_media = '' | split: ','
     for media in sorted_media

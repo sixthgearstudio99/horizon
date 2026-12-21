@@ -67,8 +67,8 @@
       {%- render 'theme-editor' -%}
     {% endif %}
 
-    {%- comment -%} SixthGear: framed prints are sold in the UK only, so menus elsewhere leave out the framed collection {%- endcomment -%}
-    {%- if localization.country.iso_code != 'GB' -%}
+    {%- comment -%} SixthGear: framed prints are sold in the UK and the US, so menus elsewhere leave out the framed collection {%- endcomment -%}
+    {%- if localization.country.iso_code != 'GB' and localization.country.iso_code != 'US' -%}
       <style>
         a[href$='/collections/framed-prints'],
         li:has(> a[href$='/collections/framed-prints']) { display: none !important; }

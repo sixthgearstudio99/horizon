@@ -150,6 +150,12 @@
             endif
           endif
 
+          # SixthGear: a print sold in one size only still shows that size
+          assign sgs_is_size = false
+          if option_name_lower contains 'size'
+            assign sgs_is_size = true
+          endif
+
           assign swatch_count = product_option.values | map: 'swatch' | compact | size
           assign variant_style = block_settings.variant_style
 
@@ -181,7 +187,7 @@
           endif
         -%}
 
-        {%- if product_option.values.size == 1 and variant_style != 'swatch' and block_settings.hide_single_choice -%}
+        {%- if product_option.values.size == 1 and variant_style != 'swatch' and block_settings.hide_single_choice and sgs_is_size != true -%}
           {%- comment -%} SixthGear: an option with only one choice (e.g. one paper) is not shown; it has no input to send {%- endcomment -%}
         {%- elsif product_option.values.size == 1 and variant_style != 'swatch' -%}
           <div

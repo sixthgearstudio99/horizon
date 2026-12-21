@@ -18,6 +18,8 @@
   assign has_framed_version = false
   if localization.country.iso_code == 'GB' and closest.product.metafields.custom.framed_version.value != blank
     assign has_framed_version = true
+  elsif localization.country.iso_code == 'US' and closest.product.metafields.custom.framed_version_us.value != blank
+    assign has_framed_version = true
   endif
 -%}
 

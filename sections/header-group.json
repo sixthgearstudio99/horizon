@@ -26,7 +26,7 @@
             "weight": "500",
             "letter_spacing": "normal",
             "case": "none",
-            "text_color": "#efe7da"
+            "text_color": "#f1eee9"
           },
           "blocks": {}
         }
@@ -65,7 +65,7 @@
           "static": true,
           "settings": {
             "menu": "main-menu",
-            "background_color": "#0f372b",
+            "background_color": "#141416",
             "text_color": "",
             "type_font_primary_size": "1rem",
             "menu_font_style": "inverse",
@@ -76,7 +76,7 @@
             "featured_collections_aspect_ratio": "16 / 9",
             "image_border_radius": 0,
             "navigation_bar": false,
-            "background_color_navigation_bar": "#0f372b",
+            "background_color_navigation_bar": "#141416",
             "text_color_navigation_bar": "",
             "drawer_accordion": false,
             "drawer_accordion_expand_first": false,
@@ -107,7 +107,7 @@
         "divider_size": "page-width",
         "divider_color": "",
         "border_width": 1,
-        "bottom_border_color": "#164a3a",
+        "bottom_border_color": "#212125",
         "actions_display_style": "icon",
         "actions_font_size": "0.875rem",
         "actions_font": "body",
@@ -117,11 +117,11 @@
         "background_color_bottom": "",
         "text_color_bottom": "",
         "bubble_style": "custom",
-        "bubble_background_color": "#efe7da",
-        "bubble_text_color": "#0f372b",
+        "bubble_background_color": "#f1eee9",
+        "bubble_text_color": "#141416",
         "enable_transparent_header_home": false,
         "home_inverse_logo": false,
-        "text_color_transparent_home": "#efe7da",
+        "text_color_transparent_home": "#f1eee9",
         "enable_transparent_header_product": false,
         "product_inverse_logo": false,
         "text_color_transparent_product": "",

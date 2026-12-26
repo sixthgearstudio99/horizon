@@ -247,10 +247,10 @@
             "show_product_name": true,
             "no_image_fallback": "review_text_only",
             "hide_arrows_mobile": false,
-            "header_text_color": "#0F372B",
-            "text_color": "#EFE7DA",
-            "card_color": "#164A3A",
-            "arrows_color": "#0F372B",
+            "header_text_color": "#141416",
+            "text_color": "#F1EEE9",
+            "card_color": "#212125",
+            "arrows_color": "#141416",
             "stars_color": "#E8392B"
           }
         }
@@ -271,7 +271,7 @@
         "section_height": "",
         "section_height_custom": 50,
         "background_media": "none",
-        "background_color": "#EFE7DA",
+        "background_color": "#F1EEE9",
         "video_position": "cover",
         "background_image_position": "cover",
         "toggle_overlay": false,
@@ -339,7 +339,7 @@
         "success_heading": "You're on the list",
         "discount_code": "",
         "success_text": "We'll email you when the next print is ready.",
-        "background_color": "#164A3A",
+        "background_color": "#212125",
         "padding-block-start": 80,
         "padding-block-end": 80
       }

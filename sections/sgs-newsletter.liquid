@@ -2,7 +2,7 @@
   assign s = section.settings
   assign form_id = 'SgsNewsletter-' | append: section.id
 
-  assign bg = s.background_color | default: '#0F372B'
+  assign bg = s.background_color | default: '#141416'
   assign bg_brightness = bg | color_brightness
   if bg_brightness < 128
     assign tone = 'dark'
@@ -370,7 +370,7 @@
       "type": "color",
       "id": "background_color",
       "label": "Background",
-      "default": "#0F372B"
+      "default": "#141416"
     },
     {
       "type": "range",

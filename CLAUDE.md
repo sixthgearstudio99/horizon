@@ -3,7 +3,7 @@
 ## Brand
 - Premium dark motorsport car-poster brand. UK store, British English.
 - Target buyers: gift buyers (Christmas, birthdays) and men aged 30–50 decorating a garage, man cave or office.
-- Palette: Bottle Green #0F372B (60%, backgrounds), Bone #EFE7DA (30%, text and light sections), Vermilion #E8392B (10% accent only: add to cart, offer strip, announcement bar, badges, logo red). Text on Vermilion: white, bold, 19px+. Prices in Bone, never Vermilion.
+- Palette: Graphite #141416 (60%, backgrounds; cards and bands one step lighter, #212125), Bone #F1EEE9 (30%, text and light sections), Vermilion #E8392B (10% accent only: add to cart, offer strip, announcement bar, badges, logo red). Text on Vermilion: white, bold, 19px+. Prices in Bone, never Vermilion. (Chosen 26 Dec 2026; replaces Bottle Green #0F372B, which the live theme uses until the redesign is published.)
 - Redesigns are allowed when asked, but always build them on a duplicate theme or preview first, never straight onto the live theme. Otherwise, change only what the task asks.
 
 ## Products and prices

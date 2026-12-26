@@ -11,8 +11,8 @@ html {
 }
 
 ::selection {
-  background: #EFE7DA;
-  color: #0F372B;
+  background: #F1EEE9;
+  color: #141416;
 }
 
 :focus-visible {
@@ -23,30 +23,30 @@ html {
 :root {
   --sgs-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --sgs-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --sgs-hairline-light: #164A3A;
-  --sgs-hairline-dark: #164A3A;
+  --sgs-hairline-light: #212125;
+  --sgs-hairline-dark: #212125;
   --sgs-label-size: 12px;
   --sgs-label-tracking: 0.15em;
 
-  /* Palette (60/30/10): Bottle Green page, header, footer and dark sections, with one lighter tint
-     for cards and borders; Bone for type on green and for light sections; Vermilion as the accent */
-  --sgs-bg: #0F372B;
-  --sgs-raised: #164A3A;
-  --sgs-surface: #164A3A;
-  --sgs-card-bg: #164A3A;
-  --sgs-line: #164A3A;
-  --sgs-text: #EFE7DA;
-  --sgs-text-rgb: 239 231 218;
-  --sgs-text-2: #B8B0A3;
+  /* Palette (60/30/10): Graphite page, header, footer and dark sections, with one lighter tint
+     for cards and borders; Bone for type on Graphite and for light sections; Vermilion as the accent */
+  --sgs-bg: #141416;
+  --sgs-raised: #212125;
+  --sgs-surface: #212125;
+  --sgs-card-bg: #212125;
+  --sgs-line: #212125;
+  --sgs-text: #F1EEE9;
+  --sgs-text-rgb: 241 238 233;
+  --sgs-text-2: #AEAAA3;
   /* The accent, Vermilion: Add to cart, the Buy 2 strip, the announcement bar, offer badges and
-     small icons only. Never small text on green (3.2:1). Hover: 8% darker. */
+     small icons only. Never small text on Graphite (4.4:1). Hover: 8% darker. */
   --sgs-accent: #E8392B;
   --sgs-accent-hover: #D32517;
-  /* Light sections (reviews, FAQ, comparison): Bone background, Bottle Green type */
-  --sgs-light-bg: #EFE7DA;
-  --sgs-light-text: #0F372B;
-  --sgs-light-text-2: #45645A;
-  --sgs-light-line: rgb(15 55 43 / 0.18);
+  /* Light sections (reviews, FAQ, comparison): Bone background, Graphite type */
+  --sgs-light-bg: #F1EEE9;
+  --sgs-light-text: #141416;
+  --sgs-light-text-2: #5A5A60;
+  --sgs-light-line: rgb(20 20 22 / 0.18);
   --sgs-red: var(--sgs-accent);
   /* Form errors: a light red, distinct from the sale accent */
   --sgs-error: #f87171;
@@ -452,7 +452,7 @@ button[ref='addToCartButton'] {
 .shopify-policy__body {
   font-size: 15px;
   line-height: 1.75;
-  color: rgb(var(--sgs-text-rgb, 239 231 218) / 0.62);
+  color: rgb(var(--sgs-text-rgb, 241 238 233) / 0.62);
 }
 
 .shopify-policy__body :is(h2, h3, h4) {
@@ -509,7 +509,7 @@ button[ref='addToCartButton'] {
   font-size: 20px;
   font-weight: 500;
   letter-spacing: 0;
-  color: var(--sgs-text, #EFE7DA);
+  color: var(--sgs-text, #F1EEE9);
 }
 
 .product-details product-price .sgs-sale {
@@ -525,7 +525,7 @@ button[ref='addToCartButton'] {
   order: 2;
   font-size: 15px;
   font-weight: 400;
-  color: var(--sgs-text-2, #B8B0A3);
+  color: var(--sgs-text-2, #AEAAA3);
 }
 
 /* The saving, after the price you pay and the original */
@@ -535,7 +535,7 @@ button[ref='addToCartButton'] {
   font-size: 13px !important;
   font-weight: 500;
   letter-spacing: 0;
-  color: var(--sgs-text, #EFE7DA);
+  color: var(--sgs-text, #F1EEE9);
 }
 
 /* One full price display: size and finish cards and the sticky bar show the current price only */
@@ -640,10 +640,10 @@ sticky-add-to-cart[data-sgs-past='true'] .sticky-add-to-cart__bar[data-stuck='tr
   }
 }
 
-/* ---------- Images loading: #164A3A placeholder, then a 200ms fade (snippets/sgs-media-preload.liquid) ---------- */
+/* ---------- Images loading: #212125 placeholder, then a 200ms fade (snippets/sgs-media-preload.liquid) ---------- */
 /* The gallery image's own box is the placeholder: it has the image's exact shape, so nothing moves */
 media-gallery .product-media {
-  background-color: #164A3A;
+  background-color: #212125;
 }
 
 html.sgs-fade img.sgs-pending {

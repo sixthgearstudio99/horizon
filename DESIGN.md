@@ -8,8 +8,8 @@ buy it without leaving the page they are on. The prints are the only decoration.
 ## Colour
 | Use | Colour |
 |---|---|
-| Pages, header, cart | Bottle Green `#0F372B`; raised panels `#164A3A` |
-| Text on green, light sections (shelf, sizes, reviews) | Bone `#EFE7DA` |
+| Pages, header, cart | Graphite `#141416`; raised panels `#212125` |
+| Text on Graphite, light sections (shelf, sizes, reviews) | Bone `#F1EEE9` |
 | Announcement bar and Add to cart only | Vermilion `#E8392B`, white bold 19px+ |
 
 Never Vermilion for prices, "Quick add", "Shop" buttons or links. Those are Bone.

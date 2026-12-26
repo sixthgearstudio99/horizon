@@ -50,7 +50,7 @@
       <li class="sgs-ptrust__item">
         {%- case icon -%}
           {%- when 'truck' -%}
-            <svg class="sgs-ptrust__icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"><path d="M1.5 5.5h10v8h-10zM11.5 8.5h3.6l2.4 2.6v2.4h-6z"/><circle cx="5" cy="14.5" r="1.6" fill="var(--sgs-bg, #0F372B)"/><circle cx="14.5" cy="14.5" r="1.6" fill="var(--sgs-bg, #0F372B)"/></svg>
+            <svg class="sgs-ptrust__icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"><path d="M1.5 5.5h10v8h-10zM11.5 8.5h3.6l2.4 2.6v2.4h-6z"/><circle cx="5" cy="14.5" r="1.6" fill="var(--sgs-bg, #141416)"/><circle cx="14.5" cy="14.5" r="1.6" fill="var(--sgs-bg, #141416)"/></svg>
           {%- when 'shield' -%}
             <svg class="sgs-ptrust__icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"><path d="M10 2l6.5 2.5v5c0 4-2.8 6.9-6.5 8.5-3.7-1.6-6.5-4.5-6.5-8.5v-5z"/><path d="M7 10l2.2 2.2L13.5 8" stroke-linecap="round"/></svg>
           {%- when 'return' -%}
@@ -143,12 +143,12 @@
     align-items: center;
     gap: 8px;
     min-width: 0;
-    color: var(--sgs-text, #EFE7DA);
+    color: var(--sgs-text, #F1EEE9);
   }
 
   .sgs-ptrust__icon {
     flex-shrink: 0;
-    color: var(--sgs-text-2, #B8B0A3);
+    color: var(--sgs-text-2, #AEAAA3);
   }
 
   .sgs-ptrust__text {
@@ -161,7 +161,7 @@
     align-items: center;
     min-height: 44px;
     text-decoration: underline;
-    text-decoration-color: rgb(var(--sgs-text-rgb, 239 231 218) / 0.3);
+    text-decoration-color: rgb(var(--sgs-text-rgb, 241 238 233) / 0.3);
     text-underline-offset: 3px;
     transition: color 0.3s ease, text-decoration-color 0.3s ease;
   }
@@ -171,7 +171,7 @@
   }
 
   a.sgs-ptrust__text:focus-visible {
-    outline: 1px solid var(--sgs-text, #EFE7DA);
+    outline: 1px solid var(--sgs-text, #F1EEE9);
     outline-offset: 2px;
   }
 
@@ -180,7 +180,7 @@
     display: grid;
     gap: 2px;
     padding-top: 14px;
-    border-top: 1px solid var(--sgs-line, #164A3A);
+    border-top: 1px solid var(--sgs-line, #212125);
   }
 
   .sgs-ptrust-wrap--line .sgs-ptrust__item {
@@ -193,7 +193,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px 16px;
     padding-top: 18px;
-    border-top: 1px solid var(--sgs-line, #164A3A);
+    border-top: 1px solid var(--sgs-line, #212125);
   }
 
   @container (min-width: 560px) {
@@ -247,9 +247,9 @@
     align-items: center;
     min-height: 44px;
     margin-block: -12px;
-    color: var(--sgs-text, #EFE7DA);
+    color: var(--sgs-text, #F1EEE9);
     text-decoration: underline;
-    text-decoration-color: rgb(var(--sgs-text-rgb, 239 231 218) / 0.3);
+    text-decoration-color: rgb(var(--sgs-text-rgb, 241 238 233) / 0.3);
     text-underline-offset: 3px;
   }
 
@@ -264,7 +264,7 @@
     line-height: 1.5;
     letter-spacing: 0.02em;
     text-transform: none;
-    color: var(--sgs-text, #EFE7DA);
+    color: var(--sgs-text, #F1EEE9);
   }
 {% endstylesheet %}
 

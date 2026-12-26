@@ -151,8 +151,8 @@
     align-items: center;
     min-height: var(--sgs-band-min-h-mobile);
     overflow: hidden;
-    background: var(--sgs-bg, #0F372B);
-    color: var(--sgs-text, #EFE7DA);
+    background: var(--sgs-bg, #141416);
+    color: var(--sgs-text, #F1EEE9);
   }
 
   @media screen and (min-width: 750px) {
@@ -180,7 +180,7 @@
     fill: rgb(255 255 255 / 0.08);
   }
 
-  /* Even Bottle Green wash, a little heavier on the text side, so no poster text shows through and
+  /* Even Graphite wash, a little heavier on the text side, so no poster text shows through and
      the Bone copy passes WCAG AA even over a white area of the photo (5.7:1 at 80%) */
   .sgs-band__media::before {
     content: '';
@@ -188,8 +188,8 @@
     inset: 0;
     z-index: 2;
     background:
-      linear-gradient(90deg, rgb(15 55 43 / 0.5) 0%, rgb(15 55 43 / 0) 70%),
-      rgb(15 55 43 / var(--sgs-band-overlay));
+      linear-gradient(90deg, rgb(20 20 22 / 0.5) 0%, rgb(20 20 22 / 0) 70%),
+      rgb(20 20 22 / var(--sgs-band-overlay));
   }
 
   .sgs-band__inner {
@@ -208,14 +208,14 @@
 
   .sgs-band__eyebrow {
     margin: 0 0 20px;
-    color: var(--sgs-text, #EFE7DA) !important;
+    color: var(--sgs-text, #F1EEE9) !important;
     opacity: 0.8;
   }
 
   .sgs-band .sgs-band__heading {
     max-width: 14ch;
     margin: 0;
-    color: var(--sgs-text, #EFE7DA);
+    color: var(--sgs-text, #F1EEE9);
     font-size: var(--sgs-h1) !important;
     line-height: 1.02 !important;
     text-wrap: balance;
@@ -230,7 +230,7 @@
     list-style: none;
     font-size: 15px;
     line-height: 1.5;
-    color: var(--sgs-text, #EFE7DA);
+    color: var(--sgs-text, #F1EEE9);
   }
 
   .sgs-band__point {
@@ -265,16 +265,16 @@
     line-height: 1.7;
     letter-spacing: 0.02em;
     text-transform: none;
-    color: var(--sgs-text, #EFE7DA);
+    color: var(--sgs-text, #F1EEE9);
   }
 
   .sgs-band .sgs-band__button,
   .sgs-band .sgs-band__button:hover {
     --button-padding-block: 18px;
     --button-padding-inline: 36px;
-    --button-color: var(--sgs-bg, #0F372B);
-    --button-background-color: var(--sgs-text, #EFE7DA);
-    --button-border-color: var(--sgs-text, #EFE7DA);
+    --button-color: var(--sgs-bg, #141416);
+    --button-background-color: var(--sgs-text, #F1EEE9);
+    --button-border-color: var(--sgs-text, #F1EEE9);
 
     margin-top: 36px;
     border-radius: 0;
@@ -283,7 +283,7 @@
   }
 
   .sgs-band .sgs-band__button:is(:hover, :focus-visible) {
-    --button-color: var(--sgs-text, #EFE7DA);
+    --button-color: var(--sgs-text, #F1EEE9);
     --button-background-color: transparent;
   }
 
@@ -299,7 +299,7 @@
     margin-inline: auto;
     padding: 16px var(--page-margin, 16px);
     font-size: 13px;
-    color: var(--sgs-text-2, #B8B0A3);
+    color: var(--sgs-text-2, #AEAAA3);
   }
 {% endstylesheet %}
 
@@ -327,7 +327,7 @@
     {
       "type": "range",
       "id": "overlay_opacity",
-      "label": "Bottle Green overlay",
+      "label": "Graphite overlay",
       "min": 0,
       "max": 90,
       "step": 5,

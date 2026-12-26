@@ -9,11 +9,11 @@
  */
 
 :root {
-  --sgs-jdgm-text: #EFE7DA;
-  --sgs-jdgm-text-2: #B8B0A3;
-  --sgs-jdgm-line: #164A3A;
-  --sgs-jdgm-bg: #0F372B;
-  --sgs-jdgm-raised: #164A3A;
+  --sgs-jdgm-text: #F1EEE9;
+  --sgs-jdgm-text-2: #AEAAA3;
+  --sgs-jdgm-line: #212125;
+  --sgs-jdgm-bg: #141416;
+  --sgs-jdgm-raised: #212125;
 }
 
 /* ---------- No reviews yet ---------- */
@@ -502,7 +502,7 @@
   letter-spacing: 0 !important;
   text-transform: none !important;
   text-decoration: underline !important;
-  text-decoration-color: rgb(var(--sgs-text-rgb, 239 231 218) / 0.3) !important;
+  text-decoration-color: rgb(var(--sgs-text-rgb, 241 238 233) / 0.3) !important;
   text-underline-offset: 3px;
   box-shadow: none !important;
 }
@@ -611,7 +611,7 @@
   [id*='sgs_reviews_carousel'] .jdgm-product-name,
   [id*='sgs_reviews_carousel'] .jdgm-product-name > a {
     display: block !important;
-    color: var(--sgs-text, #EFE7DA) !important;
+    color: var(--sgs-text, #F1EEE9) !important;
     overflow: visible !important;
     white-space: normal !important;
     text-overflow: clip !important;

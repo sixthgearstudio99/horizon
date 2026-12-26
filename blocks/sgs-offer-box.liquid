@@ -170,10 +170,10 @@
     width: 100%;
     height: 40px;
     overflow: hidden;
-    border: 1px solid #164A3A;
+    border: 1px solid #212125;
     border-radius: 999px;
-    background: #164A3A;
-    color: #EFE7DA;
+    background: #212125;
+    color: #F1EEE9;
     font-family: var(--sgs-font-body);
     font-size: 12px;
     font-weight: 500;
@@ -202,17 +202,17 @@
   .sgs-ticker::before {
     inset-inline-start: 0;
     border-radius: 999px 0 0 999px;
-    background: linear-gradient(90deg, #164A3A 30%, rgb(26 26 26 / 0));
+    background: linear-gradient(90deg, #212125 30%, rgb(26 26 26 / 0));
   }
 
   .sgs-ticker::after {
     inset-inline-end: 0;
     border-radius: 0 999px 999px 0;
-    background: linear-gradient(270deg, #164A3A 30%, rgb(26 26 26 / 0));
+    background: linear-gradient(270deg, #212125 30%, rgb(26 26 26 / 0));
   }
 
   .sgs-ticker:focus-visible {
-    outline: 2px solid #EFE7DA;
+    outline: 2px solid #F1EEE9;
     outline-offset: 3px;
   }
 
@@ -260,13 +260,13 @@
     margin-inline: 14px;
     font-size: 9px;
     letter-spacing: 0;
-    color: #B8B0A3;
+    color: #AEAAA3;
   }
 
   /* The offer: the accent, and only the current phase's (as the cart line) */
   .sgs-ticker__offer {
     display: none;
-    color: #EFE7DA;
+    color: #F1EEE9;
   }
 
   :root:not([data-sgs-spend-phase]) .sgs-ticker__offer[data-server-current],

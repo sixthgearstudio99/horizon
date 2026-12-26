@@ -7,14 +7,14 @@
  */
 
 :root {
-  --rv-green: #0f372b;
-  --rv-raised: #164a3a;
-  --rv-bone: #efe7da;
-  --rv-bone-2: rgb(239 231 218 / 0.76);
-  --rv-ink-2: #45645a;
+  --rv-dark: #141416;
+  --rv-raised: #212125;
+  --rv-bone: #f1eee9;
+  --rv-bone-2: rgb(241 238 233 / 0.76);
+  --rv-ink-2: #5a5a60;
   --rv-red: #e8392b;
   --rv-red-dark: #d32517;
-  --rv-line: rgb(239 231 218 / 0.22);
+  --rv-line: rgb(241 238 233 / 0.22);
   --rv-r: 10px;
   --rv-r-sm: 6px;
   --rv-gap: clamp(12px, 1.4vw, 20px);
@@ -46,7 +46,7 @@
 
 .rv-bone {
   background: var(--rv-bone);
-  color: var(--rv-green);
+  color: var(--rv-dark);
 }
 
 html body .rv-h2 {
@@ -116,16 +116,16 @@ html body .rv-h2 {
 
 .rv-btn--bone {
   background: var(--rv-bone);
-  color: var(--rv-green);
+  color: var(--rv-dark);
 }
 
 .rv-btn--bone:hover {
   background: #fff;
-  color: var(--rv-green);
+  color: var(--rv-dark);
 }
 
 .rv-bone .rv-btn--bone {
-  background: var(--rv-green);
+  background: var(--rv-dark);
   color: var(--rv-bone);
 }
 
@@ -142,12 +142,12 @@ html body .rv-h2 {
 .rv-btn--line:hover {
   border-color: var(--rv-bone);
   background: var(--rv-bone);
-  color: var(--rv-green);
+  color: var(--rv-dark);
 }
 
 .rv-bone .rv-btn--line:hover {
-  border-color: var(--rv-green);
-  background: var(--rv-green);
+  border-color: var(--rv-dark);
+  background: var(--rv-dark);
   color: var(--rv-bone);
 }
 
@@ -191,7 +191,7 @@ html body .rv-h2 {
 }
 
 .rv-bone .rv-card {
-  --rv-card-bg: var(--rv-green);
+  --rv-card-bg: var(--rv-dark);
 }
 
 .rv-card__media {
@@ -222,7 +222,7 @@ html body .rv-h2 {
 }
 
 .rv-card__placeholder {
-  fill: rgb(239 231 218 / 0.4);
+  fill: rgb(241 238 233 / 0.4);
 }
 
 .rv-card__flag {
@@ -231,7 +231,7 @@ html body .rv-h2 {
   left: 10px;
   padding: 5px 9px;
   border-radius: 4px;
-  background: var(--rv-green);
+  background: var(--rv-dark);
   color: var(--rv-bone);
   font-size: 13px;
   font-weight: 600;
@@ -303,7 +303,7 @@ html body .rv-card__price {
 
 .rv-card__add:hover {
   background: var(--rv-bone);
-  color: var(--rv-green);
+  color: var(--rv-dark);
 }
 
 .rv-card__add--off {
@@ -365,7 +365,7 @@ html body .rv-card__price {
 .rv-hero {
   display: flex;
   flex-direction: column;
-  background: var(--rv-green);
+  background: var(--rv-dark);
   color: var(--rv-bone);
 }
 
@@ -394,7 +394,7 @@ html body .rv-card__price {
   max-width: calc(100% - 24px);
   padding: 10px 14px;
   border-radius: var(--rv-r-sm);
-  background: var(--rv-green);
+  background: var(--rv-dark);
   color: var(--rv-bone);
   font-size: 14px;
   line-height: 1.3;
@@ -467,7 +467,7 @@ html body .rv-hero__heading {
 }
 
 .rv-stars {
-  background: linear-gradient(90deg, var(--rv-bone) var(--rv-stars, 0%), rgb(239 231 218 / 0.3) var(--rv-stars, 0%));
+  background: linear-gradient(90deg, var(--rv-bone) var(--rv-stars, 0%), rgb(241 238 233 / 0.3) var(--rv-stars, 0%));
   background-clip: text;
   -webkit-background-clip: text;
   color: transparent;
@@ -580,7 +580,7 @@ html body .rv-hero__heading {
   align-items: center;
   min-height: 44px;
   padding: 0 18px;
-  border: 1.5px solid rgb(15 55 43 / 0.35);
+  border: 1.5px solid rgb(20 20 22 / 0.35);
   border-radius: 8px;
   color: inherit;
   font-size: 15px;
@@ -595,13 +595,13 @@ html body .rv-hero__heading {
 
 .rv-tab:hover,
 .rv-chip:hover {
-  border-color: var(--rv-green);
+  border-color: var(--rv-dark);
 }
 
 .rv-tab.is-on,
 .rv-chip.is-on {
-  border-color: var(--rv-green);
-  background: var(--rv-green);
+  border-color: var(--rv-dark);
+  background: var(--rv-dark);
   color: var(--rv-bone);
 }
 
@@ -646,7 +646,7 @@ html body .rv-hero__heading {
   gap: 14px;
   margin-top: 36px;
   padding-top: 24px;
-  border-top: 1.5px solid rgb(15 55 43 / 0.2);
+  border-top: 1.5px solid rgb(20 20 22 / 0.2);
 }
 
 html body .rv-makes__heading {
@@ -744,7 +744,7 @@ legend.rv-buy__label {
 .rv-pill:has(:checked) {
   border-color: var(--rv-bone);
   background: var(--rv-bone);
-  color: var(--rv-green);
+  color: var(--rv-dark);
 }
 
 .rv-pill--on {
@@ -818,7 +818,7 @@ legend.rv-buy__label {
 
 /* ---------- Spotlight ---------- */
 .rv-spot {
-  background: var(--rv-green);
+  background: var(--rv-dark);
   color: var(--rv-bone);
 }
 
@@ -900,7 +900,7 @@ legend.rv-buy__label {
   height: 100%;
   overflow: hidden;
   border-radius: var(--rv-r);
-  background: var(--rv-green);
+  background: var(--rv-dark);
   color: inherit;
   text-decoration: none;
 }
@@ -1005,7 +1005,7 @@ legend.rv-buy__label {
   overflow: hidden;
   border-collapse: collapse;
   border-radius: var(--rv-r);
-  background: var(--rv-green);
+  background: var(--rv-dark);
   color: var(--rv-bone);
   font-size: 16px;
   font-variant-numeric: tabular-nums;
@@ -1078,13 +1078,13 @@ legend.rv-buy__label {
 /* ---------- Photo and text ---------- */
 .rv-split {
   padding-block: var(--rv-space);
-  background: var(--rv-green);
+  background: var(--rv-dark);
   color: var(--rv-bone);
 }
 
 .rv-split.rv-bone {
   background: var(--rv-bone);
-  color: var(--rv-green);
+  color: var(--rv-dark);
 }
 
 .rv-split__in {
@@ -1191,12 +1191,12 @@ legend.rv-buy__label {
   overscroll-behavior: contain;
   border: 0;
   border-radius: 16px 16px 0 0;
-  background: var(--rv-green);
+  background: var(--rv-dark);
   color: var(--rv-bone);
 }
 
 .rv-quick::backdrop {
-  background: rgb(6 20 15 / 0.72);
+  background: rgb(5 5 6 / 0.72);
 }
 
 html:has(.rv-quick[open]) {
@@ -1230,7 +1230,7 @@ html:has(.rv-quick[open]) {
   height: 44px;
   border: 0;
   border-radius: 8px;
-  background: var(--rv-green);
+  background: var(--rv-dark);
   color: var(--rv-bone);
   cursor: pointer;
 }
@@ -1424,7 +1424,7 @@ html body .rv-addons__heading {
 
 .rv-addon__add:hover {
   background: var(--rv-bone);
-  color: var(--rv-green);
+  color: var(--rv-dark);
 }
 
 .rv-promise {
@@ -1515,7 +1515,7 @@ html body .announcement-bar--sgs-bold .announcement-bar__text * {
   }
 }
 
-/* Header: solid green, menu in sentence case at a readable size */
+/* Header: solid Graphite, menu in sentence case at a readable size */
 html body .header .menu-list__link-title,
 html body .header .menu-list__link {
   letter-spacing: 0 !important;
@@ -1528,7 +1528,7 @@ html body .header[data-sticky-state='active'] {
 }
 
 html body .header[data-sticky-state='active'] .header__underlay-closed {
-  background: var(--rv-green) !important;
+  background: var(--rv-dark) !important;
 }
 
 /* Collection and search */
@@ -1659,7 +1659,7 @@ html body .product-details .sgs-bw__add {
 
 /* Finish and size: rectangles, the chosen one solid Bone */
 html body :is(.variant-option.sgs-size-pills .variant-option__button-label, .sgs-finish .sgs-finish__options .sgs-finish__card, .sgs-trio__tier) {
-  border: 1.5px solid rgb(239 231 218 / 0.4) !important;
+  border: 1.5px solid rgb(241 238 233 / 0.4) !important;
   border-radius: 8px !important;
   background: transparent !important;
   box-shadow: none !important;
@@ -1719,10 +1719,10 @@ html body button[ref='addToCartButton']:hover:not(:disabled) {
   background: var(--rv-red-dark) !important;
 }
 
-/* Judge.me's "Write a review" in Bottle Green, not the app's teal */
+/* Judge.me's "Write a review" in Graphite, not the app's teal */
 html body .jdgm-widget .jdgm-write-rev-link {
-  border-color: var(--rv-green) !important;
-  background: var(--rv-green) !important;
+  border-color: var(--rv-dark) !important;
+  background: var(--rv-dark) !important;
 }
 
 /* ---------- Collection header and filters: get to the prints ---------- */
@@ -1766,7 +1766,7 @@ html body :is(.facets, .facets--horizontal, .facets-toggle, .facets-mobile-wrapp
 }
 
 html body .variant-option.sgs-size-pills .variant-option__button-label:has(.sgs-pill-popular):not(:has(:checked)) {
-  border-color: rgb(239 231 218 / 0.4) !important;
+  border-color: rgb(241 238 233 / 0.4) !important;
 }
 
 /* Room for the badge on the pill's top edge */
@@ -1791,7 +1791,7 @@ html body :is(.sgs-glass-card, .sgs-glass-surface):not(.sgs-panel) {
 }
 
 html body .sgs-trio__tier:has(:checked) * {
-  color: var(--rv-green) !important;
+  color: var(--rv-dark) !important;
 }
 
 html body .sgs-trio__add {
@@ -1810,7 +1810,7 @@ html body #cart-drawer .theme-drawer__dialog,
 html body #cart-drawer :is(.cart-drawer__content, .cart-drawer__summary, .theme-drawer__header) {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
-  background: var(--rv-green) !important;
+  background: var(--rv-dark) !important;
 }
 
 html body .cart-items__title {
@@ -1826,7 +1826,7 @@ html body .cart__checkout-button {
   min-height: 56px;
   border-color: var(--rv-bone) !important;
   background: var(--rv-bone) !important;
-  color: var(--rv-green) !important;
+  color: var(--rv-dark) !important;
   font-size: 18px !important;
   font-weight: 700 !important;
 }
@@ -1839,7 +1839,7 @@ html body .sticky-add-to-cart__bar {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
   background: var(--rv-raised) !important;
-  box-shadow: 0 -8px 24px rgb(6 20 15 / 0.4) !important;
+  box-shadow: 0 -8px 24px rgb(5 5 6 / 0.4) !important;
 }
 
 /* Phones: total and Check out always in view, so the summary stays short */

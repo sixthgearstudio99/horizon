@@ -33,7 +33,7 @@
 
   assign hero_alt = hero_image.alt | default: featured_product.title | default: shop.name | escape
 
-  assign bg = s.background_color | default: '#0F372B'
+  assign bg = s.background_color | default: '#141416'
   assign bg_brightness = bg | color_brightness
   if bg_brightness < 128
     assign tone = 'dark'
@@ -251,10 +251,10 @@
 
 {% stylesheet %}
   .sgs-hero {
-    --sgs-hero-fg: #0F372B;
-    --sgs-hero-fg-muted: rgb(15 55 43 / 0.62);
-    --sgs-hero-fg-faint: rgb(15 55 43 / 0.4);
-    --sgs-hero-line: rgb(15 55 43 / 0.14);
+    --sgs-hero-fg: #141416;
+    --sgs-hero-fg-muted: rgb(20 20 22 / 0.62);
+    --sgs-hero-fg-faint: rgb(20 20 22 / 0.4);
+    --sgs-hero-line: rgb(20 20 22 / 0.14);
     --sgs-hero-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     --sgs-hero-header-offset: 0px;
 
@@ -285,7 +285,7 @@
   }
 
   .sgs-hero--dark {
-    --sgs-hero-fg: #EFE7DA;
+    --sgs-hero-fg: #F1EEE9;
     --sgs-hero-fg-muted: rgb(245 243 239 / 0.66);
     --sgs-hero-fg-faint: rgb(245 243 239 / 0.42);
     --sgs-hero-line: rgb(245 243 239 / 0.14);
@@ -756,8 +756,8 @@
   @media screen and (max-width: 749px) {
     .sgs-hero,
     .sgs-hero--full {
-      --sgs-hero-bg: #0F372B;
-      --sgs-hero-fg: #EFE7DA;
+      --sgs-hero-bg: #141416;
+      --sgs-hero-fg: #F1EEE9;
       --sgs-hero-fg-muted: rgb(245 243 239 / 0.7);
       --sgs-hero-fg-faint: rgb(245 243 239 / 0.45);
       --sgs-hero-line: rgb(245 243 239 / 0.14);
@@ -768,7 +768,7 @@
       min-height: 0;
       /* Clears the header group exactly (0 when the header is not transparent) */
       padding-block: var(--sgs-hero-header-offset) 0;
-      background-color: #0F372B;
+      background-color: #141416;
     }
 
     .sgs-hero::before,
@@ -843,7 +843,7 @@
     .sgs-hero__content {
       max-width: none;
       padding: 44px 24px 56px;
-      background-color: #0F372B;
+      background-color: #141416;
     }
 
     .sgs-hero__eyebrow {
@@ -1089,7 +1089,7 @@
       "type": "color",
       "id": "background_color",
       "label": "Background",
-      "default": "#0F372B"
+      "default": "#141416"
     },
     {
       "type": "color",

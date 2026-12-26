@@ -8,14 +8,14 @@
 
 ## Products and prices
 - Unframed (Printify/Jondo): 12x18 £25, 16x24 £35, 24x36 £45. Semi Glossy paper, rolled in a protective tube.
-- Framed (Print Clever): £59 / £75 / £99. Black wooden frame, clear Perspex front, ready to hang. Framed and unframed are separate products, linked by Finish pills.
+- Framed (Print Clever): £65 / £85 / £119 (12x18, 16x24, 24x36; raised from £59 / £75 / £99 on 26 Dec 2026, never shown as a saving). Black wooden frame, clear Perspex front, ready to hang. Framed and unframed are separate products, linked by Finish pills.
 - NEVER hard-code prices, discounts or offer text. Always read live product/variant prices, discounts and theme settings.
 
 ## Offers
 - Offers are controlled by Shopify discounts and theme settings, not code.
-- Current (checked in a live cart on 2 Dec 2026): Buy 2 unframed, get the 3rd half price (automatic discount "3rd print half price"). If more than one discount ever applies, they don't combine: Shopify applies the best one.
+- Current (checked in a live cart on 26 Dec 2026): 10% off when a customer buys 3 or more unframed prints (automatic discount "10% off 3 or more unframed prints"). Codes: WELCOME10 (first order) and THANKS15 (past customers). Discounts don't combine: Shopify applies the best one.
 - Framed is excluded from all offers.
-- Gift-set bundles (3 curated prints) must be priced no lower than the Buy 2 deal would give.
+- Gift-set bundles (3 curated prints) must be priced no lower than the current multi-buy offer would give.
 
 ## UK consumer law (must follow)
 - No fake urgency, countdown timers or stock claims. No fake or AI-written reviews, ratings or stats. No made-up "was" or compare-at prices.

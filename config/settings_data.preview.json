@@ -78,6 +78,7 @@
     "cart_price_font": "subheading",
     "show_cart_note": false,
     "show_add_discount_code": true,
+    "auto_open_cart_drawer": true,
     "drawer_background_color": "{{ settings.color_palette.background }}",
     "drawer_border_color": "{{ settings.color_palette.color3 }}",
     "icon_stroke": "default",

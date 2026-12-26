@@ -1,8 +1,7 @@
 {%- doc -%}
   SixthGear Studios: which value of this option gets the "Most popular" tag, lower-cased, or nothing.
   Theme settings > SixthGear: product page. The exact value named there wins; otherwise the sizes
-  listed for unframed or for framed prints (only list a size the order data shows sells best);
-  otherwise, with "Tag the middle size" on, the middle one of 3 or more sizes.
+  listed for unframed or for framed prints (only list a size the order data shows sells best).
 
   @param {object} product_option - The product option (from options_with_values)
   @param {product} [product_resource] - The product, to tell framed from unframed
@@ -40,9 +39,6 @@
     endif
     if tagged != ''
       echo tagged
-    elsif settings.sgs_popular_middle and product_option.values.size >= 3
-      assign middle = product_option.values.size | minus: 1 | divided_by: 2 | floor
-      echo product_option.values[middle].name | downcase | strip
     endif
   endif
 -%}

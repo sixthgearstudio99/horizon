@@ -209,10 +209,8 @@
     "sgs_why_2_text": "Sizes up to [size] in, shot like a film still.",
     "sgs_why_3_title": "Framed and ready to hang",
     "sgs_why_3_text": "No frame hunting. Hang it the day it arrives.",
-    "sgs_popular_middle": false,
+    "sgs_popular_middle": true,
     "sgs_popular_value": "",
-    "sgs_popular_unframed": "16x24",
-    "sgs_popular_framed": "24x36, 36x24",
     "sgs_popular_label": "Most popular",
     "content_for_index": [],
     "blocks": {

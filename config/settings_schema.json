@@ -3420,13 +3420,6 @@
         "content": "A tag on one size button. Use it only for a choice that genuinely sells the most."
       },
       {
-        "type": "checkbox",
-        "id": "sgs_popular_middle",
-        "label": "Tag the middle size",
-        "default": false,
-        "info": "Off by default: only tag a size as most popular if your order data shows it. On products with 3 or more sizes, the middle one."
-      },
-      {
         "type": "text",
         "id": "sgs_popular_value",
         "label": "Tag this option value instead",

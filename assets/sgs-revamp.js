@@ -134,7 +134,7 @@ document.addEventListener('click', async (event) => {
     add.setAttribute('aria-disabled', 'true');
     const label = add.firstChild;
     const text = label.textContent;
-    label.textContent = 'Adding';
+    label.textContent = 'Adding…';
     const problem = await addToCart(add.dataset.rvAdd);
     if (add.isConnected) {
       label.textContent = problem ? 'Try again' : text;

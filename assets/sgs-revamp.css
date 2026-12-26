@@ -1878,3 +1878,34 @@ html body .sticky-add-to-cart__bar {
     margin-top: 10px;
   }
 }
+
+:is(.rv-btn, .rv-chip, .rv-tab, .rv-pill, .rv-card__add, .rv-addon__add, .rv-quick__close) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.rv-card__img, .rv-room__img, .rv-room__name svg, .rv-btn) {
+    transition: none !important;
+  }
+
+  .rv-card:hover .rv-card__img,
+  .rv-room__link:hover :is(.rv-room__img, svg) {
+    transform: none;
+  }
+}
+
+/* The theme lets Check out scroll away when the summary is tall. Only on very short screens here */
+@media (max-width: 749px) and (min-height: 560px) {
+  html body .theme-drawer__dialog[cart-summary-sticky='false'] .cart-drawer__summary {
+    position: sticky;
+  }
+
+  html body .theme-drawer__dialog[cart-summary-sticky='false'] .cart-drawer__items {
+    overflow-y: auto;
+  }
+}
+
+html body .jdgm-product-name a {
+  color: var(--rv-bone);
+}

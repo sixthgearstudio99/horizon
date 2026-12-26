@@ -251,9 +251,12 @@
         {% endform %}
       </span>
     {% endif %}
-    <div class="cart-totals__item cart-totals__tax-note cart-primary-typography">
-      {% render 'tax-info', has_discounts_enabled: settings.show_add_discount_code %}
-    </div>
+    {%- comment -%} SixthGear: not in the UK, where "Shipping is calculated at checkout" sat above "Free UK delivery" {%- endcomment -%}
+    {%- unless localization.country.iso_code == 'GB' -%}
+      <div class="cart-totals__item cart-totals__tax-note cart-primary-typography">
+        {% render 'tax-info', has_discounts_enabled: settings.show_add_discount_code %}
+      </div>
+    {%- endunless -%}
     {%- comment -%} SixthGear: free UK delivery comes from an automatic discount applied at checkout {%- endcomment -%}
     {%- if localization.country.iso_code == 'GB' -%}
       <p class="sgs-cart-delivery">

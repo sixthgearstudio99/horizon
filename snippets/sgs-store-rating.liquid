@@ -1,0 +1,20 @@
+{%- doc -%}
+  SixthGear Studios: the store's live Judge.me rating as "5.0|5" (average, number of reviews), or
+  nothing when there are none or fewer than Theme settings > SixthGear: reviews. Never typed in.
+
+  @example
+  {%- capture store_rating -%}{% render 'sgs-store-rating' %}{%- endcapture -%}
+{%- enddoc -%}
+
+{%- liquid
+  assign jm = shop.metafields.judgeme
+  assign count = jm.all_reviews_count.value | default: jm.all_reviews_count | plus: 0
+  assign rating = jm.all_reviews_rating.value | default: jm.all_reviews_rating | plus: 0
+  assign min_reviews = settings.sgs_reviews_min | default: 1 | plus: 0
+  if count > 0 and count >= min_reviews and rating > 0
+    assign x10 = rating | times: 10 | round
+    assign whole = x10 | divided_by: 10 | floor
+    assign tenth = x10 | modulo: 10
+    echo whole | append: '.' | append: tenth | append: '|' | append: count
+  endif
+-%}

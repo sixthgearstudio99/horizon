@@ -1,0 +1,121 @@
+{%- doc -%}
+  SixthGear Studios: "Complete the wall" in the cart drawer: up to three prints that aren't in the
+  basket, each with a one-tap Add. Uses the size of the first unframed print in the basket when the
+  suggestion comes in it, else its first size. Live prices after the automatic discount. Turn it off
+  or choose the collection in Theme settings > SixthGear: cart suggestions.
+  Added by assets/sgs-revamp.js.
+
+  @example
+  {% render 'sgs-cart-addons' %}
+{%- enddoc -%}
+
+{%- liquid
+  assign source = settings.sgs_addons_collection | default: collections['featured']
+  assign limit = settings.sgs_addons_count | default: 3
+  assign shown = 0
+
+  # What's in the basket, and the first unframed print's size
+  assign in_cart = ','
+  assign want_key = ''
+  for item in cart.items
+    assign in_cart = in_cart | append: item.product.id | append: ','
+    if want_key == blank
+      capture item_framed
+        render 'sgs-is-framed', product_resource: item.product
+      endcapture
+      unless item_framed contains 'true'
+        for o in item.options_with_values
+          assign oname = o.name | downcase
+          if oname contains 'size'
+            capture want_key
+              render 'sgs-size-key', value: o.value
+            endcapture
+          endif
+        endfor
+      endunless
+    endif
+    # The same picture in the other finish isn't a suggestion either
+    assign other_a = item.product.metafields.custom.unframed_version.value
+    if other_a != blank
+      assign in_cart = in_cart | append: other_a.id | append: ','
+    endif
+  endfor
+-%}
+
+{%- if settings.sgs_addons_enabled and cart.item_count > 0 and source != blank -%}
+  {%- capture addons -%}
+    {%- for p in source.products -%}
+      {%- if shown >= limit -%}{%- break -%}{%- endif -%}
+      {%- liquid
+        assign id_key = ',' | append: p.id | append: ','
+        if in_cart contains id_key or p.available == false or p.gift_card?
+          continue
+        endif
+        capture p_framed
+          render 'sgs-is-framed', product_resource: p
+        endcapture
+        if p_framed contains 'true'
+          continue
+        endif
+        capture p_custom
+          render 'sgs-is-custom', product_resource: p, handles: settings.sgs_getby_custom_handles
+        endcapture
+        if p_custom contains 'true'
+          continue
+        endif
+        assign size_idx = -1
+        for o in p.options_with_values
+          assign oname = o.name | downcase
+          if oname contains 'size'
+            assign size_idx = forloop.index0
+            break
+          endif
+        endfor
+        assign v = p.first_available_variant
+        if size_idx >= 0 and want_key != blank
+          for candidate in p.variants
+            capture c_key
+              render 'sgs-size-key', value: candidate.options[size_idx]
+            endcapture
+            if c_key == want_key and candidate.available
+              assign v = candidate
+              break
+            endif
+          endfor
+        endif
+        assign price = v.price
+        capture now_raw
+          render 'sgs-theme-sale', product_resource: p, variant: v, part: 'price', amount: v.price
+        endcapture
+        assign now_raw = now_raw | strip
+        if now_raw != blank
+          assign price = now_raw | plus: 0
+        endif
+        capture title
+          render 'sgs-short-title', product_resource: p
+        endcapture
+        capture size_label
+          render 'sgs-size-label', value: v.options[size_idx]
+        endcapture
+        assign size_text = size_label | strip | split: ' / ' | first
+        assign shown = shown | plus: 1
+      -%}
+      <li class="rv-addon">
+        <a class="rv-addon__media" href="{{ p.url }}?variant={{ v.id }}" tabindex="-1" aria-hidden="true">
+          {{ p.featured_media.preview_image | image_url: width: 200 | image_tag: widths: '120, 200', sizes: '60px', loading: 'lazy', alt: '' }}
+        </a>
+        <div class="rv-addon__info">
+          <a class="rv-addon__title" href="{{ p.url }}?variant={{ v.id }}">{{ title | strip | escape }}</a>
+          <span class="rv-addon__meta">{% if size_idx >= 0 %}{{ size_text }}, {% endif %}{{ price | money_without_trailing_zeros }}</span>
+        </div>
+        <button class="rv-addon__add" type="button" data-rv-add="{{ v.id }}">Add<span class="visually-hidden"> {{ title | strip | escape }}</span></button>
+      </li>
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- if addons contains 'rv-addon' -%}
+    <section class="rv-addons" aria-labelledby="RvAddons">
+      <h3 class="rv-addons__heading" id="RvAddons">{{ settings.sgs_addons_heading | escape }}</h3>
+      <ul class="rv-addons__list" role="list">{{ addons }}</ul>
+    </section>
+  {%- endif -%}
+{%- endif -%}

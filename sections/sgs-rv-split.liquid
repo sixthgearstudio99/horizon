@@ -1,0 +1,73 @@
+{%- liquid
+  assign s = section.settings
+  assign p = s.product
+  assign image = s.image | default: p.featured_media.preview_image
+  assign href = s.button_link
+  if href == blank and p != blank
+    assign href = p.url
+  endif
+-%}
+
+<section class="rv-split rv-split--{{ s.image_side }}{% if s.tone == 'bone' %} rv-bone{% endif %}" aria-labelledby="RvSplit-{{ section.id }}">
+  <div class="rv-wrap rv-split__in">
+    <div class="rv-split__media" style="--rv-ratio: {{ s.ratio }}">
+      {%- if image != blank -%}
+        {{
+          image
+          | image_url: width: 1536
+          | image_tag: widths: '390, 540, 750, 1000, 1300, 1536', sizes: '(max-width: 749px) and (-webkit-min-device-pixel-ratio: 2.5) 67vw, (min-width: 750px) 50vw, 100vw', loading: 'lazy', class: 'rv-split__img', alt: image.alt
+        }}
+      {%- else -%}
+        {{ 'lifestyle-2' | placeholder_svg_tag: 'rv-split__img' }}
+      {%- endif -%}
+    </div>
+    <div class="rv-split__copy">
+      <h2 id="RvSplit-{{ section.id }}" class="rv-h2">{{ s.heading }}</h2>
+      {%- if s.text != blank -%}<div class="rv-text">{{ s.text }}</div>{%- endif -%}
+      {%- if section.blocks.size > 0 -%}
+        {%- capture points -%}
+          {%- for block in section.blocks -%}
+            <li {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</li>
+          {%- endfor -%}
+        {%- endcapture -%}
+        {%- if s.numbered -%}
+          <ol class="rv-points rv-points--num" role="list">{{ points }}</ol>
+        {%- else -%}
+          <ul class="rv-points" role="list">{{ points }}</ul>
+        {%- endif -%}
+      {%- endif -%}
+      {%- if p != blank and s.show_price -%}
+        <p class="rv-split__price">From {% render 'sgs-from-price', product_resource: p %}</p>
+      {%- endif -%}
+      {%- if s.button_label != blank -%}
+        <a class="rv-btn rv-btn--bone" href="{{ href | default: routes.all_products_collection_url }}">{{ s.button_label | escape }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Photo and text",
+  "tag": "div",
+  "class": "rv-section",
+  "max_blocks": 4,
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Photo" },
+    { "type": "select", "id": "image_side", "label": "Photo side on desktop", "options": [{ "value": "left", "label": "Left" }, { "value": "right", "label": "Right" }], "default": "left" },
+    { "type": "select", "id": "ratio", "label": "Photo shape", "options": [{ "value": "4 / 5", "label": "Portrait" }, { "value": "1 / 1", "label": "Square" }, { "value": "3 / 2", "label": "Landscape" }], "default": "1 / 1" },
+    { "type": "select", "id": "tone", "label": "Background", "options": [{ "value": "green", "label": "Bottle Green" }, { "value": "bone", "label": "Bone" }], "default": "green" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Heading" },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "checkbox", "id": "numbered", "label": "Number the points", "default": false },
+    { "type": "product", "id": "product", "label": "Product" },
+    { "type": "checkbox", "id": "show_price", "label": "Show the product's live price", "default": true },
+    { "type": "text", "id": "button_label", "label": "Button" },
+    { "type": "url", "id": "button_link", "label": "Button link", "info": "Leave empty to link to the product." }
+  ],
+  "blocks": [
+    { "type": "point", "name": "Point", "settings": [{ "type": "text", "id": "text", "label": "Text" }] }
+  ],
+  "presets": [{ "name": "Photo and text" }]
+}
+{% endschema %}

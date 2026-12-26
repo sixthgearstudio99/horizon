@@ -65,7 +65,23 @@
     {% endif %}
   >
     <p class="announcement-bar__text">
-      {% render 'sgs-market-text', html: display_text %}
+      {%- liquid
+        # SixthGear: "[discount]" becomes the live discount ("10% off", Theme settings > SixthGear:
+        # offers). When the discount is off, the part of the message that mentions it is left out.
+        # Parts are separated by " · "; on phones only the first shows, so it stays on one line.
+        assign pct = settings.sgs_discount_percent | plus: 0
+        assign parts = display_text | split: ' · '
+        assign part_no = 0
+      -%}
+      {%- for part in parts -%}
+        {%- if part contains '[discount]' -%}
+          {%- if settings.sgs_discount_enabled != true or pct < 1 -%}{%- continue -%}{%- endif -%}
+          {%- assign offer_text = pct | append: '% off' -%}
+          {%- assign part = part | replace: '[discount]', offer_text -%}
+        {%- endif -%}
+        {%- assign part_no = part_no | plus: 1 -%}
+        <span class="rv-bar__part">{% render 'sgs-market-text', html: part %}</span>
+      {%- endfor -%}
     </p>
 
     {% if block_settings.link != blank %}
@@ -90,7 +106,8 @@
       "type": "inline_richtext",
       "id": "text",
       "label": "t:settings.text",
-      "default": "t:text_defaults.shop_our_latest_arrivals"
+      "default": "t:text_defaults.shop_our_latest_arrivals",
+      "info": "[discount] shows the live discount, e.g. 10% off. Separate parts with a middle dot ( · ): phones show the first part only."
     },
     {
       "type": "url",

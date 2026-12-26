@@ -1,7 +1,7 @@
 {%- doc -%}
   SixthGear Studios gallery look: self-hosted fonts (SIL Open Font License 1.1).
-  Inter Display 700 for headings (bold, uppercase); Inter 400/500/600 for body, labels, buttons
-  and prices. Inter Tight stays loaded for anything still asking for it.
+  Archivo ExtraBold, slightly expanded, for headings (one 14KB file); Inter 400/500/600 for body,
+  labels, buttons and prices. Inter Display is the old heading face, no longer used by default. Inter Tight stays loaded for anything still asking for it.
   The two above-the-fold faces are preloaded, and each family has a metric-matched local
   fallback (size-adjust / ascent / descent overrides) so swapping in the web font doesn't shift
   the layout. The older --sgs-font-mono token now points at Inter, so every label follows.
@@ -10,10 +10,28 @@
   {% render 'sgs-fonts' %}
 {%- enddoc -%}
 
-{{ 'sgs-inter-display-700.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+{{ 'sgs-archivo-800.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
 {{ 'sgs-inter-400.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
 
 <style>
+  @font-face {
+    font-family: 'SGS Archivo';
+    src: url('{{ 'sgs-archivo-800.woff2' | asset_url }}') format('woff2');
+    font-weight: 600 900;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  /* Measured against Arial Bold, so headings keep their size while the font loads */
+  @font-face {
+    font-family: 'SGS Archivo Fallback';
+    src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Arial');
+    size-adjust: 114.84%;
+    ascent-override: 76.46%;
+    descent-override: 18.29%;
+    line-gap-override: 0%;
+  }
+
   @font-face {
     font-family: 'SGS Inter Display';
     src: url('{{ 'sgs-inter-display-700.woff2' | asset_url }}') format('woff2');
@@ -84,7 +102,7 @@
   }
 
   :root {
-    --sgs-font-display: 'SGS Inter Display', 'SGS Inter Tight Fallback', sans-serif;
+    --sgs-font-display: 'SGS Archivo', 'SGS Archivo Fallback', sans-serif;
     --sgs-font-body: 'SGS Inter', 'SGS Inter Fallback', sans-serif;
     --sgs-font-mono: var(--sgs-font-body);
 

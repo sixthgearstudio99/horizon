@@ -1,0 +1,50 @@
+{%- comment -%}
+  SixthGear Studios: the quick-add sheet's contents, fetched for one product by assets/sgs-revamp.js
+  (/products/<handle>?section_id=sgs-quick-add). Not placed on any page.
+{%- endcomment -%}
+{%- if product != blank -%}
+  {%- capture sheet -%}
+    {%- liquid
+      capture short_title
+        render 'sgs-short-title', product_resource: product
+      endcapture
+      capture make
+        render 'sgs-product-make', product_resource: product
+      endcapture
+      capture is_framed
+        render 'sgs-is-framed', product_resource: product
+      endcapture
+      assign make = make | strip
+      assign image = product.featured_media.preview_image
+    -%}
+    <div class="rv-sheet">
+      <div class="rv-sheet__media">
+        {%- if image != blank -%}
+          {{ image | image_url: width: 900 | image_tag: widths: '300, 450, 600, 900', sizes: '(min-width: 750px) 380px, 120px', class: 'rv-sheet__img', alt: '' }}
+        {%- endif -%}
+      </div>
+      <div class="rv-sheet__body">
+        <div class="rv-sheet__titles">
+          {%- if make != blank -%}<p class="rv-card__make">{{ make | escape }}</p>{%- endif -%}
+          <h2 class="rv-sheet__title" id="RvQuickTitle" tabindex="-1">{{ short_title | strip | escape }}</h2>
+          <p class="rv-sheet__finish">
+            {%- if is_framed contains 'true' -%}Black wooden frame, clear Perspex front, ready to hang{%- else -%}Rolled in a protective tube, ready for your own frame{%- endif -%}
+          </p>
+        </div>
+        {% render 'sgs-rv-buy', product_resource: product, swap_finish: true %}
+        <p class="rv-sheet__foot">
+          <span>{{ settings.sgs_getby_text | escape }}</span>
+          <a class="rv-link" href="{{ product.url }}">Full details</a>
+        </p>
+      </div>
+    </div>
+  {%- endcapture -%}
+  {% render 'sgs-market-text', html: sheet %}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "SixthGear quick add",
+  "settings": []
+}
+{% endschema %}

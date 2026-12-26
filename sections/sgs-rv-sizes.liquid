@@ -1,0 +1,137 @@
+{%- liquid
+  # The three sizes of one print with their live unframed and framed prices, beside a photo that
+  # shows the sizes together. Framed sizes are matched to unframed ones; a size sold only one way
+  # shows only that price.
+  assign s = section.settings
+  assign p = s.product
+  assign framed = p.metafields.custom.framed_version.value
+  if localization.country.iso_code != 'GB'
+    assign framed = p.metafields.custom.framed_version_us.value
+  endif
+  assign size_idx = -1
+  for o in p.options_with_values
+    assign oname = o.name | downcase
+    if oname contains 'size'
+      assign size_idx = forloop.index0
+      break
+    endif
+  endfor
+  assign framed_idx = -1
+  for o in framed.options_with_values
+    assign oname = o.name | downcase
+    if oname contains 'size'
+      assign framed_idx = forloop.index0
+      break
+    endif
+  endfor
+  assign places = s.places | newline_to_br | split: '<br />'
+-%}
+
+{%- if p != blank and size_idx >= 0 -%}
+  <section class="rv-sizes rv-bone" aria-labelledby="RvSizes-{{ section.id }}">
+    <div class="rv-wrap rv-sizes__in">
+      <div class="rv-sizes__media">
+        {%- if s.image != blank -%}
+          {{
+            s.image
+            | image_url: width: 1536
+            | image_tag: widths: '390, 540, 750, 1000, 1300, 1536', sizes: '(max-width: 749px) and (-webkit-min-device-pixel-ratio: 2.5) 67vw, (min-width: 750px) 58vw, 100vw', loading: 'lazy', class: 'rv-sizes__img', alt: s.image.alt
+          }}
+        {%- else -%}
+          {{ 'lifestyle-1' | placeholder_svg_tag: 'rv-sizes__img' }}
+        {%- endif -%}
+      </div>
+      <div class="rv-sizes__copy">
+        <h2 id="RvSizes-{{ section.id }}" class="rv-h2">{{ s.heading }}</h2>
+        <table class="rv-sizes__table">
+          <caption class="visually-hidden">Sizes and prices</caption>
+          <thead>
+            <tr>
+              <th scope="col">Size</th>
+              <th scope="col">Unframed</th>
+              {%- if framed_idx >= 0 -%}<th scope="col">Framed</th>{%- endif -%}
+            </tr>
+          </thead>
+          <tbody>
+            {%- for value in p.options_with_values[size_idx].values -%}
+              {%- liquid
+                assign v = nil
+                for candidate in p.variants
+                  if candidate.options[size_idx] == value.name
+                    assign v = candidate
+                    break
+                  endif
+                endfor
+                if v == blank
+                  continue
+                endif
+                capture now_raw
+                  render 'sgs-theme-sale', product_resource: p, variant: v, part: 'price', amount: v.price
+                endcapture
+                assign now_raw = now_raw | strip
+                assign now_num = v.price
+                if now_raw != blank
+                  assign now_num = now_raw | plus: 0
+                endif
+                capture size_label
+                  render 'sgs-size-label', value: value.name
+                endcapture
+                assign size_parts = size_label | strip | split: ' / '
+                capture key
+                  render 'sgs-size-key', value: value.name
+                endcapture
+                assign framed_price = ''
+                if framed_idx >= 0
+                  for fv in framed.variants
+                    capture fkey
+                      render 'sgs-size-key', value: fv.options[framed_idx]
+                    endcapture
+                    if fkey == key
+                      assign framed_price = fv.price | money_without_trailing_zeros
+                      break
+                    endif
+                  endfor
+                endif
+                assign row = forloop.index0
+                assign place = places[row] | strip
+              -%}
+              <tr>
+                <th scope="row">
+                  <span class="rv-sizes__size">{{ size_parts[0] }}</span>
+                  <span class="rv-sizes__sub">{{ size_parts[1] }}{% if place != blank %}, {{ place | escape }}{% endif %}</span>
+                </th>
+                <td>
+                  {{ now_num | money_without_trailing_zeros }}
+                  {%- if now_num < v.price %} <span class="visually-hidden">normal price </span><s>{{ v.price | money_without_trailing_zeros }}</s>{%- endif -%}
+                </td>
+                {%- if framed_idx >= 0 -%}<td>{{ framed_price | default: '–' }}</td>{%- endif -%}
+              </tr>
+            {%- endfor -%}
+          </tbody>
+        </table>
+        {%- if s.text != blank -%}<div class="rv-text">{{ s.text }}</div>{%- endif -%}
+        {%- if s.button_label != blank -%}
+          <a class="rv-btn rv-btn--line" href="{{ s.button_link | default: p.url }}">{{ s.button_label | escape }}</a>
+        {%- endif -%}
+      </div>
+    </div>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Size guide",
+  "tag": "div",
+  "class": "rv-section",
+  "settings": [
+    { "type": "product", "id": "product", "label": "Print", "info": "An unframed print. Its sizes and live prices fill the table, with its framed version's." },
+    { "type": "image_picker", "id": "image", "label": "Photo", "info": "One that shows the sizes side by side." },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Which size suits your wall?" },
+    { "type": "textarea", "id": "places", "label": "Where each size works", "info": "One per line, smallest first." },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "text", "id": "button_label", "label": "Button" },
+    { "type": "url", "id": "button_link", "label": "Button link" }
+  ],
+  "presets": [{ "name": "Size guide" }]
+}
+{% endschema %}

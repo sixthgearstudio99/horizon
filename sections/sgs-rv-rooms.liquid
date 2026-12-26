@@ -1,0 +1,58 @@
+{%- assign s = section.settings -%}
+
+<section class="rv-rooms" aria-labelledby="RvRooms-{{ section.id }}">
+  <div class="rv-wrap">
+    <h2 id="RvRooms-{{ section.id }}" class="rv-h2">{{ s.heading }}</h2>
+    <ul class="rv-rooms__list" role="list">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign c = block.settings.collection
+          assign image = block.settings.image | default: c.image | default: c.products.first.featured_image
+        -%}
+        <li class="rv-room" {{ block.shopify_attributes }}>
+          <a class="rv-room__link" href="{{ c.url | default: routes.collections_url }}">
+            <span class="rv-room__media">
+              {%- if image != blank -%}
+                {{
+                  image
+                  | image_url: width: 1200
+                  | image_tag: widths: '300, 450, 600, 800, 1000, 1200', sizes: '(max-width: 749px) and (-webkit-min-device-pixel-ratio: 2.5) 60vw, (min-width: 750px) 32vw, 92vw', loading: 'lazy', class: 'rv-room__img', alt: ''
+                }}
+              {%- else -%}
+                {{ 'collection-1' | placeholder_svg_tag: 'rv-room__img' }}
+              {%- endif -%}
+            </span>
+            <span class="rv-room__name">
+              {{ block.settings.title | default: c.title | escape }}
+              <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20"><path d="M3 10h13M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
+            </span>
+          </a>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Shop by room",
+  "tag": "div",
+  "class": "rv-section",
+  "max_blocks": 3,
+  "settings": [
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Where's it going?" }
+  ],
+  "blocks": [
+    {
+      "type": "room",
+      "name": "Room",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "title", "label": "Name", "info": "Optional. Leave empty for the collection's title." },
+        { "type": "image_picker", "id": "image", "label": "Photo", "info": "Optional. Leave empty for the collection's photo." }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Shop by room", "blocks": [{ "type": "room" }, { "type": "room" }, { "type": "room" }] }]
+}
+{% endschema %}

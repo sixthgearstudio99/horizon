@@ -1,9 +1,11 @@
 {%- doc -%}
-  SixthGear Studios product card.
-  Sizes and prices are read from each product's own variants (set by Printify), never hard-coded.
+  SixthGear Studios product card: photo, make, short name, live price and Quick add. The one card used
+  across the store (homepage rows, collection grid, "Complete the garage", cart page).
+  Prices are read from the product's own variants and the discount setting, never typed in.
+  Styles: assets/sgs-revamp.css. Quick add: assets/sgs-revamp.js and sections/sgs-quick-add.liquid.
 
   @param {object} [product] - Product to render. Renders a placeholder card when blank.
-  @param {boolean} [show_secondary] - Reveal the second product image (e.g. an on-the-wall mockup) on hover
+  @param {boolean} [show_secondary] - Reveal the second product image on hover (also needs the theme setting)
   @param {string} [sizes] - Value for the image sizes attribute
   @param {boolean} [eager] - Load the image eagerly (above the fold)
   @param {number} [placeholder_index] - Which placeholder illustration to use when product is blank
@@ -12,78 +14,49 @@
   {% render 'sgs-product-card', product: product, show_secondary: true %}
 {%- enddoc -%}
 {%- liquid
-  # Every card is the same 4:5 portrait. An image the same shape or taller fills the frame (cover,
-  # centred); a wider one (e.g. a 2:1 room mockup) is shown whole (contain) on the page colour.
-  assign card_ratio = '4 / 5'
-  assign card_ratio_max = 0.81
-  assign card_fit = 'cover'
-  assign card_sizes = sizes | default: '(min-width: 990px) 25vw, (min-width: 750px) 50vw, 46vw'
-  # Phones with 3x screens: about twice the card's width, not three times (cards are ~46vw)
+  assign card_sizes = sizes | default: '(min-width: 990px) 25vw, (min-width: 750px) 33vw, 46vw'
+  # Phones with 3x screens: about twice the card's width, not three times
   unless card_sizes contains 'device-pixel-ratio'
-    assign card_sizes = '(max-width: 749px) and (-webkit-min-device-pixel-ratio: 2.5) 30vw, ' | append: card_sizes
+    assign card_sizes = '(max-width: 749px) and (-webkit-min-device-pixel-ratio: 2.5) 34vw, ' | append: card_sizes
   endunless
+  assign card_loading = 'lazy'
   if eager
     assign card_loading = 'eager'
-  else
-    assign card_loading = 'lazy'
   endif
 
   if product != blank
     assign primary_image = product.featured_media.preview_image
 
     assign secondary_image = nil
-    # Also needs Theme settings > SixthGear: product cards > second image on hover
     if show_secondary and settings.sgs_card_hover_image
       for media in product.media
         if media.position > 1 and media.media_type == 'image'
           assign secondary_image = media.preview_image
-          assign secondary_position = media.position
           break
         endif
       endfor
     endif
 
-    assign primary_class = 'sgs-card__img sgs-card__img--primary'
-    assign secondary_class = 'sgs-card__img sgs-card__img--secondary'
-    if primary_image.aspect_ratio > card_ratio_max
-      assign primary_class = primary_class | append: ' sgs-card__img--contain'
-    endif
-    if secondary_image and secondary_image.aspect_ratio > card_ratio_max
-      assign secondary_class = secondary_class | append: ' sgs-card__img--contain'
-    endif
-
-    assign on_sale = false
+    # A genuine compare-at sale set in Shopify, else the automatic discount on unframed prints
+    # (snippets/sgs-theme-sale.liquid, matched to checkout)
+    assign price_now = product.price_min
+    assign price_was = 0
     if product.compare_at_price > product.price
-      assign on_sale = true
-    endif
-
-    # SixthGear: theme-driven sale price on unframed prints (snippets/sgs-theme-sale.liquid):
-    # struck normal price, price after the discount, badge. Not on top of a genuine compare-at sale.
-    assign sgs_theme_pct = ''
-    assign sgs_theme_badge = ''
-    assign sgs_was_raw = product.price_min
-    assign sgs_now_raw = 0
-    unless on_sale
-      capture sgs_theme_pct
-        render 'sgs-theme-sale', product_resource: product, variant: product.selected_or_first_available_variant
+      assign price_was = product.compare_at_price
+    else
+      capture now_raw
+        render 'sgs-theme-sale', product_resource: product, part: 'price', amount: product.price_min
       endcapture
-      assign sgs_theme_pct = sgs_theme_pct | strip
-      if sgs_theme_pct != blank
-        capture sgs_now_raw
-          render 'sgs-theme-sale', product_resource: product, part: 'price', amount: sgs_was_raw
-        endcapture
-        assign sgs_now_raw = sgs_now_raw | strip | plus: 0
-        capture sgs_theme_badge
-          render 'sgs-theme-sale', product_resource: product, part: 'badge'
-        endcapture
-        assign sgs_theme_badge = sgs_theme_badge | strip
-        if sgs_was_raw <= 0 or sgs_now_raw >= sgs_was_raw
-          assign sgs_theme_pct = ''
+      assign now_raw = now_raw | strip
+      if now_raw != blank
+        assign now_num = now_raw | plus: 0
+        if now_num > 0 and now_num < product.price_min
+          assign price_was = product.price_min
+          assign price_now = now_num
         endif
       endif
-    endunless
+    endif
 
-    # Car make (small grey label) above the short display name
     capture card_make
       render 'sgs-product-make', product_resource: product
     endcapture
@@ -92,277 +65,79 @@
       render 'sgs-short-title', product_resource: product
     endcapture
     assign card_title = card_title | strip
+    capture card_framed
+      render 'sgs-is-framed', product_resource: product
+    endcapture
+    capture card_custom
+      render 'sgs-is-custom', product_resource: product, handles: settings.sgs_getby_custom_handles
+    endcapture
   endif
 -%}
 
-<div class="sgs-card{% if secondary_image %} sgs-card--has-secondary{% endif %}">
-  {%- if product != blank -%}
-    <a class="sgs-card__link" href="{{ product.url }}">
-      <span
-        class="sgs-card__media sgs-card__media--{{ card_fit }}"
-        style="--sgs-card-ratio: {{ card_ratio }};"
-      >
-        {%- if primary_image != blank -%}
-          {%- liquid
-            # Never an empty alt: written from the product title when the image has none
-            capture primary_alt
-              render 'sgs-image-alt', title: product.title, alt: primary_image.alt, position: 1, total: product.media.size
-            endcapture
-            assign primary_alt = primary_alt | strip | escape
-          -%}
-          {{
-            primary_image
-            | image_url: width: 1400
-            | image_tag:
-              widths: '300, 360, 450, 600, 800, 1000, 1200, 1400',
-              sizes: card_sizes,
-              loading: card_loading,
-              class: primary_class,
-              alt: primary_alt
-          }}
-        {%- else -%}
-          {{ 'product-1' | placeholder_svg_tag: 'sgs-card__img sgs-card__placeholder' }}
-        {%- endif -%}
-
-        {%- if secondary_image -%}
-          {%- liquid
-            capture secondary_alt
-              render 'sgs-image-alt', title: product.title, alt: secondary_image.alt, position: secondary_position, total: product.media.size
-            endcapture
-            assign secondary_alt = secondary_alt | strip | escape
-          -%}
-          {{
-            secondary_image
-            | image_url: width: 1400
-            | image_tag:
-              widths: '300, 360, 450, 600, 800, 1000, 1200, 1400',
-              sizes: card_sizes,
-              loading: 'lazy',
-              class: secondary_class,
-              alt: secondary_alt
-          }}
-        {%- endif -%}
-
-        {%- comment -%} The only badge: a real sale (a compare-at price above the price) {%- endcomment -%}
-        {%- if on_sale -%}
-          <span class="sgs-card__badge sgs-card__badge--sale">{{ 'content.product_badge_sale' | t }}</span>
-        {%- endif -%}
-      </span>
-
-      <span class="sgs-card__info">
-        {%- if card_make != blank -%}
-          <span class="sgs-card__make">{{ card_make | escape }}</span>
-        {%- endif -%}
-        <span class="sgs-card__title">{{ card_title | escape }}</span>
-        <span class="sgs-card__meta">
-          <span class="sgs-card__price">
-            {%- comment -%} SixthGear sale display (hidden unless a sale window is open) {%- endcomment -%}
-            {%- capture sgs_sale_win -%}{%- render 'sgs-sale-window' -%}{%- endcapture -%}
-            {%- assign sgs_sale_win = sgs_sale_win | strip -%}
-            {%- if sgs_sale_win != blank -%}
-              {% render 'sgs-sale-price',
-                product_resource: product,
-                window: sgs_sale_win,
-                amount: product.price_min,
-                from: product.price_varies,
-                save: true
-              %}
-            {%- endif -%}
-            {%- if sgs_theme_pct != blank -%}
-              <span class="sgs-card__price-sale">
-                <span class="visually-hidden">{{ 'content.price_regular' | t }}&nbsp;</span>
-                <s class="sgs-theme-sale__was"><bdi>{{ sgs_was_raw | money_without_trailing_zeros }}</bdi></s>
-                <span class="visually-hidden">{{ 'content.price_sale' | t }}&nbsp;</span>
-                <span class="sgs-theme-sale__now">
-                  {%- if product.price_varies -%}
-                    {%- assign sgs_now_text = sgs_now_raw | money_without_trailing_zeros -%}
-                    {{ 'content.price_from' | t: price: sgs_now_text }}
-                  {%- else -%}
-                    {{ sgs_now_raw | money_without_trailing_zeros }}
-                  {%- endif -%}
-                </span>
-                {%- if sgs_theme_badge != blank -%}
-                  <span class="sgs-sale-badge">{{ sgs_theme_badge }}</span>
-                {%- endif -%}
-              </span>
-            {%- else -%}
-            <span class="sgs-card__price-normal">
-              {%- if product.price_varies -%}
-                {%- assign from_price = product.price_min | money_without_trailing_zeros -%}
-                {{ 'content.price_from' | t: price: from_price }}
-              {%- else -%}
-                {{ product.price | money_without_trailing_zeros }}
-              {%- endif -%}
-              {%- if on_sale -%}
-                <s class="sgs-card__compare">{{ product.compare_at_price | money_without_trailing_zeros }}</s>
-              {%- endif -%}
-            </span>
-            {%- endif -%}
-          </span>
-
-        </span>
-      </span>
+{%- if product != blank -%}
+  <article class="rv-card{% if secondary_image %} rv-card--swap{% endif %}">
+    <a class="rv-card__media" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+      {%- if primary_image != blank -%}
+        {%- liquid
+          assign primary_class = 'rv-card__img'
+          if primary_image.aspect_ratio > 0.81
+            assign primary_class = 'rv-card__img rv-card__img--whole'
+          endif
+          capture primary_alt
+            render 'sgs-image-alt', title: product.title, alt: primary_image.alt, position: 1, total: product.media.size
+          endcapture
+          assign primary_alt = primary_alt | strip | escape
+        -%}
+        {{
+          primary_image
+          | image_url: width: 1200
+          | image_tag: widths: '240, 300, 360, 450, 600, 800, 1000, 1200', sizes: card_sizes, loading: card_loading, class: primary_class, alt: primary_alt
+        }}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'rv-card__img rv-card__placeholder' }}
+      {%- endif -%}
+      {%- if secondary_image -%}
+        {{
+          secondary_image
+          | image_url: width: 1000
+          | image_tag: widths: '300, 450, 600, 800, 1000', sizes: card_sizes, loading: 'lazy', class: 'rv-card__img rv-card__img--second', alt: ''
+        }}
+      {%- endif -%}
+      {%- if card_framed contains 'true' -%}
+        <span class="rv-card__flag">Framed</span>
+      {%- endif -%}
     </a>
-  {%- else -%}
-    <div class="sgs-card__link" aria-hidden="true">
-      <span class="sgs-card__media sgs-card__media--{{ card_fit }}" style="--sgs-card-ratio: {{ card_ratio }};">
-        {%- assign placeholder_number = placeholder_index | default: 1 -%}
-        {%- assign placeholder_name = 'product-' | append: placeholder_number -%}
-        {{ placeholder_name | placeholder_svg_tag: 'sgs-card__img sgs-card__placeholder' }}
-      </span>
-      <span class="sgs-card__info">
-        <span class="sgs-card__title">Your print title</span>
-        <span class="sgs-card__meta">
-          <span class="sgs-card__price">£00.00</span>
+    <div class="rv-card__info">
+      {%- if card_make != blank -%}<p class="rv-card__make">{{ card_make | escape }}</p>{%- endif -%}
+      <h3 class="rv-card__title"><a href="{{ product.url }}">{{ card_title | escape }}</a></h3>
+      <p class="rv-card__price">
+        <span class="rv-card__now">
+          {%- assign now_text = price_now | money_without_trailing_zeros -%}
+          {%- if product.price_varies -%}{{ 'content.price_from' | t: price: now_text }}{%- else -%}{{ now_text }}{%- endif -%}
         </span>
-      </span>
+        {%- if price_was > price_now -%}
+          <span class="rv-card__was"><span class="visually-hidden">{{ 'content.price_regular' | t }} </span><s>{{ price_was | money_without_trailing_zeros }}</s></span>
+        {%- endif -%}
+      </p>
+      {%- if card_custom contains 'true' -%}
+        <a class="rv-card__add" href="{{ product.url }}">Personalise<span class="visually-hidden"> {{ card_title | escape }}</span></a>
+      {%- elsif product.available -%}
+        <a class="rv-card__add" href="{{ product.url }}" data-rv-quick="{{ product.url }}">Quick add<span class="visually-hidden"> {{ card_title | escape }}</span></a>
+      {%- else -%}
+        <span class="rv-card__add rv-card__add--off">Sold out</span>
+      {%- endif -%}
     </div>
-  {%- endif -%}
-</div>
-
-{% stylesheet %}
-  .sgs-card {
-    --sgs-card-wall: var(--sgs-raised);
-    --sgs-card-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-
-    position: relative;
-    min-width: 0;
-  }
-
-  .sgs-card__link {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .sgs-card__media {
-    position: relative;
-    display: block;
-    overflow: hidden;
-    aspect-ratio: var(--sgs-card-ratio);
-    background: var(--sgs-card-wall);
-  }
-
-  .sgs-card__img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    transition: opacity 0.7s var(--sgs-card-ease), scale 1.2s var(--sgs-card-ease);
-  }
-
-  .sgs-card__img--secondary {
-    opacity: 0;
-  }
-
-  /* Wider than the card: the whole image, centred on the card colour */
-  .sgs-card__img--contain {
-    object-fit: contain;
-    background-color: var(--sgs-card-bg, #164A3A);
-  }
-
-  .sgs-card__placeholder {
-    fill: rgb(var(--sgs-text-rgb, 239 231 218) / 0.08);
-  }
-
-  @media (hover: hover) {
-    .sgs-card__link:hover .sgs-card__img {
-      scale: 1.03;
-    }
-
-    .sgs-card--has-secondary .sgs-card__link:hover .sgs-card__img--primary {
-      opacity: 0;
-    }
-
-    .sgs-card--has-secondary .sgs-card__link:hover .sgs-card__img--secondary {
-      opacity: 1;
-    }
-  }
-
-  .sgs-card__badge {
-    position: absolute;
-    top: 14px;
-    left: 14px;
-    z-index: 1;
-    padding: 6px 9px 5px;
-    background: var(--sgs-bg);
-    color: var(--sgs-text);
-    font-size: 12px;
-    line-height: 1;
-  }
-
-  /* A real sale only: a cream outline on the charcoal tag (red is kept for the current offer only) */
-  .sgs-card__badge--sale {
-    border: 1px solid var(--sgs-accent, #E8392B);
-    border-radius: var(--sgs-radius, 4px);
-    background: var(--sgs-bg, #0F372B);
-    color: var(--sgs-text, #EFE7DA);
-    font-weight: 600;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-  }
-
-  .sgs-card__info {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .sgs-card__make {
-    margin-bottom: -2px;
-  }
-
-  .sgs-card__title {
-    font-family: var(--font-heading--family);
-    font-weight: var(--font-heading--weight);
-    font-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1.0625rem);
-    line-height: 1.3;
-    letter-spacing: -0.005em;
-    text-wrap: balance;
-    background-image: linear-gradient(currentColor, currentColor);
-    background-repeat: no-repeat;
-    background-position: 0 100%;
-    background-size: 0 1px;
-    transition: background-size 0.6s var(--sgs-card-ease);
-    width: fit-content;
-  }
-
-  .sgs-card__link:hover .sgs-card__title {
-    background-size: 100% 1px;
-  }
-
-  .sgs-card__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 4px 16px;
-  }
-
-  .sgs-card__price {
-    display: inline-flex;
-    gap: 8px;
-    font-size: 14px;
-    color: rgb(var(--color-foreground-rgb) / 0.72);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .sgs-card__compare {
-    color: var(--sgs-text-2, #B8B0A3);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .sgs-card__img,
-    .sgs-card__title {
-      transition: none;
-    }
-
-    .sgs-card__link:hover .sgs-card__img {
-      scale: none;
-    }
-  }
-{% endstylesheet %}
+  </article>
+{%- else -%}
+  <div class="rv-card" aria-hidden="true">
+    <span class="rv-card__media">
+      {%- assign placeholder_number = placeholder_index | default: 1 -%}
+      {%- assign placeholder_name = 'product-' | append: placeholder_number -%}
+      {{ placeholder_name | placeholder_svg_tag: 'rv-card__img rv-card__placeholder' }}
+    </span>
+    <div class="rv-card__info">
+      <p class="rv-card__title">Your print title</p>
+      <p class="rv-card__price"><span class="rv-card__now">£00</span></p>
+    </div>
+  </div>
+{%- endif -%}

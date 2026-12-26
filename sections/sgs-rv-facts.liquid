@@ -1,0 +1,30 @@
+<div class="rv-facts">
+  <ul class="rv-facts__list" role="list">
+    {%- for block in section.blocks -%}
+      <li class="rv-facts__item" {{ block.shopify_attributes }}>
+        <strong>{{ block.settings.title | escape }}</strong>
+        {%- if block.settings.text != blank -%}<span>{{ block.settings.text | escape }}</span>{%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+</div>
+
+{% schema %}
+{
+  "name": "Facts strip",
+  "tag": "div",
+  "class": "rv-section",
+  "max_blocks": 4,
+  "blocks": [
+    {
+      "type": "fact",
+      "name": "Fact",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Fact", "default": "Free UK delivery" },
+        { "type": "text", "id": "text", "label": "Detail" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Facts strip", "blocks": [{ "type": "fact" }, { "type": "fact" }, { "type": "fact" }, { "type": "fact" }] }]
+}
+{% endschema %}

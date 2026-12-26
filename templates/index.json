@@ -9,6 +9,340 @@
  */
 {
   "sections": {
+    "rv_hero": {
+      "type": "sgs-rv-hero",
+      "settings": {
+        "image": "shopify://shop_images/20261031105327-1f1d5194-d44d-632c-a7b9-225128c18ab9.png",
+        "product": "porsche-911-gt3-rs-poster-discipline-achieves-dreams-motivational-car-print-garage-wall-art-multiple-sizes",
+        "show_framed": true,
+        "heading": "Car posters for the garage, office and man cave",
+        "text": "Designed in Bristol, printed in the UK. Framed and ready to hang, or rolled in a tube.",
+        "button_label": "Shop all prints",
+        "button_link": "shopify://collections/all",
+        "link_label": "Shop framed",
+        "link_url": "shopify://collections/framed-prints",
+        "show_rating": true
+      }
+    },
+    "rv_facts": {
+      "type": "sgs-rv-facts",
+      "blocks": {
+        "f1": {
+          "type": "fact",
+          "settings": {
+            "title": "Free UK delivery",
+            "text": "2–4 working days once dispatched"
+          }
+        },
+        "f2": {
+          "type": "fact",
+          "settings": {
+            "title": "Printed in the UK",
+            "text": "Made to order in 2–5 working days"
+          }
+        },
+        "f3": {
+          "type": "fact",
+          "settings": {
+            "title": "14-day returns",
+            "text": "On all standard prints"
+          }
+        },
+        "f4": {
+          "type": "fact",
+          "settings": {
+            "title": "Damaged? Replaced free",
+            "text": "Email us a photo within 30 days"
+          }
+        }
+      },
+      "block_order": [
+        "f1",
+        "f2",
+        "f3",
+        "f4"
+      ],
+      "settings": {}
+    },
+    "rv_shelf": {
+      "type": "sgs-rv-shelf",
+      "blocks": {
+        "t1": {
+          "type": "tab",
+          "settings": {
+            "label": "Favourites",
+            "products": [],
+            "collection": "featured",
+            "show_framed": false,
+            "products_to_show": 8,
+            "link_label": "See more favourites"
+          }
+        },
+        "t2": {
+          "type": "tab",
+          "settings": {
+            "label": "Porsche",
+            "products": [],
+            "collection": "porsche-posters-wall-art",
+            "show_framed": false,
+            "products_to_show": 8,
+            "link_label": "See all Porsche posters"
+          }
+        },
+        "t3": {
+          "type": "tab",
+          "settings": {
+            "label": "80s & 90s",
+            "products": [],
+            "collection": "80s-90s-classics",
+            "show_framed": false,
+            "products_to_show": 8,
+            "link_label": "See all 80s & 90s classics"
+          }
+        },
+        "t4": {
+          "type": "tab",
+          "settings": {
+            "label": "Office",
+            "products": [],
+            "collection": "office-wall-art",
+            "show_framed": false,
+            "products_to_show": 8,
+            "link_label": "See all office prints"
+          }
+        },
+        "t5": {
+          "type": "tab",
+          "settings": {
+            "label": "Framed",
+            "products": [],
+            "collection": "framed-prints",
+            "show_framed": true,
+            "products_to_show": 8,
+            "link_label": "See all framed prints"
+          }
+        }
+      },
+      "block_order": [
+        "t1",
+        "t2",
+        "t3",
+        "t4",
+        "t5"
+      ],
+      "settings": {
+        "heading": "Garage favourites",
+        "makes_heading": "Shop by make",
+        "makes": "Porsche|/collections/porsche-posters-wall-art\nFerrari\nLamborghini\nBMW\nNissan\nMcLaren\nMercedes\nAston Martin"
+      }
+    },
+    "rv_spotlight": {
+      "type": "sgs-rv-spotlight",
+      "settings": {
+        "product": "porsche-911-gt3-rs-poster-discipline-achieves-dreams-motivational-car-print-garage-wall-art-multiple-sizes",
+        "show_framed": true,
+        "image": "shopify://shop_images/IMG_2598.jpg",
+        "heading": "Framed and ready to hang",
+        "product_name": "GT3 RS “Discipline Achieves Dreams”",
+        "text": "<p>A black wooden frame, a clear Perspex front and the hanging hardware included. Take it out of the box and put it up.</p>",
+        "note": "Free UK delivery. Damaged prints replaced free."
+      }
+    },
+    "rv_rooms": {
+      "type": "sgs-rv-rooms",
+      "blocks": {
+        "r1": {
+          "type": "room",
+          "settings": {
+            "collection": "garage-man-cave-wall-art",
+            "title": "Garage and man cave"
+          }
+        },
+        "r2": {
+          "type": "room",
+          "settings": {
+            "collection": "office-wall-art",
+            "title": "Office",
+            "image": "shopify://shop_images/IMG_2596.jpg"
+          }
+        },
+        "r3": {
+          "type": "room",
+          "settings": {
+            "collection": "gifts-for-car-lovers",
+            "title": "Gifts"
+          }
+        }
+      },
+      "block_order": [
+        "r1",
+        "r2",
+        "r3"
+      ],
+      "settings": {
+        "heading": "Where's it going?"
+      }
+    },
+    "rv_sizes": {
+      "type": "sgs-rv-sizes",
+      "settings": {
+        "product": "porsche-911-gt3-rs-poster-discipline-achieves-dreams-motivational-car-print-garage-wall-art-multiple-sizes",
+        "image": "shopify://shop_images/20261208195011-1f1f3409-4682-676e-a7e4-c24a0be17bfd.png",
+        "heading": "Which size suits your wall?",
+        "places": "above a desk or on a shelf wall\nabove a workbench or sideboard\nthe big one, over a sofa or on a garage wall",
+        "text": "<p>Unframed prints fit standard frames. Framed prints arrive ready to hang.</p>",
+        "button_label": "Shop all prints",
+        "button_link": "shopify://collections/all"
+      }
+    },
+    "rv_custom": {
+      "type": "sgs-rv-split",
+      "blocks": {
+        "p1": {
+          "type": "point",
+          "settings": {
+            "text": "Send us a photo of your car"
+          }
+        },
+        "p2": {
+          "type": "point",
+          "settings": {
+            "text": "Tell us the words you want on it"
+          }
+        },
+        "p3": {
+          "type": "point",
+          "settings": {
+            "text": "We design the poster and print it in the UK"
+          }
+        }
+      },
+      "block_order": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "settings": {
+        "image": "shopify://shop_images/20261016110846-1f1c951f-52c4-667a-b927-0e7bb08d5fe0.png",
+        "image_side": "right",
+        "ratio": "1 / 1",
+        "tone": "green",
+        "heading": "Your own car, on your own wall",
+        "text": "",
+        "numbered": true,
+        "product": "custom-car-poster-personalized-car-print-with-your-own-car-name-plate-cinematic-garage-wall-art-multiple-sizes",
+        "show_price": true,
+        "button_label": "Design your poster"
+      }
+    },
+    "sgs_reviews_carousel": {
+      "type": "_blocks",
+      "blocks": {
+        "judge_me_reviews_cards_carousel_home": {
+          "type": "shopify://apps/judge-me-reviews/blocks/cards_carousel/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+          "settings": {
+            "header_text": "What our customers say",
+            "reviews_selection": "all",
+            "show_product_name": true,
+            "no_image_fallback": "review_text_only",
+            "hide_arrows_mobile": false,
+            "header_text_color": "#0F372B",
+            "text_color": "#EFE7DA",
+            "card_color": "#164A3A",
+            "arrows_color": "#0F372B",
+            "stars_color": "#E8392B"
+          }
+        }
+      },
+      "block_order": [
+        "judge_me_reviews_cards_carousel_home"
+      ],
+      "settings": {
+        "content_direction": "column",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "center",
+        "align_baseline": false,
+        "horizontal_alignment_flex_direction_column": "flex-start",
+        "vertical_alignment_flex_direction_column": "center",
+        "gap": 12,
+        "section_width": "page-width",
+        "section_height": "",
+        "section_height_custom": 50,
+        "background_media": "none",
+        "background_color": "#EFE7DA",
+        "video_position": "cover",
+        "background_image_position": "cover",
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "border": "none",
+        "border_width": 1,
+        "border_opacity": 100,
+        "border_color": "",
+        "border_radius": 0,
+        "padding-block-start": 40,
+        "padding-block-end": 40
+      }
+    },
+    "rv_gifts": {
+      "type": "sgs-rv-split",
+      "blocks": {
+        "p1": {
+          "type": "point",
+          "settings": {
+            "text": "Pick their car: Porsche, Ferrari, JDM and more"
+          }
+        },
+        "p2": {
+          "type": "point",
+          "settings": {
+            "text": "Pick a size, shown in inches and centimetres"
+          }
+        },
+        "p3": {
+          "type": "point",
+          "settings": {
+            "text": "See a delivery estimate before you order"
+          }
+        }
+      },
+      "block_order": [
+        "p1",
+        "p2",
+        "p3"
+      ],
+      "settings": {
+        "image": "shopify://shop_images/Ferrari_F40_Poster_in_Sunlit_Interior.png",
+        "image_side": "left",
+        "ratio": "1 / 1",
+        "tone": "green",
+        "heading": "Buying for a car lover?",
+        "text": "",
+        "numbered": false,
+        "show_price": false,
+        "button_label": "Shop gifts",
+        "button_link": "shopify://collections/gifts-for-car-lovers"
+      }
+    },
+    "sgs_newsletter": {
+      "type": "sgs-newsletter",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Get new prints first",
+        "text": "Be the first to hear when a new design is ready.",
+        "placeholder": "Your email address",
+        "button_label": "Subscribe",
+        "fine_print": "By subscribing you agree to receive marketing emails. Unsubscribe at any time.",
+        "success_heading": "You're on the list",
+        "discount_code": "",
+        "success_text": "We'll email you when the next print is ready.",
+        "background_color": "#164A3A",
+        "padding-block-start": 80,
+        "padding-block-end": 80
+      }
+    },
     "sgs_hero": {
       "type": "sgs-hero",
       "settings": {
@@ -41,7 +375,125 @@
         "overlay_opacity": 75,
         "padding-block-start": 128,
         "padding-block-end": 128
-      }
+      },
+      "disabled": true
+    },
+    "sgs_trust": {
+      "type": "sgs-trust",
+      "blocks": {
+        "item_1": {
+          "type": "item",
+          "settings": {
+            "icon": "globe",
+            "title": "Printed in the UK",
+            "text": "Made to order in the UK and dispatched in 2–5 working days."
+          }
+        },
+        "item_2": {
+          "type": "item",
+          "settings": {
+            "icon": "package",
+            "title": "Free UK delivery",
+            "text": "Delivered free in 2–4 working days after printing."
+          }
+        },
+        "item_3": {
+          "type": "item",
+          "settings": {
+            "icon": "print",
+            "title": "Semi Glossy paper",
+            "text": "Fade-resistant inks on Semi Glossy paper, fine art on selected sizes."
+          }
+        },
+        "item_4": {
+          "type": "item",
+          "settings": {
+            "icon": "sizes",
+            "title": "Framed or unframed",
+            "text": "Every design comes unframed, or in a black frame ready to hang."
+          }
+        }
+      },
+      "block_order": [
+        "item_1",
+        "item_2",
+        "item_3",
+        "item_4"
+      ],
+      "settings": {
+        "padding-block-start": 0,
+        "padding-block-end": 0,
+        "compact": true
+      },
+      "disabled": true
+    },
+    "sgs_best_sellers": {
+      "type": "sgs-product-grid",
+      "settings": {
+        "collection": "bestsellers",
+        "products_to_show": 4,
+        "columns": "4",
+        "preferred_collection": "featured",
+        "desktop_layout": "grid",
+        "mobile_layout": "grid",
+        "show_secondary_image": true,
+        "show_option_count": true,
+        "eyebrow": "",
+        "heading": "Garage favourites",
+        "view_all_label": "Shop all prints",
+        "view_all_link": "",
+        "background_color": "",
+        "padding-block-start": 156,
+        "padding-block-end": 156
+      },
+      "disabled": true
+    },
+    "sgs_collections": {
+      "type": "sgs-collections",
+      "blocks": {
+        "room_garage": {
+          "type": "feature",
+          "settings": {
+            "collection": "garage-man-cave-wall-art",
+            "title": "Garage & man cave",
+            "text": "Make the garage yours"
+          }
+        },
+        "room_office": {
+          "type": "feature",
+          "settings": {
+            "collection": "office-wall-art",
+            "title": "Office",
+            "text": "Something worth looking up at"
+          }
+        },
+        "room_gifts": {
+          "type": "feature",
+          "settings": {
+            "collection": "gifts-for-car-lovers",
+            "title": "Gifts",
+            "text": "For the car person who has everything"
+          }
+        }
+      },
+      "block_order": [
+        "room_garage",
+        "room_office",
+        "room_gifts"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "Shop by room",
+        "view_all_label": "All collections",
+        "view_all_link": "",
+        "tile_ratio": "3 / 4",
+        "tile_link_label": "Explore",
+        "mobile_layout": "carousel",
+        "secondary_label": "",
+        "padding-block-start": 156,
+        "padding-block-end": 156
+      },
+      "disabled": true
     },
     "sgs_gift_band": {
       "type": "sgs-gift-band",
@@ -61,7 +513,50 @@
         "point_3": "See when it will arrive before you order: every print shows a delivery estimate.",
         "gift_card_handle": "gift-card",
         "gift_card_label": "Or send a digital gift card"
-      }
+      },
+      "disabled": true
+    },
+    "sgs_garages": {
+      "type": "sgs-garages",
+      "blocks": {
+        "garage_1": {
+          "type": "garage",
+          "settings": {
+            "title": "Garage 1",
+            "products": []
+          }
+        },
+        "garage_2": {
+          "type": "garage",
+          "settings": {
+            "title": "Garage 2",
+            "products": []
+          }
+        },
+        "garage_3": {
+          "type": "garage",
+          "settings": {
+            "title": "Garage 3",
+            "products": []
+          }
+        }
+      },
+      "block_order": [
+        "garage_1",
+        "garage_2",
+        "garage_3"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "heading": "Pick your garage",
+        "offer_line": "3rd print half price",
+        "button_label": "Shop this garage",
+        "button_note": "Adds all three to your cart in their smallest size.",
+        "makes": "",
+        "padding-block-start": 120,
+        "padding-block-end": 120
+      },
+      "disabled": true
     },
     "sgs_shop_collections": {
       "type": "sgs-collection-scroller",
@@ -148,26 +643,6 @@
       },
       "disabled": true
     },
-    "sgs_best_sellers": {
-      "type": "sgs-product-grid",
-      "settings": {
-        "collection": "bestsellers",
-        "products_to_show": 4,
-        "columns": "4",
-        "preferred_collection": "featured",
-        "desktop_layout": "grid",
-        "mobile_layout": "grid",
-        "show_secondary_image": true,
-        "show_option_count": true,
-        "eyebrow": "",
-        "heading": "Garage favourites",
-        "view_all_label": "Shop all prints",
-        "view_all_link": "",
-        "background_color": "",
-        "padding-block-start": 156,
-        "padding-block-end": 156
-      }
-    },
     "sgs_reviews": {
       "type": "sgs-reviews",
       "settings": {
@@ -249,52 +724,6 @@
         "padding-block-end": 168
       },
       "disabled": true
-    },
-    "sgs_collections": {
-      "type": "sgs-collections",
-      "blocks": {
-        "room_garage": {
-          "type": "feature",
-          "settings": {
-            "collection": "garage-man-cave-wall-art",
-            "title": "Garage & man cave",
-            "text": "Make the garage yours"
-          }
-        },
-        "room_office": {
-          "type": "feature",
-          "settings": {
-            "collection": "office-wall-art",
-            "title": "Office",
-            "text": "Something worth looking up at"
-          }
-        },
-        "room_gifts": {
-          "type": "feature",
-          "settings": {
-            "collection": "gifts-for-car-lovers",
-            "title": "Gifts",
-            "text": "For the car person who has everything"
-          }
-        }
-      },
-      "block_order": [
-        "room_garage",
-        "room_office",
-        "room_gifts"
-      ],
-      "settings": {
-        "eyebrow": "",
-        "heading": "Shop by room",
-        "view_all_label": "All collections",
-        "view_all_link": "",
-        "tile_ratio": "3 / 4",
-        "tile_link_label": "Explore",
-        "mobile_layout": "carousel",
-        "secondary_label": "",
-        "padding-block-start": 156,
-        "padding-block-end": 156
-      }
     },
     "sgs_origins": {
       "type": "sgs-collections",
@@ -554,174 +983,24 @@
         "padding-block-end": 96
       },
       "disabled": true
-    },
-    "sgs_newsletter": {
-      "type": "sgs-newsletter",
-      "settings": {
-        "eyebrow": "",
-        "heading": "Get new prints first",
-        "text": "Early access to new prints, member-only drops and 10% off your first order.",
-        "placeholder": "Your email address",
-        "button_label": "Subscribe",
-        "fine_print": "By subscribing you agree to receive marketing emails. Unsubscribe at any time.",
-        "success_heading": "Welcome to the paddock",
-        "discount_code": "WELCOME10",
-        "success_text": "Use this code at checkout for 10% off your first order.",
-        "background_color": "#164A3A",
-        "padding-block-start": 156,
-        "padding-block-end": 156
-      }
-    },
-    "sgs_reviews_carousel": {
-      "type": "_blocks",
-      "blocks": {
-        "judge_me_reviews_cards_carousel_home": {
-          "type": "shopify://apps/judge-me-reviews/blocks/cards_carousel/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
-          "settings": {
-            "header_text": "What our customers say",
-            "reviews_selection": "all",
-            "show_product_name": true,
-            "no_image_fallback": "review_text_only",
-            "hide_arrows_mobile": false,
-            "header_text_color": "#0F372B",
-            "text_color": "#EFE7DA",
-            "card_color": "#164A3A",
-            "arrows_color": "#0F372B",
-            "stars_color": "#E8392B"
-          }
-        }
-      },
-      "block_order": [
-        "judge_me_reviews_cards_carousel_home"
-      ],
-      "settings": {
-        "content_direction": "column",
-        "vertical_on_mobile": true,
-        "horizontal_alignment": "flex-start",
-        "vertical_alignment": "center",
-        "align_baseline": false,
-        "horizontal_alignment_flex_direction_column": "flex-start",
-        "vertical_alignment_flex_direction_column": "center",
-        "gap": 12,
-        "section_width": "page-width",
-        "section_height": "",
-        "section_height_custom": 50,
-        "background_media": "none",
-        "background_color": "#EFE7DA",
-        "video_position": "cover",
-        "background_image_position": "cover",
-        "toggle_overlay": false,
-        "overlay_color": "#00000026",
-        "overlay_style": "solid",
-        "gradient_direction": "to top",
-        "border": "none",
-        "border_width": 1,
-        "border_opacity": 100,
-        "border_color": "",
-        "border_radius": 0,
-        "padding-block-start": 48,
-        "padding-block-end": 48
-      }
-    },
-    "sgs_trust": {
-      "type": "sgs-trust",
-      "blocks": {
-        "item_1": {
-          "type": "item",
-          "settings": {
-            "icon": "globe",
-            "title": "Printed in the UK",
-            "text": "Made to order in the UK and dispatched in 2–5 working days."
-          }
-        },
-        "item_2": {
-          "type": "item",
-          "settings": {
-            "icon": "package",
-            "title": "Free UK delivery",
-            "text": "Delivered free in 2–4 working days after printing."
-          }
-        },
-        "item_3": {
-          "type": "item",
-          "settings": {
-            "icon": "print",
-            "title": "Semi Glossy paper",
-            "text": "Fade-resistant inks on Semi Glossy paper, fine art on selected sizes."
-          }
-        },
-        "item_4": {
-          "type": "item",
-          "settings": {
-            "icon": "sizes",
-            "title": "Framed or unframed",
-            "text": "Every design comes unframed, or in a black frame ready to hang."
-          }
-        }
-      },
-      "block_order": [
-        "item_1",
-        "item_2",
-        "item_3",
-        "item_4"
-      ],
-      "settings": {
-        "padding-block-start": 0,
-        "padding-block-end": 0,
-        "compact": true
-      }
-    },
-    "sgs_garages": {
-      "type": "sgs-garages",
-      "blocks": {
-        "garage_1": {
-          "type": "garage",
-          "settings": {
-            "title": "Garage 1",
-            "products": []
-          }
-        },
-        "garage_2": {
-          "type": "garage",
-          "settings": {
-            "title": "Garage 2",
-            "products": []
-          }
-        },
-        "garage_3": {
-          "type": "garage",
-          "settings": {
-            "title": "Garage 3",
-            "products": []
-          }
-        }
-      },
-      "block_order": [
-        "garage_1",
-        "garage_2",
-        "garage_3"
-      ],
-      "settings": {
-        "eyebrow": "",
-        "heading": "Pick your garage",
-        "offer_line": "3rd print half price",
-        "button_label": "Shop this garage",
-        "button_note": "Adds all three to your cart in their smallest size.",
-        "makes": "",
-        "padding-block-start": 120,
-        "padding-block-end": 120
-      },
-      "disabled": true
     }
   },
   "order": [
+    "rv_hero",
+    "rv_facts",
+    "rv_shelf",
+    "rv_spotlight",
+    "rv_rooms",
+    "rv_sizes",
+    "rv_custom",
+    "sgs_reviews_carousel",
+    "rv_gifts",
+    "sgs_newsletter",
     "sgs_hero",
     "sgs_trust",
     "sgs_best_sellers",
     "sgs_collections",
     "sgs_gift_band",
-    "sgs_reviews_carousel",
-    "sgs_newsletter",
     "sgs_garages",
     "sgs_shop_collections",
     "sgs_reviews",

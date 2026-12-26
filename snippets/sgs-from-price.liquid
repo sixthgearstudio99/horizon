@@ -1,0 +1,23 @@
+{%- doc -%}
+  SixthGear Studios: a product's lowest live price after the automatic discount, e.g. "£22.50".
+
+  @param {product} product_resource - The product
+
+  @example
+  From {% render 'sgs-from-price', product_resource: product %}
+{%- enddoc -%}
+
+{%- liquid
+  assign low = product_resource.price_min
+  capture now_raw
+    render 'sgs-theme-sale', product_resource: product_resource, part: 'price', amount: low
+  endcapture
+  assign now_raw = now_raw | strip
+  if now_raw != blank
+    assign now_num = now_raw | plus: 0
+    if now_num > 0 and now_num < low
+      assign low = now_num
+    endif
+  endif
+  echo low | money_without_trailing_zeros
+-%}

@@ -1,0 +1,107 @@
+{%- assign s = section.settings -%}
+
+<section class="rv-shelf rv-bone" aria-labelledby="RvShelf-{{ section.id }}" data-rv-tabs>
+  <div class="rv-wrap">
+    <header class="rv-head">
+      <h2 id="RvShelf-{{ section.id }}" class="rv-h2">{{ s.heading }}</h2>
+      {%- if section.blocks.size > 1 -%}
+        <div class="rv-tabs" data-rv-tablist aria-label="{{ s.heading | strip_html | escape }}">
+          {%- for block in section.blocks -%}
+            {%- assign c = block.settings.collection -%}
+            <a class="rv-tab{% if forloop.first %} is-on{% endif %}" href="{{ c.url | default: routes.all_products_collection_url }}" id="RvTab-{{ block.id }}" data-rv-tab="RvPanel-{{ block.id }}">
+              {{- block.settings.label | default: c.title | escape -}}
+            </a>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </header>
+
+    {%- for block in section.blocks -%}
+      {%- liquid
+        assign c = block.settings.collection
+        assign limit = block.settings.products_to_show
+        assign shown = 0
+        assign first_panel = forloop.first
+        assign show_framed = block.settings.show_framed
+      -%}
+      <div class="rv-panel" id="RvPanel-{{ block.id }}" data-rv-panel {% unless first_panel %}hidden{% endunless %} {{ block.shopify_attributes }}>
+        <ul class="rv-grid" role="list">
+          {%- for product in block.settings.products -%}
+            {%- if shown >= limit -%}{%- break -%}{%- endif -%}
+            {%- unless product.available -%}{%- continue -%}{%- endunless -%}
+            {%- assign shown = shown | plus: 1 -%}
+            <li>{% render 'sgs-product-card', product: product, show_secondary: true, sizes: '(min-width: 990px) 300px, (min-width: 750px) 31vw, 46vw' %}</li>
+          {%- endfor -%}
+          {%- if shown == 0 and c != blank -%}
+            {%- for product in c.products -%}
+              {%- if shown >= limit -%}{%- break -%}{%- endif -%}
+              {%- unless show_framed -%}
+                {%- capture is_framed -%}{% render 'sgs-framed-tag', product_resource: product, collection: c, grid: true %}{%- endcapture -%}
+                {%- if is_framed contains 'true' -%}{%- continue -%}{%- endif -%}
+              {%- endunless -%}
+              {%- assign shown = shown | plus: 1 -%}
+              <li>{% render 'sgs-product-card', product: product, show_secondary: true, sizes: '(min-width: 990px) 300px, (min-width: 750px) 31vw, 46vw' %}</li>
+            {%- endfor -%}
+          {%- endif -%}
+        </ul>
+        {%- if c != blank and block.settings.link_label != blank -%}
+          <p class="rv-panel__more"><a class="rv-btn rv-btn--line" href="{{ c.url }}">{{ block.settings.link_label | escape }}</a></p>
+        {%- endif -%}
+      </div>
+    {%- endfor -%}
+
+    {%- if s.makes != blank -%}
+      <nav class="rv-makes" aria-label="{{ s.makes_heading | escape }}">
+        <h3 class="rv-makes__heading">{{ s.makes_heading | escape }}</h3>
+        <ul class="rv-makes__list" role="list">
+          {%- assign make_lines = s.makes | newline_to_br | split: '<br />' -%}
+          {%- for line in make_lines -%}
+            {%- liquid
+              assign parts = line | strip | split: '|'
+              assign name = parts[0] | strip
+              if name == blank
+                continue
+              endif
+              assign href = parts[1] | strip
+              if href == blank
+                assign q = name | url_encode
+                assign href = routes.search_url | append: '?q=' | append: q | append: '&type=product'
+              endif
+            -%}
+            <li><a class="rv-chip" href="{{ href | escape }}">{{ name | escape }}</a></li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Product shelf",
+  "tag": "div",
+  "class": "rv-section",
+  "max_blocks": 6,
+  "settings": [
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Garage favourites" },
+    { "type": "header", "content": "Shop by make" },
+    { "type": "text", "id": "makes_heading", "label": "Heading", "default": "Shop by make" },
+    { "type": "textarea", "id": "makes", "label": "Makes", "info": "One per line. Add a link after a | (Porsche|/collections/porsche), or leave it out to search the store for the name." }
+  ],
+  "blocks": [
+    {
+      "type": "tab",
+      "name": "Tab",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Tab name" },
+        { "type": "product_list", "id": "products", "label": "Prints", "limit": 12, "info": "Optional. Leave empty to use the collection's order. Prints not sold in the visitor's country are left out." },
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "checkbox", "id": "show_framed", "label": "Include framed prints", "default": false },
+        { "type": "range", "id": "products_to_show", "label": "Prints to show", "min": 4, "max": 12, "step": 1, "default": 8 },
+        { "type": "text", "id": "link_label", "label": "Link to the collection", "default": "See them all" }
+      ]
+    }
+  ],
+  "presets": [{ "name": "Product shelf", "blocks": [{ "type": "tab" }] }]
+}
+{% endschema %}

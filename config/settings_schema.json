@@ -2731,6 +2731,45 @@
     ]
   },
   {
+    "name": "SixthGear: cart suggestions",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "sgs_addons_enabled",
+        "label": "Suggest prints in the cart drawer",
+        "default": true,
+        "info": "Each has a one-tap Add. Framed and custom prints, and prints already in the cart, are left out."
+      },
+      {
+        "type": "collection",
+        "id": "sgs_addons_collection",
+        "label": "Suggest prints from",
+        "info": "Leave empty to use the Featured collection."
+      },
+      {
+        "type": "text",
+        "id": "sgs_addons_heading",
+        "label": "Heading",
+        "default": "Complete the wall"
+      },
+      {
+        "type": "range",
+        "id": "sgs_addons_count",
+        "label": "Prints to suggest",
+        "min": 1,
+        "max": 4,
+        "step": 1,
+        "default": 3
+      },
+      {
+        "type": "text",
+        "id": "sgs_cart_promise",
+        "label": "Line under Check out",
+        "default": "Printed to order in the UK. Damaged prints replaced free."
+      }
+    ]
+  },
+  {
     "name": "SixthGear: delivery line by Add to cart",
     "settings": [
       {

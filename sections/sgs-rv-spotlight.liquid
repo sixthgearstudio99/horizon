@@ -1,0 +1,54 @@
+{%- liquid
+  assign s = section.settings
+  assign p = s.product
+  if p != blank and s.show_framed
+    assign framed = p.metafields.custom.framed_version.value
+    if localization.country.iso_code != 'GB'
+      assign framed = p.metafields.custom.framed_version_us.value
+    endif
+    if framed != blank and framed.available
+      assign p = framed
+    endif
+  endif
+  assign image = s.image | default: p.featured_media.preview_image
+-%}
+
+{%- if p != blank and p.available -%}
+  {%- capture short_title -%}{% render 'sgs-short-title', product_resource: p %}{%- endcapture -%}
+  <section class="rv-spot" aria-labelledby="RvSpot-{{ section.id }}">
+    <div class="rv-spot__media">
+      <a href="{{ p.url }}" tabindex="-1" aria-hidden="true">
+        {{
+          image
+          | image_url: width: 1600
+          | image_tag: widths: '390, 540, 750, 900, 1100, 1400, 1600', sizes: '(max-width: 749px) and (-webkit-min-device-pixel-ratio: 2.5) 67vw, (min-width: 750px) 50vw, 100vw', loading: 'lazy', class: 'rv-spot__img', alt: image.alt
+        }}
+      </a>
+    </div>
+    <div class="rv-spot__copy">
+      <h2 id="RvSpot-{{ section.id }}" class="rv-h2">{{ s.heading }}</h2>
+      <p class="rv-spot__name"><a class="rv-link" href="{{ p.url }}">{{ s.product_name | default: short_title | strip | escape }}</a></p>
+      {%- if s.text != blank -%}<div class="rv-text">{{ s.text }}</div>{%- endif -%}
+      {% render 'sgs-rv-buy', product_resource: p %}
+      {%- if s.note != blank -%}<p class="rv-note">{{ s.note | escape }}</p>{%- endif -%}
+    </div>
+  </section>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Print spotlight",
+  "tag": "div",
+  "class": "rv-section",
+  "settings": [
+    { "type": "product", "id": "product", "label": "Print" },
+    { "type": "checkbox", "id": "show_framed", "label": "Sell the framed version", "default": true },
+    { "type": "image_picker", "id": "image", "label": "Photo" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Framed and ready to hang" },
+    { "type": "text", "id": "product_name", "label": "Print name", "info": "Optional. Leave empty for the print's short name." },
+    { "type": "richtext", "id": "text", "label": "Text" },
+    { "type": "text", "id": "note", "label": "Line under the button" }
+  ],
+  "presets": [{ "name": "Print spotlight" }]
+}
+{% endschema %}

@@ -315,6 +315,21 @@
       {{ content_for_additional_checkout_buttons }}
     </div>
   {% endif %}
+
+  {%- comment -%} SixthGear: what happens after the click, and the ways to pay (only methods the store has on) {%- endcomment -%}
+  {%- if settings.sgs_cart_promise != blank -%}
+    <p class="rv-promise">{% render 'sgs-market-text', html: settings.sgs_cart_promise %}</p>
+  {%- endif -%}
+  {%- if settings.sgs_pay_enabled -%}
+    {%- assign wanted = settings.sgs_pay_types | downcase | remove: ' ' | split: ',' -%}
+    <ul class="rv-pay" role="list" aria-label="Payment methods">
+      {%- for type in wanted -%}
+        {%- if shop.enabled_payment_types contains type -%}
+          <li>{{ type | payment_type_svg_tag: class: 'rv-pay__icon' }}</li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
 </div>
 
 {% stylesheet %}

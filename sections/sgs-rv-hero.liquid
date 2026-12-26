@@ -1,0 +1,78 @@
+{%- liquid
+  assign s = section.settings
+  assign p = s.product
+  # Show the framed version of the chosen print where it's sold (UK and US have their own)
+  if p != blank and s.show_framed
+    assign framed = p.metafields.custom.framed_version.value
+    if localization.country.iso_code != 'GB'
+      assign framed = p.metafields.custom.framed_version_us.value
+    endif
+    if framed != blank and framed.available
+      assign p = framed
+    endif
+  endif
+  assign image = s.image | default: p.featured_media.preview_image
+-%}
+
+<section class="rv-hero" aria-labelledby="RvHero-{{ section.id }}">
+  <div class="rv-hero__media">
+    {%- if image != blank -%}
+      {{
+        image
+        | image_url: width: 1800
+        | image_tag: widths: '390, 540, 750, 900, 1100, 1400, 1800', sizes: '(max-width: 749px) and (-webkit-min-device-pixel-ratio: 2.5) 67vw, (min-width: 750px) 54vw, 100vw', loading: 'eager', fetchpriority: 'high', class: 'rv-hero__img', alt: image.alt
+      }}
+    {%- else -%}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'rv-hero__img' }}
+    {%- endif -%}
+    {%- if p != blank -%}
+      {%- capture hero_title -%}{% render 'sgs-short-title', product_resource: p %}{%- endcapture -%}
+      {%- capture hero_framed -%}{% render 'sgs-is-framed', product_resource: p %}{%- endcapture -%}
+      <a class="rv-hero__tag" href="{{ p.url }}">
+        <span class="rv-hero__tag-title">{{ hero_title | strip | escape }}{% if hero_framed contains 'true' %}, framed{% endif %}</span>
+        <span class="rv-hero__tag-price">From {% render 'sgs-from-price', product_resource: p %}</span>
+      </a>
+    {%- endif -%}
+  </div>
+  <div class="rv-hero__copy">
+    <h1 id="RvHero-{{ section.id }}" class="rv-hero__heading">{{ s.heading }}</h1>
+    {%- if s.text != blank -%}<p class="rv-hero__text">{{ s.text }}</p>{%- endif -%}
+    <div class="rv-hero__actions">
+      {%- if s.button_label != blank -%}
+        <a class="rv-btn rv-btn--bone" href="{{ s.button_link | default: routes.all_products_collection_url }}">{{ s.button_label | escape }}</a>
+      {%- endif -%}
+      {%- if s.link_label != blank -%}
+        <a class="rv-btn rv-btn--line" href="{{ s.link_url | default: routes.collections_url }}">{{ s.link_label | escape }}</a>
+      {%- endif -%}
+    </div>
+    {%- capture store_rating -%}{% render 'sgs-store-rating' %}{%- endcapture -%}
+    {%- assign rating_parts = store_rating | strip | split: '|' -%}
+    {%- if s.show_rating and rating_parts.size == 2 -%}
+      <a class="rv-rating" href="#reviews">
+        <span class="rv-stars" style="--rv-stars: {{ rating_parts[0] | times: 20 }}%" aria-hidden="true">★★★★★</span>
+        <span>{{ rating_parts[0] }} from {{ rating_parts[1] }} store {% if rating_parts[1] == '1' %}review{% else %}reviews{% endif %}</span>
+      </a>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Home hero",
+  "tag": "div",
+  "class": "rv-section",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Photo", "info": "A print in a real setting. Portrait works best." },
+    { "type": "product", "id": "product", "label": "Print in the photo", "info": "Shows its name and live price on the photo." },
+    { "type": "checkbox", "id": "show_framed", "label": "Link to the framed version", "default": true },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Car posters for the garage, office and man cave" },
+    { "type": "inline_richtext", "id": "text", "label": "Text" },
+    { "type": "text", "id": "button_label", "label": "Main button", "default": "Shop all prints" },
+    { "type": "url", "id": "button_link", "label": "Main button link" },
+    { "type": "text", "id": "link_label", "label": "Second button" },
+    { "type": "url", "id": "link_url", "label": "Second button link" },
+    { "type": "checkbox", "id": "show_rating", "label": "Show the store's live review rating", "default": true }
+  ],
+  "presets": [{ "name": "Home hero" }]
+}
+{% endschema %}

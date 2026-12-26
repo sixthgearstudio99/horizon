@@ -66,12 +66,8 @@
             data-product-id="{{ product.id }}"
             ref="cards[]"
           >
-            {% content_for 'block',
-              type: '_product-card',
-              id: 'product-card',
-              closest.product: product,
-              product_view_context: 'search'
-            %}
+            {%- comment -%} SixthGear: the store's one product card, with Quick add {%- endcomment -%}
+            {% render 'sgs-product-card', product: product, show_secondary: true, sizes: '(min-width: 990px) 23vw, (min-width: 750px) 31vw, 46vw' %}
           </li>
         {% endfor %}
         {%- comment -%} SixthGear: keeps infinite scroll going past a page of only framed prints {%- endcomment -%}

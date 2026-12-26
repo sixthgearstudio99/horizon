@@ -1,0 +1,164 @@
+{%- doc -%}
+  SixthGear Studios: compact buy form (size, live price, Add to cart) used by the quick-add sheet and
+  the homepage spotlight. Sizes and prices come from the product's own variants; the price after the
+  automatic discount comes from snippets/sgs-theme-sale.liquid, so it agrees with checkout. Posts to
+  /cart/add without JavaScript; assets/sgs-revamp.js adds without leaving the page.
+
+  @param {product} product_resource - The product
+  @param {boolean} [swap_finish] - Finish links swap the sheet's product instead of opening its page
+
+  @example
+  {% render 'sgs-rv-buy', product_resource: product %}
+{%- enddoc -%}
+
+{%- liquid
+  assign p = product_resource
+  assign size_idx = -1
+  for o in p.options_with_values
+    assign oname = o.name | downcase
+    if oname contains 'size'
+      assign size_idx = forloop.index0
+      break
+    endif
+  endfor
+
+  # The other finish (framed / unframed), as in blocks/sgs-finish-toggle.liquid
+  capture is_framed
+    render 'sgs-is-framed', product_resource: p
+  endcapture
+  assign framed_ref = p.metafields.custom.framed_version.value
+  if localization.country.iso_code != 'GB'
+    assign framed_ref = p.metafields.custom.framed_version_us.value
+  endif
+  if is_framed contains 'true'
+    assign other = p.metafields.custom.unframed_version.value
+  else
+    assign other = framed_ref
+  endif
+  if other != blank and other.id == p.id
+    assign other = nil
+  endif
+-%}
+
+<form class="rv-buy" action="{{ routes.cart_add_url }}" method="post" data-rv-buy data-product-title="{{ p.title | escape }}">
+  {%- if other != blank and other.available -%}
+    <div class="rv-buy__group" role="group" aria-label="Finish">
+      <span class="rv-buy__label" aria-hidden="true">Finish</span>
+      <div class="rv-buy__pills rv-buy__pills--two">
+        {%- for pass in (1..2) -%}
+          {%- liquid
+            assign pill_framed = false
+            if pass == 2
+              assign pill_framed = true
+            endif
+            assign pill_on = false
+            if is_framed contains 'true' and pill_framed
+              assign pill_on = true
+            elsif pill_framed == false
+              unless is_framed contains 'true'
+                assign pill_on = true
+              endunless
+            endif
+            assign pill_name = 'Unframed'
+            if pill_framed
+              assign pill_name = 'Framed'
+            endif
+          -%}
+          {%- if pill_on -%}
+            <span class="rv-pill rv-pill--on" aria-current="true">{{ pill_name }}</span>
+          {%- else -%}
+            <a class="rv-pill" href="{{ other.url }}"{% if swap_finish %} data-rv-quick="{{ other.url }}"{% endif %}>{{ pill_name }}</a>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- endif -%}
+
+  {%- if size_idx >= 0 -%}
+    <fieldset class="rv-buy__group">
+      <legend class="rv-buy__label">Size</legend>
+      <div class="rv-buy__pills">
+        {%- assign chosen = false -%}
+        {%- assign first_now = '' -%}
+        {%- assign first_was = '' -%}
+        {%- for value in p.options_with_values[size_idx].values -%}
+          {%- liquid
+            # The size's variant: the first one in stock (a size with two papers has one of each)
+            assign v = nil
+            for candidate in p.variants
+              if candidate.options[size_idx] == value.name
+                if v == blank or v.available == false
+                  assign v = candidate
+                endif
+              endif
+            endfor
+            if v == blank
+              continue
+            endif
+            capture now_raw
+              render 'sgs-theme-sale', product_resource: p, variant: v, part: 'price', amount: v.price
+            endcapture
+            assign now_raw = now_raw | strip
+            assign now_text = v.price | money_without_trailing_zeros
+            assign was_text = ''
+            if now_raw != blank
+              assign now_num = now_raw | plus: 0
+              if now_num > 0 and now_num < v.price
+                assign now_text = now_num | money_without_trailing_zeros
+                assign was_text = v.price | money_without_trailing_zeros
+              endif
+            elsif v.compare_at_price > v.price
+              assign was_text = v.compare_at_price | money_without_trailing_zeros
+            endif
+            capture size_label
+              render 'sgs-size-label', value: value.name
+            endcapture
+            assign size_parts = size_label | strip | split: ' / '
+            assign check = false
+            if chosen == false and v.available
+              assign check = true
+              assign chosen = true
+              assign first_now = now_text
+              assign first_was = was_text
+            endif
+          -%}
+          <label class="rv-pill rv-pill--size{% unless v.available %} rv-pill--off{% endunless %}">
+            <input
+              class="rv-pill__input"
+              type="radio"
+              name="id"
+              value="{{ v.id }}"
+              data-now="{{ now_text | escape }}"
+              data-was="{{ was_text | escape }}"
+              {% if check %}checked{% endif %}
+              {% unless v.available %}disabled{% endunless %}
+            >
+            <span class="rv-pill__size">{{ size_parts[0] }}</span>
+            {%- if size_parts[1] != blank -%}<span class="rv-pill__cm">{{ size_parts[1] }}</span>{%- endif -%}
+            {%- unless v.available -%}<span class="visually-hidden">, sold out</span>{%- endunless -%}
+          </label>
+        {%- endfor -%}
+      </div>
+    </fieldset>
+  {%- else -%}
+    {%- liquid
+      assign v = p.selected_or_first_available_variant
+      assign first_was = ''
+      assign first_now = v.price | money_without_trailing_zeros
+      assign chosen = v.available
+    -%}
+    <input type="hidden" name="id" value="{{ v.id }}">
+  {%- endif -%}
+
+  <div class="rv-buy__end">
+    <p class="rv-price" aria-live="polite">
+      <span class="visually-hidden">Price </span>
+      <span class="rv-price__now" data-rv-now>{{ first_now }}</span>
+      <span class="rv-price__was" data-rv-was-wrap{% if first_was == blank %} hidden{% endif %}><span class="visually-hidden">Normal price </span><s data-rv-was>{{ first_was }}</s></span>
+    </p>
+    <button class="rv-btn rv-btn--buy" type="submit"{% unless chosen %} disabled{% endunless %}>
+      {%- if chosen -%}Add to cart{%- else -%}Sold out{%- endif -%}
+    </button>
+  </div>
+  <p class="rv-buy__status" role="status" data-rv-status></p>
+</form>

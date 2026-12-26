@@ -28,6 +28,8 @@
     assign show_saving = true
   endif
   assign offer_percent = settings.sgs_buy2_percent | plus: 0
+  assign saving_label = ss.saving_label | replace: '{percent}', offer_percent
+  assign offer_line = ss.offer_line | replace: '{percent}', offer_percent
   assign default_tier = ss.default_tier | plus: 0
   if default_tier < 1 or default_tier > 3
     assign default_tier = 2
@@ -297,7 +299,7 @@
               </p>
               {%- if show_saving and saving > 0 -%}
                 <p class="sgs-trio__saving">
-                  <span>{{ ss.saving_label | replace: '{percent}', settings.sgs_buy2_percent | escape }}</span>
+                  <span>{{ saving_label | escape }}</span>
                   <span class="sgs-trio__saving-value">−{{ saving | money_without_trailing_zeros }}</span>
                 </p>
                 <p class="sgs-trio__after">
@@ -327,7 +329,7 @@
           {%- if ss.subheading != blank or show_saving -%}
             <p class="sgs-trios__sub">
               {{- ss.subheading | escape -}}
-              {%- if show_saving and ss.offer_line != blank %} {{ ss.offer_line | replace: '{percent}', settings.sgs_buy2_percent | escape }}{% endif -%}
+              {%- if show_saving and ss.offer_line != blank %} {{ offer_line | escape }}{% endif -%}
             </p>
           {%- endif -%}
         </div>

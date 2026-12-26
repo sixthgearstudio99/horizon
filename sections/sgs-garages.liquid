@@ -30,7 +30,7 @@
         <h2 class="sgs-garages__heading" id="SgsGarages-{{ section.id }}">{{ s.heading | escape }}</h2>
         {%- comment -%} Only while Theme settings > SixthGear: Buy 2 offer is on {%- endcomment -%}
         {%- if s.offer_line != blank and settings.sgs_buy2_enabled -%}
-          <p class="sgs-garages__offer">{{ s.offer_line | escape }}</p>
+          <p class="sgs-garages__offer">{{ s.offer_line | replace: '{percent}', settings.sgs_buy2_percent | escape }}</p>
         {%- endif -%}
       </header>
 

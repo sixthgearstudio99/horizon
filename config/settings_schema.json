@@ -3157,13 +3157,24 @@
     "settings": [
       {
         "type": "paragraph",
-        "content": "Buy 2 prints, get the 3rd half price, on unframed prints. Display only: set up the matching automatic discount in Shopify (Discounts) before switching this on. While on, the cart progress line counts unframed prints instead of showing the spend offer."
+        "content": "A 3-print offer on unframed prints: either a percent off all of them, or the 3rd half price. Display only: set up the matching automatic discount in Shopify (Discounts) before switching this on. While on, the cart progress line counts unframed prints instead of showing the spend offer."
       },
       {
         "type": "checkbox",
         "id": "sgs_buy2_enabled",
         "label": "Show Buy 2 offer",
         "default": false
+      },
+      {
+        "type": "range",
+        "id": "sgs_buy2_percent",
+        "label": "Percent off when 3 are bought",
+        "min": 0,
+        "max": 50,
+        "step": 5,
+        "unit": "%",
+        "default": 0,
+        "info": "0 = the 3rd print is half price instead. Keep it the same as the Shopify discount: the Gift Trio saving is worked out from it. Write {percent} in the offer wording to show this number."
       },
       {
         "type": "text",

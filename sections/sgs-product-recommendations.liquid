@@ -20,7 +20,7 @@
           <h2 class="sgs-grid__heading">{{ s.heading }}</h2>
         {%- endif -%}
         {%- comment -%} Only while Theme settings > SixthGear: Buy 2 offer is on {%- endcomment -%}
-        {%- assign recs_offer = settings.sgs_buy2_recs_line | default: s.offer_line | strip -%}
+        {%- assign recs_offer = settings.sgs_buy2_recs_line | default: s.offer_line | strip | replace: '{percent}', settings.sgs_buy2_percent -%}
         {%- if settings.sgs_buy2_enabled and recs_offer != blank -%}
           <p class="sgs-grid__offer">{{ recs_offer | escape }}</p>
         {%- endif -%}

@@ -6,9 +6,9 @@
   # - the total is the three variants' current prices added up: each one's sale price while the
   #   theme sale is on (snippets/sgs-theme-sale.liquid, the same figure as its product page and
   #   checkout), else its price
-  # - the saving is half the cheapest of the three (the "3rd print half price" automatic
-  #   discount), shown only while "Show trio saving" and Theme settings > SixthGear: Buy 2 offer
-  #   are both on
+  # - the saving matches the automatic discount in Theme settings > SixthGear: Buy 2 offer: its
+  #   percent off all three, or (percent 0) half the cheapest of the three. Shown only while
+  #   "Show trio saving" and that offer are both on
   # Framed products are never used: a framed pick makes its card hide (the editor shows why).
   # "Add all 3 to basket" adds the three variants in one /cart/add.js call, then opens the cart
   # drawer (assets/sgs-gift-trios.js).
@@ -27,6 +27,7 @@
   if ss.show_saving and settings.sgs_buy2_enabled
     assign show_saving = true
   endif
+  assign offer_percent = settings.sgs_buy2_percent | plus: 0
   assign default_tier = ss.default_tier | plus: 0
   if default_tier < 1 or default_tier > 3
     assign default_tier = 2
@@ -273,7 +274,11 @@
                 continue
               endunless
               assign total = tier_totals[i] | plus: 0
-              assign saving = tier_mins[i] | plus: 0 | times: 0.5 | round
+              if offer_percent > 0
+                assign saving = total | times: offer_percent | divided_by: 100
+              else
+                assign saving = tier_mins[i] | plus: 0 | times: 0.5 | round
+              endif
               assign after = total | minus: saving
               assign size_list = tier_sizes[i] | remove_last: '|' | split: '|'
               assign size_unique = size_list | uniq
@@ -292,7 +297,7 @@
               </p>
               {%- if show_saving and saving > 0 -%}
                 <p class="sgs-trio__saving">
-                  <span>{{ ss.saving_label | escape }}</span>
+                  <span>{{ ss.saving_label | replace: '{percent}', settings.sgs_buy2_percent | escape }}</span>
                   <span class="sgs-trio__saving-value">−{{ saving | money_without_trailing_zeros }}</span>
                 </p>
                 <p class="sgs-trio__after">
@@ -322,7 +327,7 @@
           {%- if ss.subheading != blank or show_saving -%}
             <p class="sgs-trios__sub">
               {{- ss.subheading | escape -}}
-              {%- if show_saving and ss.offer_line != blank %} {{ ss.offer_line | escape }}{% endif -%}
+              {%- if show_saving and ss.offer_line != blank %} {{ ss.offer_line | replace: '{percent}', settings.sgs_buy2_percent | escape }}{% endif -%}
             </p>
           {%- endif -%}
         </div>
@@ -640,14 +645,14 @@
       "id": "offer_line",
       "label": "Offer line after the subheading",
       "default": "Buy 2 unframed prints, get the 3rd half price.",
-      "info": "Shown only while the trio saving shows."
+      "info": "Shown only while the trio saving shows. {percent} becomes the number in Theme settings > SixthGear: Buy 2 offer."
     },
     {
       "type": "checkbox",
       "id": "show_saving",
       "label": "Show trio saving",
       "default": true,
-      "info": "Only while the \"3rd print half price\" discount is active in Shopify. It also needs Theme settings > SixthGear: Buy 2 offer switched on."
+      "info": "Only while the matching discount is active in Shopify. It also needs Theme settings > SixthGear: Buy 2 offer switched on."
     },
     { "type": "header", "content": "Labels" },
     { "type": "text", "id": "tier_names", "label": "Size names", "default": "Small,Medium,Large", "info": "The 1st, 2nd and 3rd size of each print, separated by commas." },

@@ -92,6 +92,7 @@
           else
             assign message = settings.sgs_bundle_text_3 | default: 'Garage complete. Your cheapest print is half price, shown at checkout.'
           endif
+          assign message = message | replace: '{percent}', settings.sgs_buy2_percent
           assign fill = eligible_count | at_most: 3 | times: 100.0 | divided_by: 3 | round: 1
         else
           if phase == '2'

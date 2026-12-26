@@ -1720,7 +1720,7 @@ html body button[ref='addToCartButton']:hover:not(:disabled) {
 }
 
 /* Judge.me's "Write a review" in Graphite, not the app's teal */
-html body .jdgm-widget .jdgm-write-rev-link {
+html body :is(.jdgm-widget .jdgm-write-rev-link, .jm-button.jm-button--primary) {
   border-color: var(--rv-dark) !important;
   background: var(--rv-dark) !important;
 }
@@ -1900,11 +1900,16 @@ html body .sticky-add-to-cart__bar {
   }
 }
 
-html body .jdgm-product-name a {
-  color: var(--rv-bone);
+html body .shopify-section[id$='__sgs_reviews_carousel'] .jdgm-product-name > a {
+  color: var(--rv-bone) !important;
 }
 
 /* The theme draws a second, dark border over the "Most popular" pill */
 html body .variant-option.sgs-size-pills .variant-option__button-label::before {
   border-color: transparent !important;
+}
+
+/* The product page's newer Judge.me widget: its stars match the rest of the site */
+html body .jm-star-rating__font-icon {
+  color: var(--rv-red) !important;
 }

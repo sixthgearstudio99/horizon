@@ -1530,7 +1530,7 @@ media-gallery :is(slideshow-slide, .product-media-container) {
 }
 
 .product-details shopify-accelerated-checkout {
-  --shopify-accelerated-checkout-button-box-shadow: 0 14px 30px -12px rgb(241 238 233 / 0.5), 0 4px 10px -4px rgb(241 238 233 / 0.25);
+  --shopify-accelerated-checkout-button-box-shadow: none;
 }
 
 /* "Most popular" on the middle size pill: a small tag on the pill's top edge (no extra height) */

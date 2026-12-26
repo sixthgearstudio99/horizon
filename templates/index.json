@@ -155,7 +155,8 @@
           "type": "room",
           "settings": {
             "collection": "garage-man-cave-wall-art",
-            "title": "Garage and man cave"
+            "title": "Garage and man cave",
+            "image": "shopify://shop_images/SixthGear-930Turbo-2-Medium.jpg"
           }
         },
         "r2": {

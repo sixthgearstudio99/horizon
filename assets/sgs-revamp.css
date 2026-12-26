@@ -1669,7 +1669,7 @@ html body :is(.variant-option.sgs-size-pills .variant-option__button-label, .sgs
   border-color: var(--rv-bone) !important;
 }
 
-html body :is(.variant-option.sgs-size-pills .variant-option__button-label:has(:checked), .sgs-finish .sgs-finish__options .sgs-finish__card--on) {
+html body :is(.variant-option.sgs-size-pills .variant-option__button-label:has(:checked), .sgs-finish .sgs-finish__options .sgs-finish__card--on, .sgs-trio__tier:has(:checked)) {
   border-color: var(--rv-bone) !important;
   background: var(--rv-bone) !important;
 }
@@ -1790,12 +1790,6 @@ html body :is(.sgs-glass-card, .sgs-glass-surface):not(.sgs-panel) {
   box-shadow: none !important;
 }
 
-html body .sgs-trio__tier:has(:checked) {
-  border-color: var(--rv-bone) !important;
-  background: var(--rv-bone) !important;
-  color: var(--rv-green) !important;
-}
-
 html body .sgs-trio__tier:has(:checked) * {
   color: var(--rv-green) !important;
 }
@@ -1908,4 +1902,9 @@ html body .sticky-add-to-cart__bar {
 
 html body .jdgm-product-name a {
   color: var(--rv-bone);
+}
+
+/* The theme draws a second, dark border over the "Most popular" pill */
+html body .variant-option.sgs-size-pills .variant-option__button-label::before {
+  border-color: transparent !important;
 }

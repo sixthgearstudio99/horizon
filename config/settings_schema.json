@@ -2789,7 +2789,7 @@
         "type": "text",
         "id": "sgs_getby_dates_text",
         "label": "Arrival dates",
-        "default": "Order today, arrives [start] to [end]",
+        "default": "Order today, estimated delivery [start] to [end]",
         "info": "[start] and [end] become dates. Leave empty to hide."
       },
       {

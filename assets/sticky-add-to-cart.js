@@ -126,8 +126,9 @@ class StickyAddToCartComponent extends Component {
       // Only show sticky bar if buy buttons have been scrolled past (above viewport)
       if (!entry.isIntersecting && !this.#isStuck) {
         // Check if the element is above the viewport (scrolled past) or below (not yet reached)
+        // SixthGear: on phones it also shows before the buy buttons are reached
         const rect = entry.target.getBoundingClientRect();
-        if (rect.bottom < 0 || rect.top < 0) {
+        if (rect.bottom < 0 || rect.top < 0 || this.#isPhone()) {
           if (this.#isChatActive()) return;
           this.#showStickyBar();
         }
@@ -151,7 +152,7 @@ class StickyAddToCartComponent extends Component {
           // Footer out of view - check if we should show sticky bar again
           const rect = buyButtonsBlock.getBoundingClientRect();
           // Only show if buy buttons are above the viewport (scrolled past)
-          if (rect.bottom < 0 || rect.top < 0) {
+          if (rect.bottom < 0 || rect.top < 0 || this.#isPhone()) {
             this.#hiddenByBottom = false;
             if (!this.#isChatActive()) {
               this.#showStickyBar();
@@ -340,6 +341,13 @@ class StickyAddToCartComponent extends Component {
   }
 
   // Helper methods
+  /**
+   * SixthGear: phone-width screens, where the bar shows whenever the buy buttons are off screen
+   */
+  #isPhone() {
+    return window.matchMedia('(max-width: 749px)').matches;
+  }
+
   /**
    * Checks whether the Shopify Chat is active on the page.
    * When active, the sticky bar must stay hidden to avoid overlapping the chat UI.

@@ -71,16 +71,15 @@
         # Parts are separated by " · "; on phones only the first shows, so it stays on one line.
         assign pct = settings.sgs_discount_percent | plus: 0
         assign parts = display_text | split: ' · '
-        assign part_no = 0
       -%}
       {%- for part in parts -%}
+        {%- assign offer_text = '' -%}
         {%- if part contains '[discount]' -%}
           {%- if settings.sgs_discount_enabled != true or pct < 1 -%}{%- continue -%}{%- endif -%}
           {%- assign offer_text = pct | append: '% off' -%}
-          {%- assign part = part | replace: '[discount]', offer_text -%}
         {%- endif -%}
-        {%- assign part_no = part_no | plus: 1 -%}
-        <span class="rv-bar__part">{% render 'sgs-market-text', html: part %}</span>
+        {%- assign bar_text = part | replace: '[discount]', offer_text -%}
+        <span class="rv-bar__part">{% render 'sgs-market-text', html: bar_text %}</span>
       {%- endfor -%}
     </p>
 

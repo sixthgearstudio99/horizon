@@ -1558,3 +1558,8 @@ html body .sgs-grid__list {
 html body .sgs-news__inner {
   padding-block: 0;
 }
+
+html body .sgs-news :is(.sgs-news__text, .sgs-news__fine) {
+  color: var(--rv-bone);
+  opacity: 0.85;
+}

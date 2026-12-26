@@ -2786,6 +2786,39 @@
         "info": "Plain wording, no dates."
       },
       {
+        "type": "text",
+        "id": "sgs_getby_dates_text",
+        "label": "Arrival dates",
+        "default": "Order today, arrives [start] to [end]",
+        "info": "[start] and [end] become dates. Leave empty to hide."
+      },
+      {
+        "type": "range",
+        "id": "sgs_getby_min_days",
+        "label": "Earliest arrival (working days)",
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "default": 4,
+        "info": "Production plus delivery. Keep in line with the shipping policy: 4 to 9."
+      },
+      {
+        "type": "range",
+        "id": "sgs_getby_max_days",
+        "label": "Latest arrival (working days)",
+        "min": 1,
+        "max": 30,
+        "step": 1,
+        "default": 9
+      },
+      {
+        "type": "textarea",
+        "id": "sgs_getby_holidays",
+        "label": "Bank holidays (don't count)",
+        "default": "2026-12-25, 2026-12-28, 2027-01-01, 2027-03-26, 2027-03-29, 2027-05-03, 2027-05-31, 2027-08-30, 2027-12-27, 2027-12-28",
+        "info": "YYYY-MM-DD, separated by commas."
+      },
+      {
         "type": "textarea",
         "id": "sgs_getby_custom_handles",
         "label": "Custom poster products",
@@ -3401,9 +3434,45 @@
       },
       {
         "type": "text",
+        "id": "sgs_popular_unframed",
+        "label": "Best-selling size, unframed prints",
+        "default": "16x24",
+        "info": "Sizes to tag, separated by commas. Only list a size your order data shows sells best. Products without that size get no tag."
+      },
+      {
+        "type": "text",
+        "id": "sgs_popular_framed",
+        "label": "Best-selling size, framed prints",
+        "default": "24x36, 36x24",
+        "info": "As above, for framed prints."
+      },
+      {
+        "type": "text",
         "id": "sgs_popular_label",
         "label": "Tag text",
         "default": "Most popular"
+      },
+      {
+        "type": "header",
+        "content": "Frame note (under the sizes, unframed prints)"
+      },
+      {
+        "type": "text",
+        "id": "sgs_note_standard",
+        "label": "Standard sizes",
+        "default": "Print only, no frame. Fits standard frames."
+      },
+      {
+        "type": "text",
+        "id": "sgs_note_panoramic",
+        "label": "Panoramic sizes",
+        "default": "Print only, no frame. Panoramic: needs a made-to-measure frame."
+      },
+      {
+        "type": "text",
+        "id": "sgs_note_other",
+        "label": "Other sizes",
+        "default": "Print only, no frame."
       }
     ]
   }

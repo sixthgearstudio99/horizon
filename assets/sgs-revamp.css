@@ -372,7 +372,7 @@ html body .rv-card__price {
 .rv-hero__media {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 10 / 9;
+  aspect-ratio: 3 / 2;
   background: var(--rv-raised);
 }
 
@@ -1626,7 +1626,7 @@ html body .product-information .media-gallery__grid {
     width: 100%;
     max-width: none;
     height: auto;
-    aspect-ratio: 1 / 1.06;
+    aspect-ratio: 1 / 0.98;
     overflow: hidden;
   }
 
@@ -1706,6 +1706,26 @@ html body .product-details :is(.sgs-finish__label, .variant-option legend .sgs-l
 html body .product-details :is(.sgs-specs2__tile, .sgs-trustrow__item, .sgs-maker, .sgs-pay__text, .sgs-getby__returns, .sgs-bw__label) {
   color: var(--rv-bone);
   font-size: 14px;
+}
+
+/* Arrival dates under Add to cart, and the frame note under the sizes */
+html body .product-details .sgs-getby__dates {
+  color: var(--rv-bone);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+html body .sgs-getby__dates strong {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+html body .sgs-frame-note {
+  margin: 4px 0 0;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1.4;
 }
 
 /* Add to cart: flat Vermilion, the one red thing in the box */

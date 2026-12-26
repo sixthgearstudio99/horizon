@@ -1,0 +1,49 @@
+{%- doc -%}
+  SixthGear Studios: the plain line under an unframed print's sizes saying the frame isn't included
+  and whether it fits a standard frame. Panoramic (2:1) sizes get their own wording. Nothing on
+  framed prints, or on options that aren't the size. Wording: Theme settings > SixthGear: product page.
+
+  @param {product} product_resource - The product
+  @param {object} product_option - The option being shown (from options_with_values)
+
+  @example
+  {% render 'sgs-frame-note', product_resource: product, product_option: product_option %}
+{%- enddoc -%}
+
+{%- liquid
+  assign note = ''
+  assign option_name = product_option.name | downcase
+  if option_name contains 'size' and product_resource != blank
+    capture is_framed
+      render 'sgs-is-framed', product_resource: product_resource
+    endcapture
+    unless is_framed contains 'true'
+      assign standard_list = '12x18,18x12,16x24,24x16,24x36,36x24,12x16,16x12,18x24,24x18' | split: ','
+      assign panoramic_list = '20x10,22x11,30x15,10x20,11x22,15x30' | split: ','
+      assign all_standard = true
+      assign any_panoramic = false
+      for value in product_option.values
+        capture size_key
+          render 'sgs-size-key', value: value.name
+        endcapture
+        assign size_key = size_key | strip
+        unless standard_list contains size_key
+          assign all_standard = false
+        endunless
+        if panoramic_list contains size_key
+          assign any_panoramic = true
+        endif
+      endfor
+      if any_panoramic
+        assign note = settings.sgs_note_panoramic
+      elsif all_standard
+        assign note = settings.sgs_note_standard
+      else
+        assign note = settings.sgs_note_other
+      endif
+    endunless
+  endif
+-%}
+{%- if note != blank -%}
+  <p class="sgs-frame-note">{{ note | escape }}</p>
+{%- endif -%}

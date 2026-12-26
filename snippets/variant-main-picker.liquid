@@ -121,9 +121,9 @@
             assign sgs_hide_attr = 'hidden aria-hidden="true"'
             assign sgs_note_key = ''
           endif
-          # SixthGear: the value tagged "Most popular" (by default the middle size)
+          # SixthGear: the value tagged "Most popular" (Theme settings: only sizes that really sell best)
           capture sgs_popular
-            render 'sgs-popular-value', product_option: product_option
+            render 'sgs-popular-value', product_option: product_option, product_resource: product_resource
           endcapture
           assign sgs_popular = sgs_popular | strip
           if option_name_lower contains 'size' and sgs_size_suffix != blank
@@ -386,6 +386,7 @@
           {%- if sgs_pills and sgs_captions != blank -%}
             {%- comment -%} SixthGear: cm size and price of the chosen size, one line under the size pills {%- endcomment -%}
             <div class="sgs-size-captions" aria-live="polite">{{ sgs_captions }}</div>
+            {%- render 'sgs-frame-note', product_resource: product_resource, product_option: product_option -%}
             {%- render 'sgs-pill-captions' -%}
           {%- endif -%}
           {%- if option_name_lower contains 'size' and block_settings.size_guide_label != blank and sgs_pills != true -%}

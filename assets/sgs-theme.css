@@ -557,7 +557,7 @@ button[ref='addToCartButton'] {
   min-height: 56px;
 }
 
-/* ---------- Sticky add-to-cart bar: only after the main button is scrolled past ---------- */
+/* ---------- Sticky add-to-cart bar: phones, whenever the main button is off screen; wider, once it is scrolled past ---------- */
 /* Until then (and whenever Horizon has it lowered) it is invisible and can't be tapped; it slides
    up from the bottom edge. Fixed position, so nothing on the page moves. */
 .sticky-add-to-cart__bar[data-stuck='false'],

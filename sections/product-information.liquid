@@ -207,8 +207,9 @@
   </sticky-add-to-cart>
   <script>
     (function () {
-      // SixthGear: the sticky bar may only slide up once the main Add to cart button has been
-      // scrolled past (above the screen); while that button is on screen, or not yet reached, the
+      // SixthGear: on phones the sticky bar shows whenever the main Add to cart button is off the
+      // screen, so the price and a way to buy are there from the first screen. On wider screens it
+      // only slides up once that button has been scrolled past. While the button is on screen the
       // bar is hidden and can't be tapped. Horizon's own rules (footer, chat) still apply on top.
       var sticky = document.currentScript.previousElementSibling;
       if (!sticky) return;
@@ -223,7 +224,8 @@
         var observer = new IntersectionObserver(function (entries) {
           var entry = entries[entries.length - 1];
           if (!entry) return;
-          var past = !entry.isIntersecting && entry.boundingClientRect.bottom <= 0;
+          var phone = window.matchMedia('(max-width: 749px)').matches;
+          var past = !entry.isIntersecting && (phone || entry.boundingClientRect.bottom <= 0);
           sticky.setAttribute('data-sgs-past', past ? 'true' : 'false');
         });
         observer.observe(button);

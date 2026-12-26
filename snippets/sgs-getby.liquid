@@ -1,7 +1,8 @@
 {%- doc -%}
-  SixthGear Studios: the delivery line right under Add to cart, "Free UK delivery", then the returns
-  line ("14-day returns"). Plain wording only: no dates. Not shown on custom posters (their date
-  depends on the proof) or gift cards. Set in Theme settings > SixthGear: delivery line by Add to cart.
+  SixthGear Studios: the delivery lines right under Add to cart: "Free UK delivery · 14-day returns",
+  then when it arrives ("Order today, arrives between Tue 1 Dec and Fri 11 Dec", worked out by
+  snippets/sgs-delivery-dates.liquid). Not shown on custom posters (their date depends on the proof)
+  or gift cards. Set in Theme settings > SixthGear: delivery line by Add to cart.
 
   @param {product} product_resource - The product
 
@@ -24,15 +25,31 @@
     endif
   endif
   assign returns_line = settings.sgs_returns_text | strip
+  assign dates_text = settings.sgs_getby_dates_text | strip
+  assign min_days = settings.sgs_getby_min_days
+  assign max_days = settings.sgs_getby_max_days
+  # US orders: 5 to 10 business days in all, as in the US shipping rate's name
+  if localization.country.iso_code == 'US'
+    assign min_days = 5
+    assign max_days = 10
+  endif
+  assign holidays = settings.sgs_getby_holidays | newline_to_br | replace: '<br />', ',' | strip_newlines | remove: ' ' | split: ','
 -%}
 
 {%- if show -%}
   <div class="sgs-getby">
     <p class="sgs-getby__line">
       <svg class="sgs-getby__icon" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M1.5 5.5h10v8h-10zM11.5 8.5h3.6l2.4 2.6v2.4h-6z"/><circle cx="5" cy="14.5" r="1.6" fill="#141416"/><circle cx="14.5" cy="14.5" r="1.6" fill="#141416"/></svg>
-      <span>{{ text | escape }}</span>
+      <span>
+        {{- text | escape -}}
+        {%- if dates_text != blank and returns_line != blank %} · {{ returns_line | escape }}{% endif -%}
+      </span>
     </p>
-    {%- if returns_line != blank -%}
+    {%- if dates_text != blank -%}
+      <span class="sgs-getby__dates">
+        {%- render 'sgs-delivery-dates', min_days: min_days, max_days: max_days, holidays: holidays, text: dates_text -%}
+      </span>
+    {%- elsif returns_line != blank -%}
       <span class="sgs-getby__returns">{{ returns_line | escape }}</span>
     {%- endif -%}
   </div>

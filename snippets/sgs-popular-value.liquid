@@ -1,24 +1,47 @@
 {%- doc -%}
   SixthGear Studios: which value of this option gets the "Most popular" tag, lower-cased, or nothing.
-  The value named in Theme settings > SixthGear: product page wins; otherwise, with "Tag the middle
-  size" on, a Size option with 3 or more values tags its middle one (the 2nd of 3; the lower of the
-  two middle ones when the count is even).
+  Theme settings > SixthGear: product page. The exact value named there wins; otherwise the sizes
+  listed for unframed or for framed prints (only list a size the order data shows sells best);
+  otherwise, with "Tag the middle size" on, the middle one of 3 or more sizes.
 
   @param {object} product_option - The product option (from options_with_values)
+  @param {product} [product_resource] - The product, to tell framed from unframed
 
   @example
-  {%- capture sgs_popular -%}{% render 'sgs-popular-value', product_option: product_option %}{%- endcapture -%}
+  {%- capture sgs_popular -%}{% render 'sgs-popular-value', product_option: product_option, product_resource: product %}{%- endcapture -%}
 {%- enddoc -%}
 
 {%- liquid
   assign named = settings.sgs_popular_value | strip | downcase
+  assign option_name = product_option.name | downcase
   if named != blank
     echo named
-  elsif settings.sgs_popular_middle
-    assign option_name = product_option.name | downcase
-    assign count = product_option.values.size
-    if option_name contains 'size' and count >= 3
-      assign middle = count | minus: 1 | divided_by: 2 | floor
+  elsif option_name contains 'size'
+    capture is_framed
+      render 'sgs-is-framed', product_resource: product_resource
+    endcapture
+    assign sizes = settings.sgs_popular_unframed
+    if is_framed contains 'true'
+      assign sizes = settings.sgs_popular_framed
+    endif
+    assign sizes = sizes | downcase | remove: ' ' | split: ','
+    assign tagged = ''
+    if product_resource != blank and sizes.size > 0
+      for value in product_option.values
+        capture size_key
+          render 'sgs-size-key', value: value.name
+        endcapture
+        assign size_key = size_key | strip
+        if sizes contains size_key
+          assign tagged = value.name | downcase | strip
+          break
+        endif
+      endfor
+    endif
+    if tagged != ''
+      echo tagged
+    elsif settings.sgs_popular_middle and product_option.values.size >= 3
+      assign middle = product_option.values.size | minus: 1 | divided_by: 2 | floor
       echo product_option.values[middle].name | downcase | strip
     endif
   endif

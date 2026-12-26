@@ -74,7 +74,7 @@ const sheet = document.getElementById('RvQuick');
 const sheetBody = sheet?.querySelector('[data-rv-quick-body]');
 let request;
 
-async function openQuick(url) {
+async function openQuick(url, size) {
   request?.abort();
   request = new AbortController();
   const { signal } = request;
@@ -92,6 +92,15 @@ async function openQuick(url) {
     const fresh = html.querySelector('.rv-sheet');
     if (!fresh) throw new Error('empty');
     sheetBody.replaceChildren(document.importNode(fresh, true));
+    // Changing the finish keeps the size
+    if (size) {
+      const match = [...sheetBody.querySelectorAll('.rv-pill__size')].find((el) => el.textContent.trim() === size);
+      const input = match?.closest('label')?.querySelector('input:not(:disabled)');
+      if (input) {
+        input.checked = true;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
     sheet.classList.remove('is-loading');
     sheetBody.querySelector('#RvQuickTitle')?.focus({ preventScroll: true });
   } catch (error) {
@@ -116,7 +125,7 @@ document.addEventListener('click', async (event) => {
   const quick = event.target.closest('[data-rv-quick]');
   if (quick && sheet && !event.metaKey && !event.ctrlKey && !event.shiftKey && event.button === 0) {
     event.preventDefault();
-    openQuick(quick.dataset.rvQuick);
+    openQuick(quick.dataset.rvQuick, quick.closest('.rv-sheet')?.querySelector('label:has(:checked) .rv-pill__size')?.textContent.trim());
     return;
   }
 

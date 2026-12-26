@@ -208,7 +208,9 @@
                           aria-label="{{ 'accessibility.nested_product' | t: product_title: item.product.title, parent_title: item.parent_relationship.parent.title | escape }}"
                         {% endif %}
                       >
-                        {{- item.product.title -}}
+                        {%- comment -%} SixthGear: the short name, as on the cards; "framed" added where it is {%- endcomment -%}
+                        {%- capture sgs_line_framed -%}{% render 'sgs-is-framed', product_resource: item.product %}{%- endcapture -%}
+                        {% render 'sgs-short-title', product_resource: item.product %}{% if sgs_line_framed contains 'true' %}, framed{% endif %}
                       </a>
                       {%- render 'cart-disclosure-tooltip',
                         product: item.product,

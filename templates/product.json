@@ -48,7 +48,7 @@
             "constrain_to_viewport": true,
             "media_fit": "contain",
             "media_radius": 8,
-            "extend_media": true,
+            "extend_media": false,
             "sgs_lightbox": true,
             "zoom": false,
             "video_loop": false,

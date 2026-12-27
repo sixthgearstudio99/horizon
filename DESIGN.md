@@ -23,6 +23,8 @@ Liquid glass (`assets/sgs-glass.css`, on while Theme settings > SixthGear: glass
 pill buttons, 26px cards, large rounded panels with a lit rim. Untick it for the flat look: corners
 8px on buttons, 10px on cards and photos.
 
+- The glass is clear, not frosted or white: a very light tint, little blur, and a crisp lit edge.
+  What sits behind text is dimmed (brightness), never fogged. The cart and cards on Bone stay solid dark.
 - Real blur only on things that float over a photo or the page (header, hero tag, room names, sticky
   bar, quick add). Everything that repeats is painted glass, because blur is slow on phones.
 - Prints are never tinted or covered with a sheen.

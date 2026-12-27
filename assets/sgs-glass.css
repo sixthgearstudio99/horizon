@@ -19,37 +19,38 @@
   --gl-inset: 6px;
   --gl-pill: 999px;
 
-  /* Smoked glass, for panels on Graphite and dark cards on Bone */
+  /* Clear panels on Graphite: hardly any fill, the edge does the work. Cards on Bone stay dark */
   --gl-face:
-    radial-gradient(120% 70% at 12% 0%, rgb(var(--gl-light) / 0.05), rgb(var(--gl-light) / 0) 62%),
-    radial-gradient(90% 60% at 96% 100%, rgb(var(--gl-light) / 0.03), rgb(var(--gl-light) / 0) 70%);
+    radial-gradient(120% 70% at 12% 0%, rgb(var(--gl-light) / 0.025), rgb(var(--gl-light) / 0) 62%),
+    radial-gradient(90% 60% at 96% 100%, rgb(var(--gl-light) / 0.015), rgb(var(--gl-light) / 0) 70%);
   --gl-smoke: var(--rv-raised);
+  --gl-panel: rgb(var(--gl-light) / 0.018);
   --gl-rim:
-    inset 0 1px 0 rgb(var(--gl-light) / 0.15),
-    inset 0 0 0 1px rgb(var(--gl-light) / 0.06),
-    inset 0 14px 22px -18px rgb(var(--gl-light) / 0.16),
-    inset 0 -14px 22px -18px rgb(var(--gl-light) / 0.07);
+    inset 0 1px 0 rgb(var(--gl-light) / 0.16),
+    inset 0 0 0 1px rgb(var(--gl-light) / 0.08);
   --gl-drop: 0 22px 44px -22px rgb(0 0 0 / 0.7), 0 6px 14px -8px rgb(0 0 0 / 0.45);
   --gl-edge: linear-gradient(
     138deg,
-    rgb(var(--gl-light) / 0.4) 0%,
-    rgb(var(--gl-light) / 0.1) 22%,
-    rgb(var(--gl-light) / 0.03) 52%,
-    rgb(var(--gl-light) / 0.07) 80%,
-    rgb(var(--gl-light) / 0.22) 100%
+    rgb(var(--gl-light) / 0.6) 0%,
+    rgb(var(--gl-light) / 0.16) 22%,
+    rgb(var(--gl-light) / 0.06) 52%,
+    rgb(var(--gl-light) / 0.12) 80%,
+    rgb(var(--gl-light) / 0.42) 100%
   );
 
-  /* Real glass */
-  --gl-sheen: linear-gradient(180deg, rgb(var(--gl-light) / 0.08), rgb(var(--gl-light) / 0.015) 55%, rgb(var(--gl-light) / 0.04));
-  --gl-tint: rgb(20 20 22 / 0.68);
-  --gl-blur: blur(16px) saturate(180%) brightness(0.62);
+  /* Real glass: see-through. It dims what is behind it instead of frosting it, so text stays readable.
+     Over photos the blur is lightest; over the page a little more, so passing text doesn't clash */
+  --gl-sheen: linear-gradient(180deg, rgb(var(--gl-light) / 0.05), rgb(var(--gl-light) / 0) 45%);
+  --gl-tint: rgb(20 20 22 / 0.3);
+  --gl-blur: blur(9px) saturate(150%) brightness(0.38);
+  --gl-tint-photo: rgb(20 20 22 / 0.26);
+  --gl-blur-photo: blur(3px) saturate(140%) brightness(0.5);
 
   /* Clear glass on Graphite, for buttons and choices */
-  --gl-clear: linear-gradient(180deg, rgb(var(--gl-light) / 0.08), rgb(var(--gl-light) / 0.03) 46%, rgb(var(--gl-light) / 0.05));
+  --gl-clear: linear-gradient(180deg, rgb(var(--gl-light) / 0.035), rgb(var(--gl-light) / 0) 50%);
   --gl-clear-rim:
-    inset 0 1px 0 rgb(var(--gl-light) / 0.2),
-    inset 0 0 0 1px rgb(var(--gl-light) / 0.22),
-    inset 0 -6px 10px -8px rgb(var(--gl-light) / 0.12),
+    inset 0 1px 0 rgb(var(--gl-light) / 0.26),
+    inset 0 0 0 1px rgb(var(--gl-light) / 0.3),
     0 8px 18px -12px rgb(0 0 0 / 0.7);
 
   /* Milk glass: the chosen size, the main Bone buttons */
@@ -328,9 +329,9 @@ html body :is(.sgs-finish__badge, .sgs-pill-popular) {
   border-radius: var(--gl-pill) !important;
 }
 
-/* ---------- Product cards: the photo set into smoked glass ---------- */
+/* ---------- Product cards: the photo set into clear glass, dark glass on Bone ---------- */
 .rv-card {
-  --rv-card-bg: var(--gl-smoke);
+  --rv-card-bg: var(--gl-panel);
 
   border-radius: var(--gl-r-lg);
   background: var(--gl-face), var(--rv-card-bg);
@@ -378,9 +379,9 @@ html body :is(.sgs-finish__badge, .sgs-pill-popular) {
 .rv-hero__tag {
   padding: 11px 18px 12px;
   border-radius: var(--gl-r);
-  background: var(--gl-sheen), var(--gl-tint);
-  -webkit-backdrop-filter: var(--gl-blur);
-  backdrop-filter: var(--gl-blur);
+  background: var(--gl-sheen), var(--gl-tint-photo);
+  -webkit-backdrop-filter: var(--gl-blur-photo);
+  backdrop-filter: var(--gl-blur-photo);
   box-shadow: var(--gl-rim), var(--gl-drop);
 }
 
@@ -395,9 +396,9 @@ html body :is(.sgs-finish__badge, .sgs-pill-popular) {
     z-index: 1;
     margin: 28px -56px 28px 0;
     border-radius: var(--gl-r-xl);
-    background: var(--gl-face), rgb(20 20 22 / 0.46);
-    -webkit-backdrop-filter: var(--gl-blur);
-    backdrop-filter: var(--gl-blur);
+    background: var(--gl-sheen), var(--gl-tint-photo);
+    -webkit-backdrop-filter: var(--gl-blur-photo);
+    backdrop-filter: var(--gl-blur-photo);
     box-shadow: var(--gl-rim), var(--gl-drop);
   }
 
@@ -416,7 +417,7 @@ html body :is(.sgs-finish__badge, .sgs-pill-popular) {
   max-width: var(--rv-max);
   padding: 20px;
   border-radius: var(--gl-r-lg);
-  background: var(--gl-face), rgb(var(--gl-light) / 0.05);
+  background: var(--gl-face), var(--gl-panel);
   box-shadow: var(--gl-rim), var(--gl-drop);
 }
 
@@ -453,21 +454,15 @@ html body :is(.sgs-finish__badge, .sgs-pill-popular) {
   height: 100%;
 }
 
-/* Smokier: these sit over bright walls */
-.rv-hero__tag,
-.rv-room__name {
-  --gl-tint: rgb(20 20 22 / 0.76);
-}
-
 .rv-room__name {
   position: absolute;
   z-index: 2;
   inset: auto 10px 10px;
   padding: 13px 18px;
   border-radius: var(--gl-pill);
-  background: var(--gl-sheen), var(--gl-tint);
-  -webkit-backdrop-filter: var(--gl-blur);
-  backdrop-filter: var(--gl-blur);
+  background: var(--gl-sheen), var(--gl-tint-photo);
+  -webkit-backdrop-filter: var(--gl-blur-photo);
+  backdrop-filter: var(--gl-blur-photo);
   box-shadow: var(--gl-rim), var(--gl-drop);
 }
 
@@ -508,7 +503,7 @@ html body .sgs-news__inner {
   margin-inline: auto;
   padding: clamp(32px, 4vw, 56px) 20px;
   border-radius: var(--gl-r-xl);
-  background: var(--gl-face), rgb(var(--gl-light) / 0.05);
+  background: var(--gl-face), var(--gl-panel);
   box-shadow: var(--gl-rim), var(--gl-drop);
 }
 
@@ -558,7 +553,7 @@ html body .sgs-footer__social a {
 html body .product-details :is(.sgs-pdp-faq, .sgs-bw, .sgs-specs2__tile) {
   position: relative;
   border-radius: var(--gl-r-lg) !important;
-  background: var(--gl-face), rgb(var(--gl-light) / 0.05) !important;
+  background: var(--gl-face), var(--gl-panel) !important;
   box-shadow: var(--gl-rim), var(--gl-drop) !important;
 }
 
@@ -582,7 +577,7 @@ html body .product-details :is(.sgs-offer-line, .sgs-buy2, .sgs-b2g1, .sgs-offer
 /* ---------- Gift Trios ---------- */
 html body :is(.sgs-glass-card, .sgs-glass-surface):not(.sgs-panel) {
   border-radius: var(--gl-r-lg);
-  background: var(--gl-face), var(--gl-smoke) !important;
+  background: var(--gl-face), var(--gl-panel) !important;
   box-shadow: var(--gl-rim), var(--gl-drop) !important;
 }
 
@@ -612,9 +607,9 @@ html body .sticky-add-to-cart__bar :is(.sticky-add-to-cart__image, .sticky-add-t
 /* ---------- Quick add, cart, menu, search ---------- */
 .rv-quick {
   border-radius: var(--gl-r-xl) var(--gl-r-xl) 0 0;
-  background: var(--gl-face), rgb(24 24 27 / 0.7);
-  -webkit-backdrop-filter: blur(26px) saturate(170%);
-  backdrop-filter: blur(26px) saturate(170%);
+  background: var(--gl-face), rgb(20 20 22 / 0.5);
+  -webkit-backdrop-filter: blur(14px) saturate(150%) brightness(0.5);
+  backdrop-filter: blur(14px) saturate(150%) brightness(0.5);
   box-shadow: var(--gl-rim), 0 -20px 60px rgb(0 0 0 / 0.5);
 }
 
@@ -704,6 +699,7 @@ html body #cart-drawer .quantity-selector {
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root {
     --gl-tint: rgb(28 28 32 / 0.96);
+    --gl-tint-photo: rgb(28 28 32 / 0.96);
   }
 
   .rv-quick {
@@ -714,7 +710,9 @@ html body #cart-drawer .quantity-selector {
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   :root {
     --gl-tint: #1c1c20;
+    --gl-tint-photo: #1c1c20;
     --gl-blur: none;
+    --gl-blur-photo: none;
   }
 
   .rv-quick {

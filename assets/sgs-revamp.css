@@ -1910,7 +1910,7 @@ html body .sticky-add-to-cart__bar {
 }
 
 /* The theme lets Check out scroll away when the summary is tall. Only on very short screens here */
-@media (max-width: 749px) and (min-height: 560px) {
+@media (min-height: 560px) {
   html body .theme-drawer__dialog[cart-summary-sticky='false'] .cart-drawer__summary {
     position: sticky;
   }
@@ -1918,6 +1918,98 @@ html body .sticky-add-to-cart__bar {
   html body .theme-drawer__dialog[cart-summary-sticky='false'] .cart-drawer__items {
     overflow-y: auto;
   }
+}
+
+/* Tablet and desktop: a shorter summary, so the pinned Check out leaves room for the prints */
+@media (min-width: 750px) {
+  html body .cart-drawer__summary {
+    --cart-drawer-summary-padding: 20px;
+
+    gap: 14px;
+    mask-image: none !important;
+  }
+
+  html body .cart-drawer__summary .cart-totals {
+    gap: 10px;
+  }
+
+  html body .cart-drawer__summary .cart-totals__container {
+    padding-block-start: 0;
+  }
+
+  html body .cart-drawer__summary .rv-pay {
+    margin-top: 10px;
+  }
+}
+
+/* ---------- Cookie pop-up (Shopify's own): compact, on brand, never over the sticky bar.
+   Accept and Decline must stay the same size and colour ---------- */
+html body #shopify-pc__banner {
+  right: auto;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 16px;
+  width: min(420px, calc(100% - 32px));
+  min-width: 0;
+  padding: 18px 20px 12px;
+  border: 1px solid var(--rv-line);
+  border-radius: var(--gl-r, 10px);
+  background: var(--rv-raised);
+  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.75);
+  color: var(--rv-bone);
+}
+
+html body:has(.sticky-add-to-cart__bar[data-stuck='true']) #shopify-pc__banner {
+  bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+html body #shopify-pc__banner :is(h2, p, a) {
+  color: var(--rv-bone);
+}
+
+html body #shopify-pc__banner h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+html body #shopify-pc__banner p {
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+html body #shopify-pc__banner .shopify-pc__banner__btns {
+  flex-flow: row wrap;
+  gap: 0 10px;
+}
+
+html body #shopify-pc__banner button {
+  flex: 1 1 0;
+  min-height: 44px;
+  margin: 4px 0 0;
+  padding: 8px 16px;
+  font-size: 16px;
+}
+
+html body #shopify-pc__banner :is(.shopify-pc__banner__btn-accept, .shopify-pc__banner__btn-decline) {
+  order: 1;
+  border: 0;
+  border-radius: var(--gl-pill, 8px);
+  background: var(--rv-bone);
+  color: var(--rv-dark);
+  font-weight: 600;
+}
+
+html body #shopify-pc__banner .shopify-pc__banner__btn-manage-prefs {
+  order: 2;
+  flex-basis: 100%;
+  color: var(--rv-bone);
+  font-size: 14px;
+}
+
+html body #shopify-pc__banner :is(button, a):focus-visible {
+  outline: 2px solid var(--rv-bone);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
 html body .shopify-section[id$='__sgs_reviews_carousel'] .jdgm-product-name > a {

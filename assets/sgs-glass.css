@@ -21,48 +21,49 @@
 
   /* Smoked glass, for panels on Graphite and dark cards on Bone */
   --gl-face:
-    radial-gradient(120% 70% at 12% 0%, rgb(var(--gl-light) / 0.13), rgb(var(--gl-light) / 0) 62%),
-    radial-gradient(90% 60% at 96% 100%, rgb(var(--gl-light) / 0.08), rgb(var(--gl-light) / 0) 70%);
+    radial-gradient(120% 70% at 12% 0%, rgb(var(--gl-light) / 0.05), rgb(var(--gl-light) / 0) 62%),
+    radial-gradient(90% 60% at 96% 100%, rgb(var(--gl-light) / 0.03), rgb(var(--gl-light) / 0) 70%);
   --gl-smoke: var(--rv-raised);
   --gl-rim:
-    inset 0 1px 0 rgb(var(--gl-light) / 0.34),
-    inset 0 0 0 1px rgb(var(--gl-light) / 0.1),
-    inset 0 14px 22px -18px rgb(var(--gl-light) / 0.5),
-    inset 0 -14px 22px -18px rgb(var(--gl-light) / 0.24);
+    inset 0 1px 0 rgb(var(--gl-light) / 0.15),
+    inset 0 0 0 1px rgb(var(--gl-light) / 0.06),
+    inset 0 14px 22px -18px rgb(var(--gl-light) / 0.16),
+    inset 0 -14px 22px -18px rgb(var(--gl-light) / 0.07);
   --gl-drop: 0 22px 44px -22px rgb(0 0 0 / 0.7), 0 6px 14px -8px rgb(0 0 0 / 0.45);
   --gl-edge: linear-gradient(
     138deg,
-    rgb(var(--gl-light) / 0.78) 0%,
-    rgb(var(--gl-light) / 0.16) 22%,
-    rgb(var(--gl-light) / 0.05) 52%,
-    rgb(var(--gl-light) / 0.14) 80%,
-    rgb(var(--gl-light) / 0.5) 100%
+    rgb(var(--gl-light) / 0.4) 0%,
+    rgb(var(--gl-light) / 0.1) 22%,
+    rgb(var(--gl-light) / 0.03) 52%,
+    rgb(var(--gl-light) / 0.07) 80%,
+    rgb(var(--gl-light) / 0.22) 100%
   );
 
   /* Real glass */
-  --gl-tint: rgb(20 20 22 / 0.6);
-  --gl-blur: blur(16px) saturate(170%) brightness(0.72);
+  --gl-sheen: linear-gradient(180deg, rgb(var(--gl-light) / 0.08), rgb(var(--gl-light) / 0.015) 55%, rgb(var(--gl-light) / 0.04));
+  --gl-tint: rgb(20 20 22 / 0.68);
+  --gl-blur: blur(16px) saturate(180%) brightness(0.62);
 
   /* Clear glass on Graphite, for buttons and choices */
-  --gl-clear: linear-gradient(180deg, rgb(var(--gl-light) / 0.2), rgb(var(--gl-light) / 0.06) 46%, rgb(var(--gl-light) / 0.12));
+  --gl-clear: linear-gradient(180deg, rgb(var(--gl-light) / 0.08), rgb(var(--gl-light) / 0.03) 46%, rgb(var(--gl-light) / 0.05));
   --gl-clear-rim:
-    inset 0 1px 0 rgb(var(--gl-light) / 0.5),
-    inset 0 0 0 1px rgb(var(--gl-light) / 0.24),
-    inset 0 -6px 10px -8px rgb(var(--gl-light) / 0.4),
+    inset 0 1px 0 rgb(var(--gl-light) / 0.2),
+    inset 0 0 0 1px rgb(var(--gl-light) / 0.22),
+    inset 0 -6px 10px -8px rgb(var(--gl-light) / 0.12),
     0 8px 18px -12px rgb(0 0 0 / 0.7);
 
   /* Milk glass: the chosen size, the main Bone buttons */
-  --gl-milk: linear-gradient(180deg, #fff, #f1eee9 48%, #ddd8cf);
+  --gl-milk: linear-gradient(180deg, #f5f2ed, #f1eee9 48%, #e3ded5);
   --gl-milk-rim:
-    inset 0 1px 0 #fff,
-    inset 0 -8px 12px -9px rgb(20 20 22 / 0.34),
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    inset 0 -8px 12px -9px rgb(20 20 22 / 0.24),
     0 10px 22px -12px rgb(0 0 0 / 0.65),
     0 2px 5px -2px rgb(0 0 0 / 0.35);
 
   /* Vermilion glass: add to cart */
-  --gl-red: linear-gradient(180deg, rgb(255 255 255 / 0.34), rgb(255 255 255 / 0) 27%), var(--rv-red);
+  --gl-red: linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0) 27%), var(--rv-red);
   --gl-red-rim:
-    inset 0 1px 0 rgb(255 255 255 / 0.62),
+    inset 0 1px 0 rgb(255 255 255 / 0.36),
     inset 0 0 0 1px rgb(255 255 255 / 0.14),
     inset 0 -12px 16px -12px rgb(96 8 0 / 0.6),
     0 14px 28px -14px rgb(232 57 43 / 0.7),
@@ -114,7 +115,7 @@ html body .product-details :is(.sgs-pdp-faq, .sgs-bw, .sgs-specs2__tile)::after 
   inset: 0;
   background:
     linear-gradient(rgb(20 20 22 / 0.5), rgb(20 20 22 / 0.64)),
-    var(--sgs-ambient, radial-gradient(60% 50% at 22% 20%, rgb(var(--gl-light) / 0.34), transparent), radial-gradient(50% 46% at 86% 84%, rgb(var(--gl-light) / 0.26), transparent))
+    var(--sgs-ambient, radial-gradient(60% 50% at 22% 20%, rgb(var(--gl-light) / 0.15), transparent), radial-gradient(50% 46% at 86% 84%, rgb(var(--gl-light) / 0.12), transparent))
       center / cover no-repeat;
   -webkit-mask: linear-gradient(transparent, #000 18%, #000 78%, transparent);
   mask: linear-gradient(transparent, #000 18%, #000 78%, transparent);
@@ -136,7 +137,7 @@ html body .content-for-layout > .shopify-section + .shopify-section {
 /* Product, collection and search pages: the same soft light, from above */
 .shopify-section:has(.product-information, results-list, .sgs-phero) > .section-background {
   background-image:
-    radial-gradient(900px 620px at 88% 60px, rgb(var(--gl-light) / 0.13), rgb(var(--gl-light) / 0)),
+    radial-gradient(900px 620px at 88% 60px, rgb(var(--gl-light) / 0.06), rgb(var(--gl-light) / 0)),
     radial-gradient(760px 700px at 4% 760px, rgb(var(--gl-light) / 0.08), rgb(var(--gl-light) / 0));
 }
 
@@ -144,8 +145,8 @@ html body .content-for-layout > .shopify-section + .shopify-section {
 :is(.rv-shelf, .rv-sizes, .rv-split).rv-bone {
   overflow: clip;
   border-radius: var(--gl-r-xl);
-  background: linear-gradient(180deg, #fbf9f6, var(--rv-bone) 220px);
-  box-shadow: inset 0 2px 0 #fff;
+  background: linear-gradient(180deg, #f4f1ec, var(--rv-bone) 220px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6);
 }
 
 .shopify-section:has(.jdgm-widget, .jdgm-carousel-wrapper, .jdgm-review-widget),
@@ -164,7 +165,7 @@ html body .header[data-sticky-state='active'] .header__underlay-closed {
   inset: 5px 8px auto;
   height: calc(var(--closed-underlay-height, 100%) - 10px);
   border-radius: var(--gl-pill);
-  background: linear-gradient(180deg, rgb(var(--gl-light) / 0.16), rgb(var(--gl-light) / 0.03) 55%, rgb(var(--gl-light) / 0.1)), var(--gl-tint) !important;
+  background: var(--gl-sheen), var(--gl-tint) !important;
   /* A short shadow: the header clips anything longer */
   box-shadow: var(--gl-rim), 0 4px 8px -6px rgb(0 0 0 / 0.5);
 }
@@ -233,7 +234,7 @@ html body :is(.cart__checkout-button, .sgs-contact__submit) {
 .rv-bone .rv-btn--line,
 .rv-bone :is(.rv-tab, .rv-chip) {
   border-color: transparent;
-  background: linear-gradient(180deg, #fff, rgb(255 255 255 / 0.4) 60%, rgb(255 255 255 / 0.75));
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.12) 60%, rgb(255 255 255 / 0.3));
   background-origin: border-box;
   box-shadow:
     inset 0 1px 0 #fff,
@@ -268,7 +269,7 @@ html body button[ref='addToCartButton']:disabled {
 
 html body button[ref='addToCartButton']:hover:not(:disabled),
 .rv-btn--buy:hover:not(:disabled) {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.34), rgb(255 255 255 / 0) 27%), var(--rv-red-dark) !important;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0) 27%), var(--rv-red-dark) !important;
   background-origin: border-box !important;
 }
 
@@ -377,7 +378,7 @@ html body :is(.sgs-finish__badge, .sgs-pill-popular) {
 .rv-hero__tag {
   padding: 11px 18px 12px;
   border-radius: var(--gl-r);
-  background: linear-gradient(180deg, rgb(var(--gl-light) / 0.2), rgb(var(--gl-light) / 0.04) 60%, rgb(var(--gl-light) / 0.12)), var(--gl-tint);
+  background: var(--gl-sheen), var(--gl-tint);
   -webkit-backdrop-filter: var(--gl-blur);
   backdrop-filter: var(--gl-blur);
   box-shadow: var(--gl-rim), var(--gl-drop);
@@ -455,7 +456,7 @@ html body :is(.sgs-finish__badge, .sgs-pill-popular) {
 /* Smokier: these sit over bright walls */
 .rv-hero__tag,
 .rv-room__name {
-  --gl-tint: rgb(20 20 22 / 0.7);
+  --gl-tint: rgb(20 20 22 / 0.76);
 }
 
 .rv-room__name {
@@ -464,7 +465,7 @@ html body :is(.sgs-finish__badge, .sgs-pill-popular) {
   inset: auto 10px 10px;
   padding: 13px 18px;
   border-radius: var(--gl-pill);
-  background: linear-gradient(180deg, rgb(var(--gl-light) / 0.2), rgb(var(--gl-light) / 0.04) 60%, rgb(var(--gl-light) / 0.12)), var(--gl-tint);
+  background: var(--gl-sheen), var(--gl-tint);
   -webkit-backdrop-filter: var(--gl-blur);
   backdrop-filter: var(--gl-blur);
   box-shadow: var(--gl-rim), var(--gl-drop);
@@ -535,8 +536,8 @@ html body .sgs-news__submit {
 
 html body .sgs-footer {
   border-radius: var(--gl-r-xl) var(--gl-r-xl) 0 0;
-  background: radial-gradient(90% 420px at 14% 0%, rgb(var(--gl-light) / 0.1), rgb(var(--gl-light) / 0)), var(--rv-raised);
-  box-shadow: inset 0 1px 0 rgb(var(--gl-light) / 0.3), inset 0 18px 30px -26px rgb(var(--gl-light) / 0.6);
+  background: radial-gradient(90% 420px at 14% 0%, rgb(var(--gl-light) / 0.05), rgb(var(--gl-light) / 0)), var(--rv-raised);
+  box-shadow: inset 0 1px 0 rgb(var(--gl-light) / 0.14), inset 0 18px 30px -26px rgb(var(--gl-light) / 0.27);
 }
 
 html body .sgs-footer__social {
@@ -589,7 +590,7 @@ html body :is(.sgs-glass-card, .sgs-glass-surface):not(.sgs-panel) {
 html body .sticky-add-to-cart__bar {
   border: 0 !important;
   border-radius: 28px !important;
-  background: linear-gradient(180deg, rgb(var(--gl-light) / 0.2), rgb(var(--gl-light) / 0.04) 60%, rgb(var(--gl-light) / 0.12)), var(--gl-tint) !important;
+  background: var(--gl-sheen), var(--gl-tint) !important;
   -webkit-backdrop-filter: var(--gl-blur) !important;
   backdrop-filter: var(--gl-blur) !important;
   box-shadow: var(--gl-rim), 0 18px 40px -12px rgb(0 0 0 / 0.75) !important;
@@ -647,10 +648,10 @@ html body :is(.sgs-sg__dialog, .sgs-wall__dialog, .search-modal__content, .quick
 html body #cart-drawer .theme-drawer__dialog,
 html body .header .menu-drawer {
   background:
-    radial-gradient(110% 260px at 10% 0%, rgb(var(--gl-light) / 0.14), rgb(var(--gl-light) / 0)),
-    radial-gradient(90% 300px at 100% 100%, rgb(var(--gl-light) / 0.09), rgb(var(--gl-light) / 0)),
+    radial-gradient(110% 260px at 10% 0%, rgb(var(--gl-light) / 0.06), rgb(var(--gl-light) / 0)),
+    radial-gradient(90% 300px at 100% 100%, rgb(var(--gl-light) / 0.04), rgb(var(--gl-light) / 0)),
     var(--rv-dark) !important;
-  box-shadow: inset 1px 0 0 rgb(var(--gl-light) / 0.22), inset 0 1px 0 rgb(var(--gl-light) / 0.3), var(--gl-drop);
+  box-shadow: inset 1px 0 0 rgb(var(--gl-light) / 0.10), inset 0 1px 0 rgb(var(--gl-light) / 0.14), var(--gl-drop);
 }
 
 html body #cart-drawer :is(.cart-drawer__content, .theme-drawer__header) {
@@ -661,7 +662,7 @@ html body #cart-drawer .cart-drawer__summary {
   border-top: 0;
   border-radius: var(--gl-r-lg) var(--gl-r-lg) 0 0;
   background: var(--gl-face), var(--rv-raised) !important;
-  box-shadow: inset 0 1px 0 rgb(var(--gl-light) / 0.36), inset 0 16px 22px -18px rgb(var(--gl-light) / 0.5), 0 -16px 30px -18px rgb(0 0 0 / 0.8);
+  box-shadow: inset 0 1px 0 rgb(var(--gl-light) / 0.16), inset 0 16px 22px -18px rgb(var(--gl-light) / 0.16), 0 -16px 30px -18px rgb(0 0 0 / 0.8);
 }
 
 .rv-addon__media {

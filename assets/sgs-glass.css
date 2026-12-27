@@ -177,6 +177,7 @@ html body .header[data-sticky-state='active'] .header__underlay-closed {
 /* With this name on, the header only blurs itself, not the page */
 html body .header[data-sticky-state='active'] {
   view-transition-name: none;
+  box-shadow: none !important;
 }
 
 html body #header-component,

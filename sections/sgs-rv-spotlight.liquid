@@ -15,7 +15,7 @@
 
 {%- if p != blank and p.available -%}
   {%- capture short_title -%}{% render 'sgs-short-title', product_resource: p %}{%- endcapture -%}
-  <section class="rv-spot" aria-labelledby="RvSpot-{{ section.id }}">
+  <section class="rv-spot"{% if settings.sgs_glass and image != blank %} style="--sgs-ambient: url('{{ image | image_url: width: 40 }}')"{% endif %} aria-labelledby="RvSpot-{{ section.id }}">
     <div class="rv-spot__media">
       <a href="{{ p.url }}" tabindex="-1" aria-hidden="true">
         {{

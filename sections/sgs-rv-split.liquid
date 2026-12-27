@@ -8,7 +8,7 @@
   endif
 -%}
 
-<section class="rv-split rv-split--{{ s.image_side }}{% if s.tone == 'bone' %} rv-bone{% endif %}" aria-labelledby="RvSplit-{{ section.id }}">
+<section class="rv-split rv-split--{{ s.image_side }}{% if s.tone == 'bone' %} rv-bone{% endif %}"{% if settings.sgs_glass and image != blank %} style="--sgs-ambient: url('{{ image | image_url: width: 40 }}')"{% endif %} aria-labelledby="RvSplit-{{ section.id }}">
   <div class="rv-wrap rv-split__in">
     <div class="rv-split__media" style="--rv-ratio: {{ s.ratio }}">
       {%- if image != blank -%}

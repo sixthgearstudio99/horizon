@@ -3424,6 +3424,18 @@
     ]
   },
   {
+    "name": "SixthGear: glass look",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "sgs_glass",
+        "label": "Use the liquid glass look",
+        "default": true,
+        "info": "Rounded, glassy header, buttons, cards and panels. Untick to go back to the flat look."
+      }
+    ]
+  },
+  {
     "name": "SixthGear: product page",
     "settings": [
       {

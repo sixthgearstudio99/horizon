@@ -14,7 +14,7 @@
   assign image = s.image | default: p.featured_media.preview_image
 -%}
 
-<section class="rv-hero" aria-labelledby="RvHero-{{ section.id }}">
+<section class="rv-hero"{% if settings.sgs_glass and image != blank %} style="--sgs-ambient: url('{{ image | image_url: width: 40 }}')"{% endif %} aria-labelledby="RvHero-{{ section.id }}">
   <div class="rv-hero__media">
     {%- if image != blank -%}
       {{

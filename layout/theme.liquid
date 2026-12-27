@@ -59,6 +59,10 @@
     {{ 'sgs-judgeme.css' | asset_url | stylesheet_tag }}
     {%- comment -%} SixthGear: the current look (see DESIGN.md). Last, so it settles anything the older sheets set {%- endcomment -%}
     {{ 'sgs-revamp.css' | asset_url | stylesheet_tag }}
+    {%- comment -%} SixthGear: liquid glass, on top of the look above. Theme settings > SixthGear: glass look {%- endcomment -%}
+    {%- if settings.sgs_glass -%}
+      {{ 'sgs-glass.css' | asset_url | stylesheet_tag }}
+    {%- endif -%}
     <script type="module" src="{{ 'sgs-revamp.js' | asset_url }}" fetchpriority="low"></script>
     {%- comment -%}
       SixthGear: sections no longer fade in on scroll (assets/sgs-motion.js is not loaded), so

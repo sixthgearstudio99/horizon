@@ -570,7 +570,7 @@ html body .product-details :is(.sgs-offer-line, .sgs-b2g1, .sgs-offer) {
 }
 
 /* ---------- Gift Trios ---------- */
-html body .sgs-glass-card:not(.sgs-panel) {
+html body :is(.sgs-glass-card, .sgs-glass-surface):not(.sgs-panel) {
   border-radius: var(--gl-r-lg);
   background: var(--gl-face), var(--gl-smoke) !important;
   box-shadow: var(--gl-rim), var(--gl-drop) !important;

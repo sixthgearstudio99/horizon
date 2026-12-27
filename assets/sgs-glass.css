@@ -182,6 +182,13 @@ html body .header :is(.header__row--top, .header__row--top .header__columns) {
   border-bottom: 0 !important;
 }
 
+/* Phones: keep the end icons clear of the capsule's round ends */
+@media (max-width: 749px) {
+  html body #header-component .header__columns {
+    padding-inline: 20px;
+  }
+}
+
 /* ---------- Buttons ---------- */
 .rv-btn,
 html body :is(.button:not(.button-unstyled), .button-secondary, button[ref='addToCartButton'], .sgs-news__button, .sgs-contact__submit, .sgs-set__button, .sgs-band__button, .sgs-sg__wall-btn, .sgs-phero__button, .sgs-trio__add) {
@@ -196,7 +203,7 @@ html body :is(.button:not(.button-unstyled), .button-secondary, button[ref='addT
 }
 
 .rv-btn--bone,
-html body .cart__checkout-button {
+html body :is(.cart__checkout-button, .sgs-contact__submit) {
   border-color: transparent !important;
   background: var(--gl-milk) padding-box !important;
   box-shadow: var(--gl-milk-rim) !important;
@@ -242,7 +249,7 @@ html body .cart__checkout-button {
 }
 
 .rv-btn--buy,
-html body button[ref='addToCartButton'],
+html body :is(button[ref='addToCartButton'], .sgs-trio__add),
 html body .sticky-add-to-cart__bar .sticky-add-to-cart__button {
   border-color: transparent !important;
   background: var(--gl-red) !important;
@@ -562,6 +569,13 @@ html body .product-details :is(.sgs-offer-line, .sgs-b2g1, .sgs-offer) {
   }
 }
 
+/* ---------- Gift Trios ---------- */
+html body .sgs-glass-card:not(.sgs-panel) {
+  border-radius: var(--gl-r-lg);
+  background: var(--gl-face), var(--gl-smoke) !important;
+  box-shadow: var(--gl-rim), var(--gl-drop) !important;
+}
+
 /* ---------- Sticky add to cart: a floating lens ---------- */
 html body .sticky-add-to-cart__bar {
   border: 0 !important;
@@ -643,6 +657,12 @@ html body #cart-drawer .cart-drawer__summary {
 
 .rv-addon__media {
   border-radius: 12px;
+}
+
+html body #cart-drawer .quantity-selector {
+  border-radius: var(--gl-pill);
+  background: var(--gl-clear);
+  box-shadow: var(--gl-clear-rim);
 }
 
 /* ---------- Movement: a press gives a little, like something soft ---------- */

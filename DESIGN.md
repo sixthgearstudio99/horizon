@@ -19,11 +19,20 @@ Headings: Archivo ExtraBold, slightly expanded, sentence case (`assets/sgs-archi
 Everything else: Inter. Nothing smaller than 13px.
 
 ## Shape
-Corners 8px on buttons, 10px on cards and photos. No glass, glow or gradients. No text over photos,
-except the solid name tag on the hero.
+Liquid glass (`assets/sgs-glass.css`, on while Theme settings > SixthGear: glass look is ticked):
+pill buttons, 26px cards, large rounded panels with a lit rim. Untick it for the flat look: corners
+8px on buttons, 10px on cards and photos.
+
+- Real blur only on things that float over a photo or the page (header, hero tag, room names, sticky
+  bar, quick add). Everything that repeats is painted glass, because blur is slow on phones.
+- Prints are never tinted or covered with a sheen.
+- The highlight on a Vermilion button stops above its label, so the white text keeps its contrast.
+- The light behind dark sections is a tiny blurred copy of the section's own photo, muted.
 
 ## Where things live
-- `assets/sgs-revamp.css`: the whole look, loaded last. New classes start `rv-`.
+- `assets/sgs-revamp.css`: the flat look under everything.
+  New classes start `rv-`.
+- `assets/sgs-glass.css`: the glass on top of it, loaded last.
 - `assets/sgs-revamp.js`: quick add, buy forms, tabs, cart suggestions.
 - `snippets/sgs-product-card.liquid`: the one product card, used everywhere.
 - `sections/sgs-quick-add.liquid` + `snippets/sgs-rv-buy.liquid`: the quick-add sheet.

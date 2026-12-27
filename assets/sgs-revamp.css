@@ -1959,7 +1959,7 @@ html body #shopify-pc__banner {
 }
 
 html body:has(.sticky-add-to-cart__bar[data-stuck='true']) #shopify-pc__banner {
-  bottom: calc(96px + env(safe-area-inset-bottom));
+  bottom: calc(108px + env(safe-area-inset-bottom));
 }
 
 html body #shopify-pc__banner :is(h2, p, a) {

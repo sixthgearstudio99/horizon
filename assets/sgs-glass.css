@@ -165,7 +165,8 @@ html body .header[data-sticky-state='active'] .header__underlay-closed {
   height: calc(var(--closed-underlay-height, 100%) - 10px);
   border-radius: var(--gl-pill);
   background: linear-gradient(180deg, rgb(var(--gl-light) / 0.16), rgb(var(--gl-light) / 0.03) 55%, rgb(var(--gl-light) / 0.1)), var(--gl-tint) !important;
-  box-shadow: var(--gl-rim), var(--gl-drop);
+  /* A short shadow: the header clips anything longer */
+  box-shadow: var(--gl-rim), 0 4px 8px -6px rgb(0 0 0 / 0.5);
 }
 
 html body .header[data-sticky-state='active'] .header__underlay-closed {
@@ -182,11 +183,11 @@ html body .header :is(.header__row--top, .header__row--top .header__columns) {
   border-bottom: 0 !important;
 }
 
-/* Phones: keep the end icons clear of the capsule's round ends */
-@media (max-width: 749px) {
-  html body #header-component .header__columns {
-    padding-inline: 20px;
-  }
+/* Phones: centre the menu icon in its 44px space, clear of the capsule's round end */
+html body #header-component[data-menu-style='drawer'] .header__columns .header__icon--menu {
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
 }
 
 /* ---------- Buttons ---------- */
@@ -447,6 +448,12 @@ html body :is(.sgs-finish__badge, .sgs-pill-popular) {
 
 .rv-room__media {
   height: 100%;
+}
+
+/* Smokier: these sit over bright walls */
+.rv-hero__tag,
+.rv-room__name {
+  --gl-tint: rgb(20 20 22 / 0.7);
 }
 
 .rv-room__name {

@@ -284,6 +284,101 @@
     },
     {
       "type": "header",
+      "content": "Trust slide"
+    },
+    {
+      "type": "checkbox",
+      "id": "sgs_trust_slide",
+      "label": "Show the trust slide",
+      "default": true,
+      "info": "Third in the gallery: what arrives, paper and returns. Only on your website, never sent to Google with your product photos. Needs Enable zoom turned off."
+    },
+    {
+      "type": "text",
+      "id": "sgs_trust_framed_title",
+      "label": "Framed: heading",
+      "default": "Arrives ready to hang",
+      "visible_if": "{{ block.settings.sgs_trust_slide }}"
+    },
+    {
+      "type": "text",
+      "id": "sgs_trust_framed_1",
+      "label": "Framed: line 1",
+      "default": "Black wooden frame",
+      "visible_if": "{{ block.settings.sgs_trust_slide }}"
+    },
+    {
+      "type": "text",
+      "id": "sgs_trust_framed_2",
+      "label": "Framed: line 2",
+      "default": "Clear front that protects the print",
+      "visible_if": "{{ block.settings.sgs_trust_slide }}"
+    },
+    {
+      "type": "text",
+      "id": "sgs_trust_framed_paper",
+      "label": "Framed: paper",
+      "default": "Printed on semi-gloss paper",
+      "visible_if": "{{ block.settings.sgs_trust_slide }}"
+    },
+    {
+      "type": "text",
+      "id": "sgs_trust_unframed_title",
+      "label": "Unframed: heading",
+      "default": "Print only, no frame",
+      "visible_if": "{{ block.settings.sgs_trust_slide }}"
+    },
+    {
+      "type": "text",
+      "id": "sgs_trust_unframed_paper",
+      "label": "Unframed: paper",
+      "default": "Semi-gloss paper, fade-resistant inks",
+      "visible_if": "{{ block.settings.sgs_trust_slide }}"
+    },
+    {
+      "type": "text",
+      "id": "sgs_trust_fit",
+      "label": "Unframed: frame fit",
+      "default": "Fits standard frames",
+      "visible_if": "{{ block.settings.sgs_trust_slide }}"
+    },
+    {
+      "type": "text",
+      "id": "sgs_trust_fit_other",
+      "label": "Unframed: instead of frame fit, for sizes ordinary frames don't fit",
+      "default": "Made to order in the UK",
+      "visible_if": "{{ block.settings.sgs_trust_slide }}"
+    },
+    {
+      "type": "text",
+      "id": "sgs_trust_unframed_pack",
+      "label": "Unframed: packaging",
+      "default": "Rolled in a protective tube",
+      "visible_if": "{{ block.settings.sgs_trust_slide }}"
+    },
+    {
+      "type": "text",
+      "id": "sgs_trust_paper_fine",
+      "label": "Paper line when the chosen size is fine art",
+      "default": "Printed on fine art paper",
+      "visible_if": "{{ block.settings.sgs_trust_slide }}"
+    },
+    {
+      "type": "text",
+      "id": "sgs_trust_foot",
+      "label": "Returns line",
+      "default": "14-day returns. Damaged prints replaced free.",
+      "visible_if": "{{ block.settings.sgs_trust_slide }}"
+    },
+    {
+      "type": "text",
+      "id": "sgs_trust_foot_custom",
+      "label": "Returns line on custom posters",
+      "default": "Damaged prints replaced free.",
+      "visible_if": "{{ block.settings.sgs_trust_slide }}"
+    },
+    {
+      "type": "header",
       "content": "t:content.padding"
     },
     {

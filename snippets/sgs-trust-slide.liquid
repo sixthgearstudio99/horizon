@@ -1,0 +1,321 @@
+{%- doc -%}
+  SixthGear Studios: the "what arrives" slide in the product gallery: the print's own photo above a
+  few plain facts (frame or no frame, paper, how it is packed, returns). It is drawn by the theme, so
+  it never reaches the product's images, Google Shopping or the social feeds. The words are set in
+  the theme editor: Product page > Product media > Trust slide.
+
+  The photo is the print's first studio mockup (file name "Studio-1"), which always has the poster in
+  the same place for its shape. Framed prints show the frame's corner; unframed prints show the
+  artwork on its own, cropped inside the frame. Without a studio mockup, the slide is text only.
+
+  @param {product} product_resource - The product
+  @param {object} bs - The gallery block's settings
+  @param {string} [sizes] - The main image's "sizes", so the browser reuses the file it already has
+
+  @example
+  {% render 'sgs-trust-slide', product_resource: closest.product, bs: block_settings, sizes: sizes %}
+{%- enddoc -%}
+
+{%- liquid
+  assign variant = product_resource.selected_or_first_available_variant
+
+  # Framed: the product (tag, metafields or title), or a framed option on this variant
+  capture is_framed
+    render 'sgs-is-framed', product_resource: product_resource
+    render 'sgs-variant-framed', variant: variant
+  endcapture
+  assign framed_title = product_resource.title | downcase | remove: 'unframed'
+  if is_framed contains 'true' or framed_title contains 'framed'
+    assign is_framed = true
+  else
+    assign is_framed = false
+  endif
+
+  capture is_custom
+    render 'sgs-is-custom', product_resource: product_resource, handles: settings.sgs_getby_custom_handles
+  endcapture
+  capture paper
+    render 'sgs-variant-paper', variant: variant
+  endcapture
+
+  # Every size, to know the poster's shape and whether ordinary frames fit it
+  assign standard_list = '12x18,18x12,16x24,24x16,24x36,36x24,12x16,16x12,18x24,24x18' | split: ','
+  assign all_standard = false
+  assign shape = 0
+  for option in product_resource.options_with_values
+    assign option_name = option.name | downcase
+    if option_name contains 'size'
+      assign all_standard = true
+      for value in option.values
+        assign size_parts = value.name | downcase | split: 'x'
+        assign size_w = size_parts[0] | strip | plus: 0
+        assign size_h = size_parts[1] | strip | plus: 0
+        assign size_key = size_w | append: 'x' | append: size_h
+        unless standard_list contains size_key
+          assign all_standard = false
+        endunless
+        if forloop.first and size_h > 0
+          assign shape = size_w | times: 100 | divided_by: size_h
+        endif
+      endfor
+      break
+    endif
+  endfor
+
+  if is_framed
+    assign title = bs.sgs_trust_framed_title
+    assign row_1 = bs.sgs_trust_framed_1
+    assign row_2 = bs.sgs_trust_framed_2
+    assign row_3 = bs.sgs_trust_framed_paper
+    if paper contains 'fine'
+      assign row_3 = bs.sgs_trust_paper_fine
+    endif
+  else
+    assign title = bs.sgs_trust_unframed_title
+    assign row_1 = bs.sgs_trust_unframed_paper
+    if paper contains 'fine'
+      assign row_1 = bs.sgs_trust_paper_fine
+    endif
+    assign row_2 = bs.sgs_trust_fit
+    unless all_standard
+      assign row_2 = bs.sgs_trust_fit_other
+    endunless
+    assign row_3 = bs.sgs_trust_unframed_pack
+  endif
+  assign foot = bs.sgs_trust_foot
+  if is_custom contains 'true'
+    assign foot = bs.sgs_trust_foot_custom
+  endif
+
+  # Where the poster sits in the studio mockup, as fractions of the picture: the frame's left and
+  # bottom edges (fl, fb), then the artwork inside it (left, right, top)
+  assign place = ''
+  case shape
+    when 66
+      assign place = '--fl:0.187;--fb:0.831;--al:0.205;--ar:0.795;--at:0.105;'
+    when 75
+      assign place = '--fl:0.15;--fb:0.831;--al:0.167;--ar:0.833;--at:0.105;'
+    when 150
+      assign place = '--fl:0.1;--fb:0.657;--al:0.117;--ar:0.883;--at:0.245;'
+    when 200
+      assign place = '--fl:0.1;--fb:0.625;--al:0.117;--ar:0.883;--at:0.28;'
+  endcase
+  assign photo = blank
+  if place != ''
+    for image in product_resource.images
+      if image.src contains 'Studio-1'
+        assign photo = image
+        break
+      endif
+    endfor
+  endif
+  assign photo_sizes = sizes | default: '(max-width: 749px) 100vw, 700px'
+-%}
+
+<div class="sgs-tslide{% if is_framed %} sgs-tslide--framed{% endif %}{% if photo == blank %} sgs-tslide--plain{% endif %}">
+  <div class="sgs-tslide__in">
+    {%- if photo != blank -%}
+      <div
+        class="sgs-tslide__pic"
+        aria-hidden="true"
+        style="{{ place }}{% unless is_framed %}background-image:url('{{ 'sgs-trust-wall.jpg' | asset_url }}');{% endunless %}"
+      >
+        <div class="sgs-tslide__crop">
+          {{-
+            photo
+            | image_url: width: 3840
+            | image_tag:
+              widths: '240, 352, 640, 832, 1200, 1600, 1920',
+              sizes: photo_sizes,
+              alt: '',
+              loading: 'lazy',
+              decoding: 'async',
+              class: 'sgs-tslide__img'
+          -}}
+        </div>
+      </div>
+    {%- endif -%}
+    <div class="sgs-tslide__text">
+      {%- if title != blank -%}<p class="sgs-tslide__title">{{ title | escape }}</p>{%- endif -%}
+      <ul class="sgs-tslide__rows" role="list">
+        {%- if row_1 != blank -%}<li>{{ row_1 | escape }}</li>{%- endif -%}
+        {%- if row_2 != blank -%}<li>{{ row_2 | escape }}</li>{%- endif -%}
+        {%- if row_3 != blank -%}<li>{{ row_3 | escape }}</li>{%- endif -%}
+      </ul>
+      {%- if foot != blank -%}<p class="sgs-tslide__foot">{{ foot | escape }}</p>{%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .sgs-tslide {
+    container: sgs-tslide / inline-size;
+    width: 100%;
+    height: 100%;
+    background: #212125;
+    color: #F1EEE9;
+  }
+
+  /* The same shape as the photos beside it; grows if larger text needs the room */
+  .sgs-tslide__in {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 1 / 0.98;
+  }
+
+  .sgs-tslide__pic {
+    container-type: size;
+    position: relative;
+    flex: 1 1 0;
+    min-height: 104px;
+    overflow: hidden;
+    background: #736E69 center / cover;
+  }
+
+  .sgs-tslide__img {
+    position: absolute;
+    display: block;
+    max-width: none;
+    height: auto;
+  }
+
+  /* Framed: the bottom-left corner of the frame, on its wall */
+  .sgs-tslide--framed .sgs-tslide__img {
+    --w: calc(var(--s, 1.3) * 100cqw);
+
+    width: var(--w);
+    left: calc(12cqw - var(--fl) * var(--w));
+    bottom: calc(22cqh - (1 - var(--fb)) * 1.25 * var(--w));
+  }
+
+  /* Unframed: the artwork alone, cropped inside the mockup's frame, as a sheet on the same wall */
+  .sgs-tslide:not(.sgs-tslide--framed) .sgs-tslide__crop {
+    --bw: 72cqw;
+    --w: calc(var(--bw) / (var(--ar) - var(--al)));
+
+    position: absolute;
+    top: 14cqh;
+    left: 14cqw;
+    width: var(--bw);
+    height: 100cqh;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 14px 30px rgb(0 0 0 / 0.45);
+  }
+
+  .sgs-tslide:not(.sgs-tslide--framed) .sgs-tslide__img {
+    width: var(--w);
+    left: calc(-1 * var(--al) * var(--w));
+    top: calc(-1.25 * var(--at) * var(--w));
+  }
+
+  .sgs-tslide__text {
+    flex: none;
+    padding: 16px 20px 18px;
+  }
+
+  .sgs-tslide__title {
+    margin: 0 0 10px;
+    font-family: var(--sgs-font-display, inherit);
+    font-size: clamp(22px, 6.6cqw, 34px);
+    font-weight: 800;
+    line-height: 1.1;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .sgs-tslide__rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sgs-tslide__rows li {
+    margin: 0;
+    padding: 8px 0;
+    border-top: 1px solid rgb(241 238 233 / 0.16);
+    font-size: clamp(15px, 4cqw, 19px);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .sgs-tslide__foot {
+    margin: 0;
+    padding-top: 9px;
+    border-top: 1px solid rgb(241 238 233 / 0.16);
+    font-size: clamp(14px, 3.5cqw, 16px);
+    line-height: 1.35;
+    color: rgb(241 238 233 / 0.76);
+  }
+
+  .sgs-tslide--plain .sgs-tslide__in {
+    justify-content: center;
+  }
+
+  /* Desktop grid: portrait beside another photo, or a full row when that keeps the pairs even */
+  @media screen and (min-width: 750px) {
+    .sgs-tslide__in {
+      aspect-ratio: 4 / 5;
+    }
+
+    .sgs-tslide__text {
+      padding: 24px 28px 26px;
+    }
+
+    .sgs-tslide__title {
+      margin-bottom: 14px;
+    }
+
+    .sgs-tslide__rows li {
+      padding: 11px 0;
+    }
+
+    .sgs-tslide__foot {
+      padding-top: 13px;
+    }
+
+    .media-gallery__grid > .sgs-tslide-item--wide {
+      grid-column: 1 / -1;
+    }
+
+    .sgs-tslide-item--wide .sgs-tslide__in {
+      flex-direction: row;
+      aspect-ratio: 2 / 1;
+    }
+
+    .sgs-tslide-item--wide .sgs-tslide__text {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      flex: 0 0 52%;
+      box-sizing: border-box;
+    }
+
+    .sgs-tslide-item--wide .sgs-tslide__title {
+      font-size: clamp(22px, 3.6cqw, 34px);
+    }
+
+    .sgs-tslide-item--wide .sgs-tslide__rows li {
+      font-size: clamp(15px, 2cqw, 19px);
+    }
+
+    .sgs-tslide-item--wide .sgs-tslide__foot {
+      font-size: clamp(14px, 1.8cqw, 16px);
+    }
+  }
+
+  /* Its thumbnail: an icon, so it is not mistaken for another photo */
+  .slideshow-controls__thumbnail--trust {
+    display: grid !important;
+    place-items: center;
+    background: #212125;
+    color: #F1EEE9;
+  }
+
+  .slideshow-controls__thumbnail--trust svg {
+    width: 20px;
+    height: 20px;
+  }
+{% endstylesheet %}

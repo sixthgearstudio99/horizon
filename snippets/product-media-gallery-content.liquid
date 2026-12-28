@@ -150,6 +150,33 @@
   endif
   assign has_image_drop = sorted_media | has: 'media_type', 'image'
 
+  # SixthGear: the "what arrives" slide (snippets/sgs-trust-slide.liquid) comes third, after the
+  # main photo and the close-up. It is part of the theme, never one of the product's images.
+  assign trust_slide = false
+  if block_settings.sgs_trust_slide and block_settings.zoom == false and request.page_type == 'product'
+    if sorted_media.size > 1 and selected_product.gift_card? == false
+      assign trust_slide = true
+    endif
+  endif
+  assign slide_total = sorted_media.size
+  assign trust_wide = false
+  if trust_slide
+    assign slide_total = slide_total | plus: 1
+    # Desktop: a full row when the smaller photos already pair up, otherwise it fills the gap.
+    # The wide shapes match the full-row rule in assets/sgs-revamp.css.
+    assign half_count = 0
+    for media in sorted_media offset: 1
+      assign ratio_text = media.preview_image.aspect_ratio | append: '' | slice: 0, 3
+      unless ratio_text == '1.5' or ratio_text == '1.3' or ratio_text == '1.7'
+        assign half_count = half_count | plus: 1
+      endunless
+    endfor
+    assign half_left = half_count | modulo: 2
+    if half_left == 0
+      assign trust_wide = true
+    endif
+  endif
+
   # Determine if we're in single column mode (carousel or grid with one column)
   assign is_single_column = false
   if media_presentation == 'carousel' or sorted_media.size == 1 or media_presentation == 'grid' and block_settings.media_columns == 'one'
@@ -399,6 +426,10 @@
     {% capture slides %}
       {% for media in sorted_media %}
         {%- liquid
+          assign slide_index = forloop.index0
+          if trust_slide and forloop.index0 > 1
+            assign slide_index = forloop.index
+          endif
           # SixthGear: the first three images load straight away (the first at high priority), so a
           # swipe never lands on an empty slide; the rest are lazy until the gallery is first
           # touched or swiped, when snippets/sgs-media-preload.liquid starts them all
@@ -439,13 +470,19 @@
         {% endif %}
 
         {% render 'slideshow-slide',
-          index: forloop.index0,
+          index: slide_index,
           children: children,
           class: class,
           style: style,
           attributes: attributes,
           media_fit: block_settings.media_fit,
         %}
+        {%- if trust_slide and forloop.index == 2 -%}
+          {% capture trust_children %}
+            {% render 'sgs-trust-slide', product_resource: selected_product, bs: block_settings, sizes: sizes %}
+          {% endcapture %}
+          {% render 'slideshow-slide', index: 2, children: trust_children, class: 'product-media-container sgs-tslide-item' %}
+        {%- endif -%}
       {% endfor %}
     {% endcapture %}
 
@@ -455,7 +492,8 @@
           {%- render 'slideshow-controls',
             class: slideshow_controls_class,
             style: slideshow_controls_style,
-            item_count: sorted_media.size,
+            item_count: slide_total,
+            sgs_trust_slide: trust_slide,
             thumbnails: sorted_media,
             controls_on_media: controls_on_media,
             pagination_position: pagination_position,
@@ -469,7 +507,8 @@
           {%- render 'slideshow-controls',
             class: 'desktop:hidden media-gallery__mobile-controls',
             style: block_settings.slideshow_mobile_controls_style,
-            item_count: sorted_media.size,
+            item_count: slide_total,
+            sgs_trust_slide: trust_slide,
             thumbnails: sorted_media,
             controls_on_media: mobile_controls_on_media,
             pagination_position: 'center',
@@ -491,7 +530,7 @@
       ref: 'slideshow',
       class: slideshow_class,
       slides: slides,
-      slide_count: sorted_media.size,
+      slide_count: slide_total,
       slideshow_arrows: slideshow_arrows,
       arrows_position: icons_position,
       animate_arrows: animate_arrows,
@@ -546,6 +585,11 @@
               {%- render 'product-media', media: media, sizes: media_sizes, is_main_product_media: forloop.first, loading: grid_loading, alt_title: selected_product.title, alt_total: selected_product.media.size -%}
             {% endif %}
           </li>
+          {%- if trust_slide and forloop.index == 2 -%}
+            <li class="product-media-container sgs-tslide-item{% if trust_wide %} sgs-tslide-item--wide{% endif %}">
+              {% render 'sgs-trust-slide', product_resource: selected_product, bs: block_settings, sizes: sizes_single %}
+            </li>
+          {%- endif -%}
         {% endfor %}
       </ul>
     {% endif %}

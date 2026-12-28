@@ -8,6 +8,7 @@
   @param {boolean} [arrows_on_media] - Whether the controls will display as floating icons on the media
   @param {boolean} [controls_on_media] - Whether the controls will display as floating controls on the media
   @param {media[]} [thumbnails] - Array of media to be displayed as thumbnails, sorted.
+  @param {boolean} [sgs_trust_slide] - SixthGear: the gallery has the "what arrives" slide in third place
   @param {string} [alt_title] - SixthGear: product title, to describe thumbnails without alt text
   @param {string} [pagination_position] - { 'left' | 'center' | 'right' } Sets the pagination position, defaults to 'center' if none passed
   @param {string} [icon_style] - The style of the icon, defaults to 'arrow'
@@ -108,10 +109,22 @@
         >
           <div class="slideshow-controls__thumbnails">
             {% for media in thumbnails %}
+              {%- liquid
+                # SixthGear: thumbnails after the "what arrives" slide move along by one
+                assign thumb_index = forloop.index0
+                assign thumb_total = forloop.length
+                if sgs_trust_slide
+                  assign thumb_total = thumb_total | plus: 1
+                  if forloop.index0 > 1
+                    assign thumb_index = forloop.index
+                  endif
+                endif
+                assign thumb_number = thumb_index | plus: 1
+              -%}
               <button
                 class="slideshow-control button button-unstyled slideshow-controls__thumbnail"
-                aria-label="{{ 'accessibility.slide_status' | t: index: forloop.index, length: forloop.length }}"
-                on:click="/select/{{ forloop.index0 }}"
+                aria-label="{{ 'accessibility.slide_status' | t: index: thumb_number, length: thumb_total }}"
+                on:click="/select/{{ thumb_index }}"
                 style="--aspect-ratio: {% if aspect_ratio == 'adapt' %}{{ media.preview_image.aspect_ratio | default: 1.0 }}{% else %}{{ aspect_ratio }}{% endif %};"
                 ref="thumbnails[]"
                 {% if forloop.first %}
@@ -161,6 +174,17 @@
                   </span>
                 {% endif %}
               </button>
+              {%- if sgs_trust_slide and forloop.index == 2 -%}
+                <button
+                  class="slideshow-control button button-unstyled slideshow-controls__thumbnail slideshow-controls__thumbnail--trust"
+                  aria-label="{{ 'accessibility.slide_status' | t: index: 3, length: thumb_total }}: what arrives"
+                  on:click="/select/2"
+                  style="--aspect-ratio: 0.8;"
+                  ref="thumbnails[]"
+                >
+                  <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M10 2l6.5 2.5v5c0 4-2.8 6.9-6.5 8.5-3.7-1.6-6.5-4.5-6.5-8.5v-5z"/><path d="M7 10l2.2 2.2L13.5 8" stroke-linecap="round"/></svg>
+                </button>
+              {%- endif -%}
             {% endfor %}
           </div>
         </scroll-hint>

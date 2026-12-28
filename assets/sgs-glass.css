@@ -38,14 +38,13 @@
     rgb(var(--gl-light) / 0.42) 100%
   );
 
-  /* Real glass: see-through. It dims what is behind it instead of frosting it, so text stays readable.
-     Over photos the blur is lightest; over the page a little more, so passing text doesn't clash */
+  /* Real glass: see-through. The tint does the dimming, not the filter, so text stays readable even
+     where the filter isn't painted. Write each backdrop-filter out in full: some Safari 18 versions
+     ignore it when it comes from a variable (webkit.org/b/289149). Over photos the blur is lightest;
+     over the page a little more, so passing text doesn't clash */
   --gl-sheen: linear-gradient(180deg, rgb(var(--gl-light) / 0.05), rgb(var(--gl-light) / 0) 45%);
-  --gl-tint: rgb(20 20 22 / 0.3);
-  --gl-blur: blur(9px) saturate(150%) brightness(0.38);
-  --gl-tint-bar: rgb(20 20 22 / 0.78);
-  --gl-tint-photo: rgb(20 20 22 / 0.26);
-  --gl-blur-photo: blur(3px) saturate(140%) brightness(0.5);
+  --gl-tint: rgb(20 20 22 / 0.78);
+  --gl-tint-photo: rgb(20 20 22 / 0.64);
 
   /* Clear glass on Graphite, for buttons and choices */
   --gl-clear: linear-gradient(180deg, rgb(var(--gl-light) / 0.035), rgb(var(--gl-light) / 0) 50%);
@@ -173,8 +172,8 @@ html body .header[data-sticky-state='active'] .header__underlay-closed {
 }
 
 html body .header[data-sticky-state='active'] .header__underlay-closed {
-  -webkit-backdrop-filter: var(--gl-blur);
-  backdrop-filter: var(--gl-blur);
+  -webkit-backdrop-filter: blur(9px) saturate(150%);
+  backdrop-filter: blur(9px) saturate(150%);
 }
 
 /* With this name on, the header only blurs itself, not the page */
@@ -381,8 +380,8 @@ html body :is(.sgs-finish__badge, .sgs-pill-popular) {
   padding: 11px 18px 12px;
   border-radius: var(--gl-r);
   background: var(--gl-sheen), var(--gl-tint-photo);
-  -webkit-backdrop-filter: var(--gl-blur-photo);
-  backdrop-filter: var(--gl-blur-photo);
+  -webkit-backdrop-filter: blur(3px) saturate(140%);
+  backdrop-filter: blur(3px) saturate(140%);
   box-shadow: var(--gl-rim), var(--gl-drop);
 }
 
@@ -398,8 +397,8 @@ html body :is(.sgs-finish__badge, .sgs-pill-popular) {
     margin: 28px -56px 28px 0;
     border-radius: var(--gl-r-xl);
     background: var(--gl-sheen), var(--gl-tint-photo);
-    -webkit-backdrop-filter: var(--gl-blur-photo);
-    backdrop-filter: var(--gl-blur-photo);
+    -webkit-backdrop-filter: blur(3px) saturate(140%);
+    backdrop-filter: blur(3px) saturate(140%);
     box-shadow: var(--gl-rim), var(--gl-drop);
   }
 
@@ -462,8 +461,8 @@ html body :is(.sgs-finish__badge, .sgs-pill-popular) {
   padding: 13px 18px;
   border-radius: var(--gl-pill);
   background: var(--gl-sheen), var(--gl-tint-photo);
-  -webkit-backdrop-filter: var(--gl-blur-photo);
-  backdrop-filter: var(--gl-blur-photo);
+  -webkit-backdrop-filter: blur(3px) saturate(140%);
+  backdrop-filter: blur(3px) saturate(140%);
   box-shadow: var(--gl-rim), var(--gl-drop);
 }
 
@@ -583,13 +582,10 @@ html body :is(.sgs-glass-card, .sgs-glass-surface):not(.sgs-panel) {
 }
 
 /* ---------- Sticky add to cart: a floating lens ---------- */
-/* The tint does the dimming, not the filter, so the size and price stay readable over Bone even
-   where the filter isn't painted. The filter is written out in full because some Safari 18
-   versions ignore it when it comes from a variable (webkit.org/b/289149). */
 html body .sticky-add-to-cart__bar {
   border: 0 !important;
   border-radius: 28px !important;
-  background: var(--gl-sheen), var(--gl-tint-bar) !important;
+  background: var(--gl-sheen), var(--gl-tint) !important;
   -webkit-backdrop-filter: blur(9px) saturate(150%) !important;
   backdrop-filter: blur(9px) saturate(150%) !important;
   box-shadow: var(--gl-rim), 0 18px 40px -12px rgb(0 0 0 / 0.75) !important;
@@ -703,7 +699,6 @@ html body #cart-drawer .quantity-selector {
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root {
     --gl-tint: rgb(28 28 32 / 0.96);
-    --gl-tint-bar: rgb(28 28 32 / 0.96);
     --gl-tint-photo: rgb(28 28 32 / 0.96);
   }
 
@@ -715,12 +710,11 @@ html body #cart-drawer .quantity-selector {
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   :root {
     --gl-tint: #1c1c20;
-    --gl-tint-bar: #1c1c20;
     --gl-tint-photo: #1c1c20;
-    --gl-blur: none;
-    --gl-blur-photo: none;
   }
 
+  html body .header[data-sticky-state='active'] .header__underlay-closed,
+  :is(.rv-hero__tag, .rv-hero__copy, .rv-room__name),
   html body .sticky-add-to-cart__bar {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;

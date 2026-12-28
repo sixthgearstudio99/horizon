@@ -43,6 +43,7 @@
   --gl-sheen: linear-gradient(180deg, rgb(var(--gl-light) / 0.05), rgb(var(--gl-light) / 0) 45%);
   --gl-tint: rgb(20 20 22 / 0.3);
   --gl-blur: blur(9px) saturate(150%) brightness(0.38);
+  --gl-tint-bar: rgb(20 20 22 / 0.78);
   --gl-tint-photo: rgb(20 20 22 / 0.26);
   --gl-blur-photo: blur(3px) saturate(140%) brightness(0.5);
 
@@ -582,12 +583,15 @@ html body :is(.sgs-glass-card, .sgs-glass-surface):not(.sgs-panel) {
 }
 
 /* ---------- Sticky add to cart: a floating lens ---------- */
+/* The tint does the dimming, not the filter, so the size and price stay readable over Bone even
+   where the filter isn't painted. The filter is written out in full because some Safari 18
+   versions ignore it when it comes from a variable (webkit.org/b/289149). */
 html body .sticky-add-to-cart__bar {
   border: 0 !important;
   border-radius: 28px !important;
-  background: var(--gl-sheen), var(--gl-tint) !important;
-  -webkit-backdrop-filter: var(--gl-blur) !important;
-  backdrop-filter: var(--gl-blur) !important;
+  background: var(--gl-sheen), var(--gl-tint-bar) !important;
+  -webkit-backdrop-filter: blur(9px) saturate(150%) !important;
+  backdrop-filter: blur(9px) saturate(150%) !important;
   box-shadow: var(--gl-rim), 0 18px 40px -12px rgb(0 0 0 / 0.75) !important;
 }
 
@@ -699,6 +703,7 @@ html body #cart-drawer .quantity-selector {
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root {
     --gl-tint: rgb(28 28 32 / 0.96);
+    --gl-tint-bar: rgb(28 28 32 / 0.96);
     --gl-tint-photo: rgb(28 28 32 / 0.96);
   }
 
@@ -710,9 +715,15 @@ html body #cart-drawer .quantity-selector {
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   :root {
     --gl-tint: #1c1c20;
+    --gl-tint-bar: #1c1c20;
     --gl-tint-photo: #1c1c20;
     --gl-blur: none;
     --gl-blur-photo: none;
+  }
+
+  html body .sticky-add-to-cart__bar {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
 
   .rv-quick {
